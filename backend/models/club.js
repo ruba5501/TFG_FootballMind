@@ -13,16 +13,31 @@ const clubSchema = new mongoose.Schema({
   estadio: { type: mongoose.Schema.Types.ObjectId, ref: 'Estadio', required: false },
   competiciones: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Competicion', required: true }],
   division: { type: Number, default: 1 },
+
+  // --- NUEVO: identidad y pirámide de ligas (ver datos_v2/ligas.json) ---
+  // El JSON usa `id`, pero en Mongoose `id` es un virtual reservado: se guarda como `slug`.
+  slug: { type: String, required: true, trim: true },                      // 'real-madrid', estable y único por partida
+  federacion: { type: String, trim: true },                                // pirámide a la que pertenece (distinta de `pais` en Mónaco/Gales)
+  ligaId: { type: String, default: null },                                 // clave de ligas.json ('esp-1'); null = sin liga doméstica aún
+  liga: { type: mongoose.Schema.Types.ObjectId, ref: 'Competicion', default: null }, // su competición de liga en esta partida
+  rangoLiga: { type: Number, min: 1, default: null },                      // 1 = mejor club de su liga (dato curado)
   
   esFilial: { type: Boolean, default: false },
   clubMatriz: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
 
   presupuestoTraspasos: { type: Number, default: 0 },
   presupuestoSalarios: { type: Number, default: 0 },
+  deuda: { type: Number, default: 0 },                                     // NUEVO
+  propiedad: {                                                             // NUEVO
+    type: String,
+    enum: ['socios', 'sad', 'inversor', 'club-estado'],
+    default: 'socios'
+  },
   ingresos: {
     entradas: { type: Number, default: 0 },
     television: { type: Number, default: 0 },
-    merchandising: { type: Number, default: 0 }
+    merchandising: { type: Number, default: 0 },
+    patrocinio: { type: Number, default: 0 }                               // NUEVO
   },
 
   plantilla: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Jugador' }],
@@ -30,8 +45,31 @@ const clubSchema = new mongoose.Schema({
 
   infraestructuras: {
     entrenamiento: { type: Number, min: 1, max: 5, default: 1 },
-    cantera: { type: Number, min: 1, max: 5, default: 1 }
+    cantera: { type: Number, min: 1, max: 5, default: 1 },
+    estadio: { type: Number, min: 1, max: 5, default: 3 }                  // NUEVO
   },
+
+  // --- NUEVO: afición, perfil de gestión y rivalidades ---
+  aficion: {
+    ocupacionMedia: { type: Number, min: 0, max: 1, default: 0 },
+    asistenciaMedia: { type: Number, default: 0 },
+    abonados: { type: Number, default: 0 },
+    socios: { type: Number, default: 0 }
+  },
+  filosofiaFichajes: {
+    type: String,
+    enum: ['cantera', 'estrellas', 'jovenes_promesas', 'veteranos', 'equilibrada'],
+    default: 'equilibrada'
+  },
+  expectativas: {
+    posicionEsperada: { type: Number, default: null },
+    paciencia: { type: Number, min: 0, max: 100, default: 50 }
+  },
+  rivalidades: [{
+    _id: false,
+    club: { type: mongoose.Schema.Types.ObjectId, ref: 'Club' },
+    intensidad: { type: Number, min: 1, max: 3 }                           // 1 rivalidad, 2 derbi, 3 clásico histórico
+  }],
 
   escudo: { type: String, trim: true, default: null }, // URL
   popularidad: { type: Number, min: 0, max: 100, default: 0 },
@@ -93,5 +131,9 @@ const clubSchema = new mongoose.Schema({
     collection: 'clubes' 
 }
 );
+
+// NUEVO: un slug por partida, y consultas por liga/clasificación
+clubSchema.index({ partidaId: 1, slug: 1 }, { unique: true });
+clubSchema.index({ partidaId: 1, ligaId: 1, rangoLiga: 1 });
 
 module.exports = mongoose.model('Club', clubSchema);

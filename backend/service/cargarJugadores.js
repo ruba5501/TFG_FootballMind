@@ -77,8 +77,11 @@ async function generarJugadoresNuevaPartida(partidaId, listaClubes, nombrePartid
         };
 
         for (const club of clubes) {
-            const rep = club.reputacion;
-            const repMatriz = (club.esFilial && club.clubMatriz) ? club.clubMatriz.reputacion : rep;
+            const rep = Number.isFinite(club.reputacion) ? club.reputacion : 60;
+            const clubMatrizObj = (club.esFilial && club.clubMatriz)
+                ? clubes.find(c => c._id.toString() === club.clubMatriz.toString())
+                : null;
+            const repMatriz = Number.isFinite(clubMatrizObj?.reputacion) ? clubMatrizObj.reputacion : rep;
             const esClubUsuario = clubUsuarioId && club._id.toString() === clubUsuarioId.toString();
             let estiloJuego = 'ESTÁNDAR';
             let mentalidad = 'EQUILIBRADA';
@@ -213,6 +216,11 @@ async function generarJugadoresNuevaPartida(partidaId, listaClubes, nombrePartid
                 const arquetipo = ARQUETIPOS[posicion][Math.floor(Math.random() * ARQUETIPOS[posicion].length)];
                 const edad = generarEdad(rolInterno, club.esFilial, posicion);
                 const ratings = calcularRatings(rolInterno, rep, repMatriz, club.esFilial, edad, club.infraestructuras.cantera);
+                
+if (!Number.isFinite(ratings.ca) || !Number.isFinite(ratings.pa)) {
+    throw new Error(`Rating NaN en club "${club.nombre}" (esFilial=${club.esFilial}, rep=${rep}, repMatriz=${repMatriz}, cantera=${club.infraestructuras?.cantera}, edad=${edad}, rol=${rolInterno})`);
+}
+
                 const fisico = generarFisico(posicion, arquetipo);
                 const { nombreCompleto, nacionalidad, finContrato } = obtenerIdentidad(club.pais, rep, false, ratings.ca, new Date(2025, 6, 1));      
                 const idJugador = new mongoose.Types.ObjectId();

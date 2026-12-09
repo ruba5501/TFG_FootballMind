@@ -1,0 +1,48 @@
+INFORME DE BALANCE
+==================
+semilla: fm-web-2026-v1 | clubes: 513 (505 no filiales, 8 filiales)
+
+RESUMEN POR LIGA (M€ por temporada)
+esp-1    n= 20  rep 70-92 (media 79)  pop media 80  ingresos media   264.3M  salarios media   174.2M  fichajes max    91.0M min    11.5M
+esp-2    n= 22  rep 53-69 (media 60)  pop media 63  ingresos media    15.6M  salarios media    12.6M  fichajes max     3.8M min     0.6M
+eng-1    n= 20  rep 70-92 (media 79)  pop media 79  ingresos media   371.6M  salarios media   297.7M  fichajes max   212.0M min    25.5M
+eng-2    n= 24  rep 54-69 (media 60)  pop media 63  ingresos media    34.5M  salarios media    32.1M  fichajes max     9.2M min     2.5M
+ita-1    n= 20  rep 68-92 (media 78)  pop media 78  ingresos media   204.3M  salarios media   155.8M  fichajes max   104.0M min     8.6M
+ita-2    n= 20  rep 52-67 (media 58)  pop media 62  ingresos media    11.1M  salarios media    10.2M  fichajes max     3.7M min     0.6M
+ger-1    n= 18  rep 68-91 (media 78)  pop media 77  ingresos media   204.2M  salarios media   144.4M  fichajes max    80.5M min     9.0M
+ger-2    n= 18  rep 52-67 (media 58)  pop media 61  ingresos media    19.5M  salarios media    15.7M  fichajes max     5.6M min     1.1M
+fra-1    n= 18  rep 66-90 (media 76)  pop media 76  ingresos media   121.5M  salarios media    98.3M  fichajes max   120.0M min     6.8M
+fra-2    n= 18  rep 50-65 (media 56)  pop media 59  ingresos media     6.5M  salarios media     6.1M  fichajes max     2.4M min     0.4M
+ned-1    n= 18  rep 62-84 (media 71)  pop media 73  ingresos media    46.4M  salarios media    33.4M  fichajes max    16.0M min     1.5M
+ned-2    n= 20  rep 46-61 (media 52)  pop media 55  ingresos media     2.5M  salarios media     2.1M  fichajes max     0.5M min     0.1M
+por-1    n= 18  rep 60-85 (media 71)  pop media 72  ingresos media    45.8M  salarios media    32.4M  fichajes max    17.5M min     1.5M
+por-2    n= 18  rep 47-60 (media 52)  pop media 58  ingresos media     2.7M  salarios media     2.3M  fichajes max     0.8M min     0.1M
+arg-1    n= 30  rep 58-84 (media 69)  pop media 78  ingresos media    33.1M  salarios media    23.9M  fichajes max    13.0M min     1.1M
+bra-1    n= 20  rep 60-85 (media 71)  pop media 78  ingresos media    78.7M  salarios media    59.2M  fichajes max    37.0M min     2.1M
+bra-2    n= 20  rep 46-59 (media 51)  pop media 61  ingresos media     4.7M  salarios media     4.0M  fichajes max     0.9M min     0.2M
+arg-2    n= 24  rep 45-57 (media 50)  pop media 60  ingresos media     1.9M  salarios media     1.7M  fichajes max     0.4M min     0.1M
+bel-1    n= 16  rep 56-80 (media 66)  pop media 69  ingresos media    24.9M  salarios media    18.3M  fichajes max     9.0M min     0.7M
+tur-1    n= 18  rep 55-80 (media 66)  pop media 67  ingresos media    44.9M  salarios media    33.4M  fichajes max    13.0M min     1.4M
+extras   n= 89  rep 60-80 (media 70)  pop media 72  ingresos media    26.9M  salarios media    19.8M  fichajes max     8.5M min     1.1M
+sco-1    n= 12  rep 50-76 (media 61)  pop media 64  ingresos media    18.2M  salarios media    14.0M  fichajes max     5.6M min     0.4M
+sui-1    n= 12  rep 52-74 (media 61)  pop media 64  ingresos media    16.3M  salarios media    12.6M  fichajes max     4.3M min     0.5M
+
+TOP 3 DE ALGUNAS LIGAS
+[esp-1]
+  Real Madrid: ing 544.5M, sal 342.0M, fich 91.0M, pop 90, cant 5, estrellas/PRESIÓN ALTA
+  FC Barcelona: ing 546.6M, sal 331.0M, fich 70.0M, pop 91, cant 5, jovenes_promesas/TIKI-TAKA
+  Atlético de Madrid: ing 483.4M, sal 300.0M, fich 70.0M, pop 90, cant 5, estrellas/CONTRAATAQUE
+[eng-1]
+  Arsenal FC: ing 666.8M, sal 445.0M, fich 147.0M, pop 91, cant 3, estrellas/JUEGO POR BANDAS
+  Manchester City: ing 522.5M, sal 487.0M, fich 212.0M, pop 82, cant 4, jovenes_promesas/TIKI-TAKA
+  Chelsea FC: ing 538.7M, sal 382.0M, fich 97.0M, pop 87, cant 4, estrellas/TIKI-TAKA
+[bra-1]
+  SE Palmeiras: ing 159.0M, sal 108.0M, fich 28.0M, pop 89, cant 3, estrellas/JUEGO POR BANDAS
+  CR Flamengo: ing 153.8M, sal 99.5M, fich 23.5M, pop 87, cant 3, cantera/PRESIÓN ALTA
+  Cruzeiro Esporte Clube: ing 161.5M, sal 133.0M, fich 37.0M, pop 93, cant 3, estrellas/TIKI-TAKA
+[esp-2]
+  UD Almería: ing 26.1M, sal 19.5M, fich 3.2M, pop 71, cant 3, equilibrada/JUEGO POR BANDAS
+  RC Deportivo de La Coruña: ing 27.9M, sal 22.0M, fich 3.8M, pop 70, cant 1, jovenes_promesas/PONER CENTROS
+  UD Las Palmas: ing 26.6M, sal 21.0M, fich 3.6M, pop 69, cant 2, cantera/BALÓN LARGO
+
+AVISOS (0)

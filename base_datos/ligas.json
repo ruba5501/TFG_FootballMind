@@ -1,0 +1,657 @@
+{
+  "_meta": {
+    "descripcion": "Pirámide de ligas. Describe QUÉ es cada liga y cómo se asciende/desciende. Los clubes apuntan a su liga con `ligaId`. La economía y el balance viven en balance.json (paso 3).",
+    "reglasVerificadas": false,
+    "aviso": "Las reglas de ascenso/descenso y playoffs son una primera versión de referencia: revísalas antes de darlas por buenas.",
+    "campos": {
+      "id": "slug estable: <federacion>-<nivel>",
+      "nombre": "debe coincidir EXACTO con competiciones.json",
+      "federacion": "pirámide a la que pertenece (no siempre = pais del club: Mónaco, Gales)",
+      "nivel": "1 = primera división",
+      "equipos": "plazas de la liga. null = pendiente de definir",
+      "formato": "tipo: liga_doble | liga_simple (futuro: zonas, grupos_playoff)",
+      "estado": "completa | pendiente (liga prevista cuyos clubes aun no existen en los datos)",
+      "simulacion": "completa = plantillas y finanzas | ligera = liga simulada con modelo simplificado",
+      "sube / baja": "directos + playoff {puestos:[desde,hasta], plazas} hacia haciaLiga",
+      "fondoDePiramide": "que pasa cuando haciaLiga=null: intercambio_virtual = el club que baja sale del juego y su plaza la ocupa uno generado",
+      "politicaFilial": "permitida: la liga admite filiales; puedeAscender: si pueden subir de esta liga"
+    }
+  },
+  "ligas": [
+    {
+      "id": "esp-1",
+      "nombre": "LaLiga EA Sports",
+      "federacion": "España",
+      "nivel": 1,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Copa del Rey",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "esp-2",
+        "directos": 3,
+        "playoff": null
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "esp-2",
+      "nombre": "LaLiga Hypermotion",
+      "federacion": "España",
+      "nivel": 2,
+      "equipos": 22,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Copa del Rey",
+      "sube": {
+        "haciaLiga": "esp-1",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            3,
+            6
+          ],
+          "plazas": 1
+        }
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 4,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": true,
+        "puedeAscender": false
+      }
+    },
+    {
+      "id": "eng-1",
+      "nombre": "Premier League",
+      "federacion": "Inglaterra",
+      "nivel": 1,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "FA Cup",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "eng-2",
+        "directos": 3,
+        "playoff": null
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "eng-2",
+      "nombre": "EFL Championship",
+      "federacion": "Inglaterra",
+      "nivel": 2,
+      "equipos": 24,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "FA Cup",
+      "sube": {
+        "haciaLiga": "eng-1",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            3,
+            6
+          ],
+          "plazas": 1
+        }
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 3,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "ita-1",
+      "nombre": "Serie A",
+      "federacion": "Italia",
+      "nivel": 1,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Coppa Italia",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "ita-2",
+        "directos": 3,
+        "playoff": null
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "ita-2",
+      "nombre": "Serie B",
+      "federacion": "Italia",
+      "nivel": 2,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Coppa Italia",
+      "sube": {
+        "haciaLiga": "ita-1",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            3,
+            8
+          ],
+          "plazas": 1
+        }
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 3,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "ger-1",
+      "nombre": "Bundesliga",
+      "federacion": "Alemania",
+      "nivel": 1,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "DFB-Pokal",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "ger-2",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            16,
+            16
+          ],
+          "plazas": 1
+        }
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "ger-2",
+      "nombre": "2. Bundesliga",
+      "federacion": "Alemania",
+      "nivel": 2,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "DFB-Pokal",
+      "sube": {
+        "haciaLiga": "ger-1",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            3,
+            3
+          ],
+          "plazas": 1
+        }
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            16,
+            16
+          ],
+          "plazas": 1
+        }
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "fra-1",
+      "nombre": "Ligue 1",
+      "federacion": "Francia",
+      "nivel": 1,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Coupe de France",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "fra-2",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            16,
+            16
+          ],
+          "plazas": 1
+        }
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "fra-2",
+      "nombre": "Ligue 2",
+      "federacion": "Francia",
+      "nivel": 2,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Coupe de France",
+      "sube": {
+        "haciaLiga": "fra-1",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            3,
+            5
+          ],
+          "plazas": 1
+        }
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 3,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "ned-1",
+      "nombre": "Eredivisie",
+      "federacion": "Países Bajos",
+      "nivel": 1,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "KNVB Beker",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "ned-2",
+        "directos": 1,
+        "playoff": {
+          "puestos": [
+            16,
+            17
+          ],
+          "plazas": 1
+        }
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "ned-2",
+      "nombre": "Eerste Divisie",
+      "federacion": "Países Bajos",
+      "nivel": 2,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "KNVB Beker",
+      "sube": {
+        "haciaLiga": "ned-1",
+        "directos": 1,
+        "playoff": {
+          "puestos": [
+            2,
+            7
+          ],
+          "plazas": 1
+        }
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 0,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": true,
+        "puedeAscender": false
+      }
+    },
+    {
+      "id": "por-1",
+      "nombre": "Primeira Liga",
+      "federacion": "Portugal",
+      "nivel": 1,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Taça de Portugal",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "por-2",
+        "directos": 2,
+        "playoff": {
+          "puestos": [
+            16,
+            16
+          ],
+          "plazas": 1
+        }
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "por-2",
+      "nombre": "Liga Portugal 2",
+      "federacion": "Portugal",
+      "nivel": 2,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Taça de Portugal",
+      "sube": {
+        "haciaLiga": "por-1",
+        "directos": 2,
+        "playoff": null
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 3,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": true,
+        "puedeAscender": false
+      }
+    },
+    {
+      "id": "arg-1",
+      "nombre": "Liga Profesional Argentina",
+      "federacion": "Argentina",
+      "nivel": 1,
+      "equipos": 30,
+      "formato": {
+        "tipo": "liga_simple"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Copa Argentina",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "arg-2",
+        "directos": 2,
+        "playoff": null
+      },
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "30 clubes (temporada 2025). Se restauran Aldosivi y San Martín (SJ), que estaban en tu competiciones.json pero no tenían club. Formato simplificado a tabla única."
+    },
+    {
+      "id": "arg-2",
+      "nombre": "Primera Nacional",
+      "federacion": "Argentina",
+      "nivel": 2,
+      "equipos": 24,
+      "formato": {
+        "tipo": "liga_simple"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Copa Argentina",
+      "sube": {
+        "haciaLiga": "arg-1",
+        "directos": 2,
+        "playoff": null
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 2,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "Temporada 2025 simplificada a tabla única de 24 (los 24 con más puntos de 2025). Ver _meta.criterioArg2."
+    },
+    {
+      "id": "bra-1",
+      "nombre": "Brasileirão Série A",
+      "federacion": "Brasil",
+      "nivel": 1,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Copa do Brasil",
+      "sube": null,
+      "baja": {
+        "haciaLiga": "bra-2",
+        "directos": 4,
+        "playoff": null
+      },
+      "politicaFilial": {
+        "permitida": false
+      }
+    },
+    {
+      "id": "bra-2",
+      "nombre": "Brasileirão Série B",
+      "federacion": "Brasil",
+      "nivel": 2,
+      "equipos": 20,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": "Copa do Brasil",
+      "sube": {
+        "haciaLiga": "bra-1",
+        "directos": 4,
+        "playoff": null
+      },
+      "baja": {
+        "haciaLiga": null,
+        "directos": 4,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "Temporada 2025, coherente con la Série A de 2025 que ya tienes. Orden = clasificación final 2025."
+    },
+    {
+      "id": "sco-1",
+      "nombre": "Scottish Premiership",
+      "federacion": "Escocia",
+      "nivel": 1,
+      "equipos": 12,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": null,
+      "sube": null,
+      "baja": {
+        "haciaLiga": null,
+        "directos": 1,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "Temporada 2025-26. Sin copa nacional ni 2ª división todavía.",
+      "fiabilidad": "aproximada"
+    },
+    {
+      "id": "bel-1",
+      "nombre": "Jupiler Pro League",
+      "federacion": "Bélgica",
+      "nivel": 1,
+      "equipos": 16,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": null,
+      "sube": null,
+      "baja": {
+        "haciaLiga": null,
+        "directos": 2,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "Temporada 2025-26. Capacidades de Dender y La Louvière especialmente aproximadas.",
+      "fiabilidad": "aproximada"
+    },
+    {
+      "id": "tur-1",
+      "nombre": "Süper Lig",
+      "federacion": "Turquía",
+      "nivel": 1,
+      "equipos": 18,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": null,
+      "sube": null,
+      "baja": {
+        "haciaLiga": null,
+        "directos": 3,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "Temporada 2025-26. Karagümrük juega en realidad en el Atatürk Olímpico (76.000); se pone Vefa para no distorsionar la economía.",
+      "fiabilidad": "aproximada"
+    },
+    {
+      "id": "sui-1",
+      "nombre": "Swiss Super League",
+      "federacion": "Suiza",
+      "nivel": 1,
+      "equipos": 12,
+      "formato": {
+        "tipo": "liga_doble"
+      },
+      "estado": "completa",
+      "simulacion": "completa",
+      "jugable": true,
+      "copaNacional": null,
+      "sube": null,
+      "baja": {
+        "haciaLiga": null,
+        "directos": 1,
+        "playoff": null
+      },
+      "fondoDePiramide": "intercambio_virtual",
+      "politicaFilial": {
+        "permitida": false
+      },
+      "notas": "Temporada 2025-26. La composición exacta de los últimos puestos es la menos segura del lote.",
+      "fiabilidad": "aproximada"
+    }
+  ]
+}

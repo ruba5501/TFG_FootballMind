@@ -1,0 +1,102 @@
+{
+  "_meta": {
+    "descripcion": "Todo lo que se puede ajustar del balance sin tocar código. Valores de JUEGO (calibrados para que el orden de magnitud sea creíble), no datos oficiales.",
+    "como_se_usa": "reputacion = interpolación entre repSuelo y repTecho según el rangoLiga del club; el resto (popularidad, afición, ingresos, presupuestos, instalaciones...) se deriva de ella.",
+    "unidades": "tvM = millones de € que reparte la liga entre sus clubes por temporada"
+  },
+
+  "semilla": "fm-web-2026-v1",
+
+  "reputacion": { "gamma": 1.4 },
+
+  "ligas": {
+    "esp-1": { "repTecho": 92, "repSuelo": 70, "tvM": 1900, "tvExp": 0.70, "precioEntrada": 32, "escalaComercial": 1.00 },
+    "esp-2": { "repTecho": 69, "repSuelo": 53, "tvM": 120,  "tvExp": 0.40, "precioEntrada": 14, "escalaComercial": 0.30 },
+    "eng-1": { "repTecho": 92, "repSuelo": 70, "tvM": 3500, "tvExp": 0.25, "precioEntrada": 60, "escalaComercial": 1.05 },
+    "eng-2": { "repTecho": 69, "repSuelo": 54, "tvM": 350,  "tvExp": 0.30, "precioEntrada": 30, "escalaComercial": 0.40 },
+    "ita-1": { "repTecho": 92, "repSuelo": 68, "tvM": 1300, "tvExp": 0.60, "precioEntrada": 34, "escalaComercial": 0.85 },
+    "ita-2": { "repTecho": 67, "repSuelo": 52, "tvM": 60,   "tvExp": 0.40, "precioEntrada": 15, "escalaComercial": 0.25 },
+    "ger-1": { "repTecho": 91, "repSuelo": 68, "tvM": 1100, "tvExp": 0.45, "precioEntrada": 45, "escalaComercial": 0.90 },
+    "ger-2": { "repTecho": 67, "repSuelo": 52, "tvM": 120,  "tvExp": 0.35, "precioEntrada": 22, "escalaComercial": 0.30 },
+    "fra-1": { "repTecho": 90, "repSuelo": 66, "tvM": 650,  "tvExp": 0.50, "precioEntrada": 30, "escalaComercial": 0.65 },
+    "fra-2": { "repTecho": 65, "repSuelo": 50, "tvM": 25,   "tvExp": 0.30, "precioEntrada": 14, "escalaComercial": 0.20 },
+    "ned-1": { "repTecho": 84, "repSuelo": 62, "tvM": 200,  "tvExp": 0.60, "precioEntrada": 28, "escalaComercial": 0.35 },
+    "ned-2": { "repTecho": 61, "repSuelo": 46, "tvM": 8,    "tvExp": 0.30, "precioEntrada": 12, "escalaComercial": 0.12 },
+    "por-1": { "repTecho": 85, "repSuelo": 60, "tvM": 250,  "tvExp": 0.80, "precioEntrada": 24, "escalaComercial": 0.35 },
+    "por-2": { "repTecho": 60, "repSuelo": 47, "tvM": 15,   "tvExp": 0.30, "precioEntrada": 10, "escalaComercial": 0.10 },
+    "arg-1": { "repTecho": 84, "repSuelo": 58, "tvM": 60,   "tvExp": 0.60, "precioEntrada": 12, "escalaComercial": 0.30, "popBonus": 6 },
+    "arg-2": { "repTecho": 57, "repSuelo": 45, "tvM": 12, "tvExp": 0.3, "precioEntrada": 7, "escalaComercial": 0.08, "popBonus": 6 },
+    "bra-1": { "repTecho": 85, "repSuelo": 60, "tvM": 500,  "tvExp": 0.70, "precioEntrada": 14, "escalaComercial": 0.45, "popBonus": 6 },
+    "bra-2": { "repTecho": 59, "repSuelo": 46, "tvM": 40, "tvExp": 0.4, "precioEntrada": 7, "escalaComercial": 0.12, "popBonus": 6 },
+    "sco-1": { "repTecho": 76, "repSuelo": 50, "tvM": 80, "tvExp": 0.7, "precioEntrada": 28, "escalaComercial": 0.2 },
+    "bel-1": { "repTecho": 80, "repSuelo": 56, "tvM": 100, "tvExp": 0.5, "precioEntrada": 30, "escalaComercial": 0.25 },
+    "tur-1": { "repTecho": 80, "repSuelo": 55, "tvM": 450, "tvExp": 0.6, "precioEntrada": 18, "escalaComercial": 0.3 },
+    "sui-1": { "repTecho": 74, "repSuelo": 52, "tvM": 60, "tvExp": 0.4, "precioEntrada": 38, "escalaComercial": 0.2 }
+  },
+
+  "fallbackExtras": {
+    "_nota": "Clubes sin liga doméstica creada todavía: se usa su reputación manual y estos parámetros genéricos. Desaparece cuando cada país tenga su liga.",
+    "tvPorClubM": 5, "precioEntrada": 16, "escalaComercial": 0.30, "partidosCasa": 15, "popBonus": 0
+  },
+
+  "popularidad": { "pendiente": 0.85, "base": 12, "ruido": 3.5, "min": 25, "max": 98 },
+
+  "aficion": {
+    "ocupacion": { "base": 0.45, "rango": 0.50, "exp": 1.5, "ruido": 0.03, "min": 0.40, "max": 0.98 },
+    "abonadosSobreAsistencia": { "base": 0.50, "pop": 0.30 },
+    "sociosSobreAbonados": { "socios": 2.4, "sad": 1.6, "inversor": 1.1, "club-estado": 0.9 }
+  },
+
+  "economia": {
+    "tvExpDefecto": 0.5,
+    "recargoCopas": 1.12,
+    "precioEntrada": { "min": 0.55, "rango": 1.20, "exp": 1.3 },
+    "comercial": { "techoM": 600, "exp": 7, "reparto": { "merchandising": 0.4, "patrocinio": 0.6 } },
+    "ratioSalarial": { "elite": 0.58, "base": 0.88, "ruido": 0.04 },
+    "fraccionFichajes": { "elite": 0.16, "base": 0.10, "ruido": 0.10 },
+    "deudaSobreIngresos": { "socios": [0.15, 0.60], "sad": [0.20, 0.80], "inversor": [0.10, 0.50], "club-estado": [0, 0] },
+    "mecenazgo": {
+      "club-estado": { "traspasos": 2.5, "salarios": 1.5 },
+      "inversor": { "traspasos": 1.3, "salarios": 1.15 }
+    }
+  },
+
+  "instalaciones": {
+    "entrenamientoPorReputacion": [ { "min": 88, "nivel": 5 }, { "min": 77, "nivel": 4 }, { "min": 63, "nivel": 3 }, { "min": 49, "nivel": 2 } ],
+    "cantera": { "base": 1.5, "porNivel": 2.6, "ruido": 0.9 },
+    "estadioPorEstado": { "excelente": 5, "bueno": 4, "regular": 3, "malo": 2 },
+    "reputacionFilialPorCantera": { "1": 48, "2": 52, "3": 57, "4": 62, "5": 67 }
+  },
+
+  "expectativas": { "pacienciaBase": 80, "pacienciaPorReputacion": 0.5, "ruido": 8, "min": 20, "max": 95 },
+
+  "formacionesSoportadas": ["4-3-3", "4-2-3-1", "4-4-2", "3-5-2", "5-3-2"],
+
+  "propiedadPorFederacion": {
+    "España": "sad", "Inglaterra": "inversor", "Italia": "inversor", "Alemania": "socios", "Francia": "inversor",
+    "Países Bajos": "socios", "Portugal": "sad", "Argentina": "socios", "Brasil": "socios", "default": "socios"
+  },
+
+  "propiedadOverrides": {
+    "Real Madrid": "socios", "FC Barcelona": "socios", "Athletic Club": "socios", "CA Osasuna": "socios",
+    "Manchester City": "club-estado", "Paris Saint-Germain FC": "club-estado", "Newcastle United": "club-estado",
+    "Chelsea FC": "inversor", "Girona FC": "inversor", "AS Mónaco": "inversor", "Como 1907": "inversor",
+    "RB Leipzig": "inversor", "Bayer 04 Leverkusen": "inversor", "VfL Wolfsburgo": "inversor", "TSG 1899 Hoffenheim": "inversor",
+    "Red Bull Bragantino": "inversor", "Botafogo de Futebol e Regatas": "inversor",
+    "Clube de Regatas Vasco da Gama": "inversor", "Cruzeiro Esporte Clube": "inversor"
+  },
+
+  "overridesClub": {
+    "_nota": "Excepciones puntuales por nombre de club. Se aplican al final y pisan lo calculado.",
+    "Real Madrid": { "infraestructuras": { "cantera": 5 } },
+    "Real Sociedad": { "infraestructuras": { "cantera": 4 } },
+    "FC Barcelona": { "infraestructuras": { "cantera": 5 }, "tactica": { "estiloJuego": "TIKI-TAKA", "formacion": "4-3-3" } },
+    "Manchester City": { "tactica": { "estiloJuego": "TIKI-TAKA", "formacion": "4-3-3" } },
+    "Liverpool FC": { "tactica": { "estiloJuego": "PRESIÓN ALTA", "formacion": "4-3-3" } },
+    "Atlético de Madrid": { "tactica": { "estiloJuego": "CONTRAATAQUE", "formacion": "4-4-2" } },
+    "Athletic Club": { "infraestructuras": { "cantera": 5 } },
+    "Ajax de Ámsterdam": { "infraestructuras": { "cantera": 5 } },
+    "SL Benfica": { "infraestructuras": { "cantera": 5 } },
+    "Sporting de Lisboa": { "infraestructuras": { "cantera": 5 } }
+  }
+}

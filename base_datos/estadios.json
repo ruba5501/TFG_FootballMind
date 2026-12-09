@@ -1,5 +1,6 @@
 [
   {
+    "id": "santiago-bernabeu",
     "nombre": "Santiago Bernabéu",
     "ciudad": "Madrid",
     "capacidad": 83186,
@@ -8,6 +9,7 @@
     "foto": "Santiago_Bernabeu.png"
   },
   {
+    "id": "spotify-camp-nou",
     "nombre": "Spotify Camp Nou",
     "ciudad": "Barcelona",
     "capacidad": 99354,
@@ -16,6 +18,7 @@
     "foto": "Spotify_Camp_Nou.png"
   },
   {
+    "id": "metropolitano",
     "nombre": "Metropolitano",
     "ciudad": "Madrid",
     "capacidad": 70460,
@@ -24,6 +27,7 @@
     "foto": "Metropolitano.png"
   },
   {
+    "id": "san-mames",
     "nombre": "San Mamés",
     "ciudad": "Bilbao",
     "capacidad": 53289,
@@ -32,6 +36,7 @@
     "foto": "San_Mames.png"
   },
   {
+    "id": "ramon-sanchez-pizjuan",
     "nombre": "Ramón Sánchez Pizjuán",
     "ciudad": "Sevilla",
     "capacidad": 43883,
@@ -40,6 +45,7 @@
     "foto": "Ramon_Sanchez_Pizjuan.png"
   },
   {
+    "id": "benito-villamarin",
     "nombre": "Benito Villamarín",
     "ciudad": "Sevilla",
     "capacidad": 60721,
@@ -48,6 +54,7 @@
     "foto": "Benito_Villamarin.png"
   },
   {
+    "id": "reale-arena",
     "nombre": "Reale Arena",
     "ciudad": "San Sebastián",
     "capacidad": 39313,
@@ -56,6 +63,7 @@
     "foto": "Reale_Arena.png"
   },
   {
+    "id": "estadio-de-la-ceramica",
     "nombre": "Estadio de la Cerámica",
     "ciudad": "Villarreal",
     "capacidad": 23500,
@@ -64,6 +72,7 @@
     "foto": "Estadio_de_la_Ceramica.png"
   },
   {
+    "id": "mestalla",
     "nombre": "Mestalla",
     "ciudad": "Valencia",
     "capacidad": 49430,
@@ -72,6 +81,7 @@
     "foto": "Mestalla.png"
   },
   {
+    "id": "el-sadar",
     "nombre": "El Sadar",
     "ciudad": "Pamplona",
     "capacidad": 23576,
@@ -80,6 +90,7 @@
     "foto": "El_Sadar.png"
   },
   {
+    "id": "abanca-balaidos",
     "nombre": "Abanca Balaídos",
     "ciudad": "Vigo",
     "capacidad": 24870,
@@ -88,6 +99,7 @@
     "foto": "Abanca_Balaidos.png"
   },
   {
+    "id": "campo-de-futbol-de-vallecas",
     "nombre": "Campo de Fútbol de Vallecas",
     "ciudad": "Madrid",
     "capacidad": 14708,
@@ -96,6 +108,7 @@
     "foto": "Campo_de_Futbol_de_Vallecas.png"
   },
   {
+    "id": "mendizorrotza",
     "nombre": "Mendizorrotza",
     "ciudad": "Vitoria-Gasteiz",
     "capacidad": 19700,
@@ -104,6 +117,7 @@
     "foto": "Mendizorrotza.png"
   },
   {
+    "id": "rcde-stadium",
     "nombre": "RCDE Stadium",
     "ciudad": "Cornellà de Llobregat",
     "capacidad": 37776,
@@ -112,6 +126,7 @@
     "foto": "RCDE_Stadium.png"
   },
   {
+    "id": "martinez-valero",
     "nombre": "Martínez Valero",
     "ciudad": "Elche",
     "capacidad": 33000,
@@ -120,6 +135,7 @@
     "foto": "Martínez_Valero.png"
   },
   {
+    "id": "coliseum-alfonso-perez",
     "nombre": "Coliseum Alfonso Pérez",
     "ciudad": "Getafe",
     "capacidad": 18000,
@@ -128,6 +144,7 @@
     "foto": "Coliseum_Alfonso_Perez.png"
   },
   {
+    "id": "son-moix",
     "nombre": "Son Moix",
     "ciudad": "Palma",
     "capacidad": 26020,
@@ -136,6 +153,7 @@
     "foto": "Son_Moix.png"
   },
   {
+    "id": "estadio-ciudad-de-valencia",
     "nombre": "Estadio Ciudad de Valencia",
     "ciudad": "Valencia",
     "capacidad": 26354,
@@ -144,6 +162,7 @@
     "foto": "Estadio_Ciudad_de_Valencia.png"
   },
   {
+    "id": "nuevo-carlos-tartiere",
     "nombre": "Nuevo Carlos Tartiere",
     "ciudad": "Oviedo",
     "capacidad": 30000,
@@ -152,6 +171,7 @@
     "foto": "Nuevo_Carlos_Tartiere.png"
   },
   {
+    "id": "estadi-municipal-de-montilivi",
     "nombre": "Estadi Municipal de Montilivi",
     "ciudad": "Girona",
     "capacidad": 14624,
@@ -160,6 +180,7 @@
     "foto": "Estadi_Municipal_de_Montilivi.png"
   },
   {
+    "id": "power-horse-stadium",
     "nombre": "Power Horse Stadium",
     "ciudad": "Almería",
     "capacidad": 15500,
@@ -168,6 +189,7 @@
     "foto": "Power_Horse_Stadium.png"
   },
   {
+    "id": "riazor",
     "nombre": "Riazor",
     "ciudad": "A Coruña",
     "capacidad": 32400,
@@ -176,6 +198,7 @@
     "foto": "Riazor.png"
   },
   {
+    "id": "gran-canaria",
     "nombre": "Gran Canaria",
     "ciudad": "Las Palmas de Gran Canaria",
     "capacidad": 32500,
@@ -184,6 +207,7 @@
     "foto": "Gran_Canaria.png"
   },
   {
+    "id": "el-sardinero",
     "nombre": "El Sardinero",
     "ciudad": "Santander",
     "capacidad": 23000,
@@ -192,6 +216,7 @@
     "foto": "El_Sardinero.png"
   },
   {
+    "id": "jose-zorrilla",
     "nombre": "José Zorrilla",
     "ciudad": "Valladolid",
     "capacidad": 27100,
@@ -200,6 +225,7 @@
     "foto": "Jose_Zorrilla.png"
   },
   {
+    "id": "el-molinon",
     "nombre": "El Molinón",
     "ciudad": "Gijón",
     "capacidad": 29000,
@@ -208,6 +234,7 @@
     "foto": "El_Molinon.png"
   },
   {
+    "id": "butarque",
     "nombre": "Butarque",
     "ciudad": "Leganés",
     "capacidad": 12000,
@@ -216,6 +243,7 @@
     "foto": "Butarque.png"
   },
   {
+    "id": "la-romareda",
     "nombre": "La Romareda",
     "ciudad": "Zaragoza",
     "capacidad": 34000,
@@ -224,6 +252,7 @@
     "foto": "La_Romareda.png"
   },
   {
+    "id": "nuevo-los-carmenes",
     "nombre": "Nuevo Los Cármenes",
     "ciudad": "Granada",
     "capacidad": 22500,
@@ -232,6 +261,7 @@
     "foto": "Nuevo_Los_Carmenes.png"
   },
   {
+    "id": "anduva",
     "nombre": "Anduva",
     "ciudad": "Miranda de Ebro",
     "capacidad": 6000,
@@ -240,6 +270,7 @@
     "foto": "Anduva.png"
   },
   {
+    "id": "nuevo-mirandilla",
     "nombre": "Nuevo Mirandilla",
     "ciudad": "Cádiz",
     "capacidad": 25000,
@@ -248,6 +279,7 @@
     "foto": "Nuevo_Mirandilla.png"
   },
   {
+    "id": "el-plantio",
     "nombre": "El Plantío",
     "ciudad": "Burgos",
     "capacidad": 12300,
@@ -256,6 +288,7 @@
     "foto": "El_Plantio.png"
   },
   {
+    "id": "ipurua",
     "nombre": "Ipurua",
     "ciudad": "Eibar",
     "capacidad": 7000,
@@ -264,6 +297,7 @@
     "foto": "Ipurua.png"
   },
   {
+    "id": "la-rosaleda",
     "nombre": "La Rosaleda",
     "ciudad": "Málaga",
     "capacidad": 30000,
@@ -272,6 +306,7 @@
     "foto": "La_Rosaleda.png"
   },
   {
+    "id": "reino-de-leon",
     "nombre": "Reino de León",
     "ciudad": "León",
     "capacidad": 13500,
@@ -280,6 +315,7 @@
     "foto": "Reino_de_Leon.png"
   },
   {
+    "id": "skyfi-castalia",
     "nombre": "SkyFi Castalia",
     "ciudad": "Castellón",
     "capacidad": 17500,
@@ -288,6 +324,7 @@
     "foto": "SkyFi_Castalia.png"
   },
   {
+    "id": "el-arcangel",
     "nombre": "El Arcángel",
     "ciudad": "Córdoba",
     "capacidad": 20000,
@@ -296,6 +333,7 @@
     "foto": "El_Arcangel.png"
   },
   {
+    "id": "carlos-belmonte",
     "nombre": "Carlos Belmonte",
     "ciudad": "Albacete",
     "capacidad": 17500,
@@ -304,6 +342,7 @@
     "foto": "Carlos_Belmonte.png"
   },
   {
+    "id": "estadi-nacional",
     "nombre": "Estadi Nacional",
     "ciudad": "Andorra la Vella",
     "capacidad": 3500,
@@ -312,6 +351,7 @@
     "foto": "Estadi_Nacional.png"
   },
   {
+    "id": "el-alcoraz",
     "nombre": "El Alcoraz",
     "ciudad": "Huesca",
     "capacidad": 7500,
@@ -320,6 +360,7 @@
     "foto": "El_Alcoraz.png"
   },
   {
+    "id": "alfonso-murube",
     "nombre": "Alfonso Murube",
     "ciudad": "Ceuta",
     "capacidad": 6000,
@@ -328,6 +369,7 @@
     "foto": "Alfonso_Murube.png"
   },
   {
+    "id": "zubieta",
     "nombre": "Zubieta",
     "ciudad": "San Sebastián",
     "capacidad": 3000,
@@ -336,6 +378,7 @@
     "foto": "Zubieta.png"
   },
   {
+    "id": "emirates-stadium",
     "nombre": "Emirates Stadium",
     "ciudad": "Londres",
     "capacidad": 60704,
@@ -344,6 +387,7 @@
     "foto": "Emirates_Stadium.png"
   },
   {
+    "id": "etihad-stadium",
     "nombre": "Etihad Stadium",
     "ciudad": "Manchester",
     "capacidad": 53400,
@@ -352,6 +396,7 @@
     "foto": "Etihad_Stadium.png"
   },
   {
+    "id": "stamford-bridge",
     "nombre": "Stamford Bridge",
     "ciudad": "Londres",
     "capacidad": 40834,
@@ -360,6 +405,7 @@
     "foto": "Stamford_Bridge.png"
   },
   {
+    "id": "anfield",
     "nombre": "Anfield",
     "ciudad": "Liverpool",
     "capacidad": 61276,
@@ -368,6 +414,7 @@
     "foto": "Anfield.png"
   },
   {
+    "id": "tottenham-hotspur-stadium",
     "nombre": "Tottenham Hotspur Stadium",
     "ciudad": "Londres",
     "capacidad": 62850,
@@ -376,6 +423,7 @@
     "foto": "Tottenham_Hotspur_Stadium.png"
   },
   {
+    "id": "old-trafford",
     "nombre": "Old Trafford",
     "ciudad": "Manchester",
     "capacidad": 74310,
@@ -384,6 +432,7 @@
     "foto": "Old_Trafford.png"
   },
   {
+    "id": "st-james-park",
     "nombre": "St James' Park",
     "ciudad": "Newcastle upon Tyne",
     "capacidad": 52305,
@@ -392,6 +441,7 @@
     "foto": "St_James_Park.png"
   },
   {
+    "id": "city-ground",
     "nombre": "City Ground",
     "ciudad": "Nottingham",
     "capacidad": 30602,
@@ -400,6 +450,7 @@
     "foto": "City_Ground.png"
   },
   {
+    "id": "villa-park",
     "nombre": "Villa Park",
     "ciudad": "Birmingham",
     "capacidad": 42682,
@@ -408,6 +459,7 @@
     "foto": "Villa_Park.png"
   },
   {
+    "id": "amex-stadium",
     "nombre": "Amex Stadium",
     "ciudad": "Brighton",
     "capacidad": 31876,
@@ -416,6 +468,7 @@
     "foto": "Amex_Stadium.png"
   },
   {
+    "id": "selhurst-park",
     "nombre": "Selhurst Park",
     "ciudad": "Londres",
     "capacidad": 25486,
@@ -424,6 +477,7 @@
     "foto": "Selhurst_Park.png"
   },
   {
+    "id": "vitality-stadium",
     "nombre": "Vitality Stadium",
     "ciudad": "Bournemouth",
     "capacidad": 11364,
@@ -432,6 +486,7 @@
     "foto": "Vitality_Stadium.png"
   },
   {
+    "id": "brentford-community-stadium",
     "nombre": "Brentford Community Stadium",
     "ciudad": "Brentford",
     "capacidad": 17250,
@@ -440,6 +495,7 @@
     "foto": "Brentford_Community_Stadium.png"
   },
   {
+    "id": "goodison-park",
     "nombre": "Goodison Park",
     "ciudad": "Liverpool",
     "capacidad": 39572,
@@ -448,6 +504,7 @@
     "foto": "Goodison_Park.png"
   },
   {
+    "id": "london-stadium",
     "nombre": "London Stadium",
     "ciudad": "Londres",
     "capacidad": 62500,
@@ -456,6 +513,7 @@
     "foto": "London_Stadium.png"
   },
   {
+    "id": "stadium-of-light",
     "nombre": "Stadium of Light",
     "ciudad": "Sunderland",
     "capacidad": 49000,
@@ -464,6 +522,7 @@
     "foto": "Stadium_of_Light.png"
   },
   {
+    "id": "craven-cottage",
     "nombre": "Craven Cottage",
     "ciudad": "Londres",
     "capacidad": 25700,
@@ -472,6 +531,7 @@
     "foto": "Craven_Cottage.png"
   },
   {
+    "id": "molineux-stadium",
     "nombre": "Molineux Stadium",
     "ciudad": "Wolverhampton",
     "capacidad": 32050,
@@ -480,6 +540,7 @@
     "foto": "Molineux_Stadium.png"
   },
   {
+    "id": "elland-road",
     "nombre": "Elland Road",
     "ciudad": "Leeds",
     "capacidad": 37890,
@@ -488,6 +549,7 @@
     "foto": "Elland_Road.png"
   },
   {
+    "id": "turf-moor",
     "nombre": "Turf Moor",
     "ciudad": "Burnley",
     "capacidad": 21944,
@@ -496,6 +558,7 @@
     "foto": "Turf_Moor.png"
   },
   {
+    "id": "portman-road",
     "nombre": "Portman Road",
     "ciudad": "Ipswich",
     "capacidad": 30311,
@@ -504,6 +567,7 @@
     "foto": "Portman_Road.png"
   },
   {
+    "id": "st-mary-s-stadium",
     "nombre": "St Mary's Stadium",
     "ciudad": "Southampton",
     "capacidad": 32384,
@@ -512,6 +576,7 @@
     "foto": "St_Marys_Stadium.png"
   },
   {
+    "id": "king-power-stadium",
     "nombre": "King Power Stadium",
     "ciudad": "Leicester",
     "capacidad": 32261,
@@ -520,6 +585,7 @@
     "foto": "King_Power_Stadium.png"
   },
   {
+    "id": "ricoh-arena",
     "nombre": "Ricoh Arena",
     "ciudad": "Coventry",
     "capacidad": 32609,
@@ -528,6 +594,7 @@
     "foto": "Ricoh_Arena.png"
   },
   {
+    "id": "bramall-lane",
     "nombre": "Bramall Lane",
     "ciudad": "Sheffield",
     "capacidad": 32702,
@@ -536,6 +603,7 @@
     "foto": "Bramall_Lane.png"
   },
   {
+    "id": "riverside-stadium",
     "nombre": "Riverside Stadium",
     "ciudad": "Middlesbrough",
     "capacidad": 34988,
@@ -544,6 +612,7 @@
     "foto": "Riverside_Stadium.png"
   },
   {
+    "id": "carrow-road",
     "nombre": "Carrow Road",
     "ciudad": "Norwich",
     "capacidad": 27244,
@@ -552,6 +621,7 @@
     "foto": "Carrow_Road.png"
   },
   {
+    "id": "st-andrew-s",
     "nombre": "St Andrew's",
     "ciudad": "Birmingham",
     "capacidad": 30016,
@@ -560,6 +630,7 @@
     "foto": "St_Andrews.png"
   },
   {
+    "id": "the-hawthorns",
     "nombre": "The Hawthorns",
     "ciudad": "West Bromwich",
     "capacidad": 26850,
@@ -568,6 +639,7 @@
     "foto": "The_Hawthorns.png"
   },
   {
+    "id": "ashton-gate",
     "nombre": "Ashton Gate",
     "ciudad": "Bristol",
     "capacidad": 27000,
@@ -576,6 +648,7 @@
     "foto": "Ashton_Gate.png"
   },
   {
+    "id": "liberty-stadium",
     "nombre": "Liberty Stadium",
     "ciudad": "Swansea",
     "capacidad": 21088,
@@ -584,6 +657,7 @@
     "foto": "Liberty_Stadium.png"
   },
   {
+    "id": "bet365-stadium",
     "nombre": "Bet365 Stadium",
     "ciudad": "Stoke-on-Trent",
     "capacidad": 30089,
@@ -592,6 +666,7 @@
     "foto": "Bet365_Stadium.png"
   },
   {
+    "id": "vicarage-road",
     "nombre": "Vicarage Road",
     "ciudad": "Watford",
     "capacidad": 22200,
@@ -600,6 +675,7 @@
     "foto": "Vicarage_Road.png"
   },
   {
+    "id": "kcom-stadium",
     "nombre": "KCOM Stadium",
     "ciudad": "Hull",
     "capacidad": 25586,
@@ -608,6 +684,7 @@
     "foto": "KCOM_Stadium.png"
   },
   {
+    "id": "the-den",
     "nombre": "The Den",
     "ciudad": "Londres",
     "capacidad": 20146,
@@ -616,6 +693,7 @@
     "foto": "The_Den.png"
   },
   {
+    "id": "racecourse-ground",
     "nombre": "Racecourse Ground",
     "ciudad": "Wrexham",
     "capacidad": 13200,
@@ -624,6 +702,7 @@
     "foto": "Racecourse_Ground.png"
   },
   {
+    "id": "pride-park-stadium",
     "nombre": "Pride Park Stadium",
     "ciudad": "Derby",
     "capacidad": 33597,
@@ -632,6 +711,7 @@
     "foto": "Pride_Park_Stadium.png"
   },
   {
+    "id": "loftus-road",
     "nombre": "Loftus Road",
     "ciudad": "Londres",
     "capacidad": 18360,
@@ -640,6 +720,7 @@
     "foto": "Loftus_Road.png"
   },
   {
+    "id": "deepdale",
     "nombre": "Deepdale",
     "ciudad": "Preston",
     "capacidad": 23404,
@@ -648,6 +729,7 @@
     "foto": "Deepdale.png"
   },
   {
+    "id": "fratton-park",
     "nombre": "Fratton Park",
     "ciudad": "Portsmouth",
     "capacidad": 20899,
@@ -656,6 +738,7 @@
     "foto": "Fratton_Park.png"
   },
   {
+    "id": "ewood-park",
     "nombre": "Ewood Park",
     "ciudad": "Blackburn",
     "capacidad": 31367,
@@ -664,6 +747,7 @@
     "foto": "Ewood_Park.png"
   },
   {
+    "id": "kassam-stadium",
     "nombre": "Kassam Stadium",
     "ciudad": "Oxford",
     "capacidad": 12500,
@@ -672,6 +756,7 @@
     "foto": "Kassam_Stadium.png"
   },
   {
+    "id": "the-valley",
     "nombre": "The Valley",
     "ciudad": "Londres",
     "capacidad": 27111,
@@ -680,6 +765,7 @@
     "foto": "The_Valley.png"
   },
   {
+    "id": "hillsborough",
     "nombre": "Hillsborough",
     "ciudad": "Sheffield",
     "capacidad": 39812,
@@ -688,6 +774,7 @@
     "foto": "Hillsborough.png"
   },
   {
+    "id": "san-siro",
     "nombre": "San Siro",
     "ciudad": "Milán",
     "capacidad": 75923,
@@ -696,6 +783,7 @@
     "foto": "San_Siro.png"
   },
   {
+    "id": "allianz-stadium",
     "nombre": "Allianz Stadium",
     "ciudad": "Turín",
     "capacidad": 41507,
@@ -704,6 +792,7 @@
     "foto": "Allianz_Stadium.png"
   },
   {
+    "id": "stadio-diego-armando-maradona",
     "nombre": "Stadio Diego Armando Maradona",
     "ciudad": "Nápoles",
     "capacidad": 54726,
@@ -712,6 +801,7 @@
     "foto": "Diego_Armando_Maradona.png"
   },
   {
+    "id": "gewiss-stadium",
     "nombre": "Gewiss Stadium",
     "ciudad": "Bérgamo",
     "capacidad": 24342,
@@ -720,6 +810,7 @@
     "foto": "Gewiss_Stadium.png"
   },
   {
+    "id": "stadio-olimpico",
     "nombre": "Stadio Olimpico",
     "ciudad": "Roma",
     "capacidad": 70634,
@@ -728,6 +819,7 @@
     "foto": "Stadio_Olimpico.png"
   },
   {
+    "id": "artemio-franchi",
     "nombre": "Artemio Franchi",
     "ciudad": "Florencia",
     "capacidad": 43147,
@@ -736,6 +828,7 @@
     "foto": "Artemio_Franchi.png"
   },
   {
+    "id": "stadio-giuseppe-sinigaglia",
     "nombre": "Stadio Giuseppe Sinigaglia",
     "ciudad": "Como",
     "capacidad": 13602,
@@ -744,6 +837,7 @@
     "foto": "Giuseppe_Sinigaglia.png"
   },
   {
+    "id": "renato-dall-ara",
     "nombre": "Renato Dall'Ara",
     "ciudad": "Bolonia",
     "capacidad": 38309,
@@ -752,6 +846,7 @@
     "foto": "Renato_DallAra.png"
   },
   {
+    "id": "ennio-tardini",
     "nombre": "Ennio Tardini",
     "ciudad": "Parma",
     "capacidad": 27906,
@@ -760,6 +855,7 @@
     "foto": "Ennio_Tardini.png"
   },
   {
+    "id": "stadio-olimpico-grande-torino",
     "nombre": "Stadio Olimpico Grande Torino",
     "ciudad": "Turín",
     "capacidad": 27958,
@@ -768,6 +864,7 @@
     "foto": "Olimpico_Grande_Torino.png"
   },
   {
+    "id": "bluenergy-stadium",
     "nombre": "Bluenergy Stadium",
     "ciudad": "Udine",
     "capacidad": 25144,
@@ -776,6 +873,7 @@
     "foto": "Bluenergy_Stadium.png"
   },
   {
+    "id": "mapei-stadium",
     "nombre": "Mapei Stadium",
     "ciudad": "Reggio Emilia",
     "capacidad": 23717,
@@ -784,6 +882,7 @@
     "foto": "Mapei_Stadium.png"
   },
   {
+    "id": "luigi-ferraris",
     "nombre": "Luigi Ferraris",
     "ciudad": "Génova",
     "capacidad": 36599,
@@ -792,6 +891,7 @@
     "foto": "Luigi_Ferraris.png"
   },
   {
+    "id": "unipol-domus",
     "nombre": "Unipol Domus",
     "ciudad": "Cagliari",
     "capacidad": 16416,
@@ -800,6 +900,7 @@
     "foto": "Unipol_Domus.png"
   },
   {
+    "id": "arena-garibaldi",
     "nombre": "Arena Garibaldi",
     "ciudad": "Pisa",
     "capacidad": 25000,
@@ -808,6 +909,7 @@
     "foto": "Arena_Garibaldi.png"
   },
   {
+    "id": "marcantonio-bentegodi",
     "nombre": "Marcantonio Bentegodi",
     "ciudad": "Verona",
     "capacidad": 39211,
@@ -816,6 +918,7 @@
     "foto": "Bentegodi.png"
   },
   {
+    "id": "giovanni-zini",
     "nombre": "Giovanni Zini",
     "ciudad": "Cremona",
     "capacidad": 20041,
@@ -824,6 +927,7 @@
     "foto": "Giovanni_Zini.png"
   },
   {
+    "id": "via-del-mare",
     "nombre": "Via del Mare",
     "ciudad": "Lecce",
     "capacidad": 31533,
@@ -832,6 +936,7 @@
     "foto": "Via_del_Mare.png"
   },
   {
+    "id": "pier-luigi-penzo",
     "nombre": "Pier Luigi Penzo",
     "ciudad": "Venecia",
     "capacidad": 11271,
@@ -840,6 +945,7 @@
     "foto": "Pier_Luigi_Penzo.png"
   },
   {
+    "id": "u-power-stadium",
     "nombre": "U-Power Stadium",
     "ciudad": "Monza",
     "capacidad": 18568,
@@ -848,6 +954,7 @@
     "foto": "UPower_Stadium.png"
   },
   {
+    "id": "carlo-castellani",
     "nombre": "Carlo Castellani",
     "ciudad": "Empoli",
     "capacidad": 16400,
@@ -856,6 +963,7 @@
     "foto": "Carlo_Castellani.png"
   },
   {
+    "id": "renzo-barbera",
     "nombre": "Renzo Barbera",
     "ciudad": "Palermo",
     "capacidad": 36536,
@@ -864,6 +972,7 @@
     "foto": "Renzo_Barbera.png"
   },
   {
+    "id": "alberto-picco",
     "nombre": "Alberto Picco",
     "ciudad": "La Spezia",
     "capacidad": 11466,
@@ -872,6 +981,7 @@
     "foto": "Alberto_Picco.png"
   },
   {
+    "id": "nicola-ceravolo",
     "nombre": "Nicola Ceravolo",
     "ciudad": "Catanzaro",
     "capacidad": 14650,
@@ -880,6 +990,7 @@
     "foto": "Nicola_Ceravolo.png"
   },
   {
+    "id": "dino-manuzzi",
     "nombre": "Dino Manuzzi",
     "ciudad": "Cesena",
     "capacidad": 23860,
@@ -888,6 +999,7 @@
     "foto": "Dino_Manuzzi.png"
   },
   {
+    "id": "benito-stirpe",
     "nombre": "Benito Stirpe",
     "ciudad": "Frosinone",
     "capacidad": 16227,
@@ -896,6 +1008,7 @@
     "foto": "Benito_Stirpe.png"
   },
   {
+    "id": "alberto-braglia",
     "nombre": "Alberto Braglia",
     "ciudad": "Modena",
     "capacidad": 21000,
@@ -904,6 +1017,7 @@
     "foto": "Alberto_Braglia.png"
   },
   {
+    "id": "romeo-menti",
     "nombre": "Romeo Menti",
     "ciudad": "Castellammare di Stabia",
     "capacidad": 7600,
@@ -912,6 +1026,7 @@
     "foto": "Romeo_Menti.png"
   },
   {
+    "id": "san-nicola",
     "nombre": "San Nicola",
     "ciudad": "Bari",
     "capacidad": 58270,
@@ -920,14 +1035,16 @@
     "foto": "San_Nicola.png"
   },
   {
+    "id": "dei-marmi",
     "nombre": "Dei Marmi",
     "ciudad": "Carrara",
-    "capacidad": 	5587,
+    "capacidad": 5587,
     "anioConstruccion": 1955,
     "estadoActual": "bueno",
     "foto": "Dei_Marmi.png"
   },
   {
+    "id": "adriatico",
     "nombre": "Adriatico",
     "ciudad": "Pescara",
     "capacidad": 20515,
@@ -936,6 +1053,7 @@
     "foto": "Adriatico.png"
   },
   {
+    "id": "partenio-lombardi",
     "nombre": "Partenio-Lombardi",
     "ciudad": "Avellino",
     "capacidad": 26100,
@@ -944,6 +1062,7 @@
     "foto": "Partenio_Lombardi.png"
   },
   {
+    "id": "danilo-martelli",
     "nombre": "Danilo Martelli",
     "ciudad": "Mantova",
     "capacidad": 7488,
@@ -952,6 +1071,7 @@
     "foto": "Danilo_Martelli.png"
   },
   {
+    "id": "druso",
     "nombre": "Druso",
     "ciudad": "Bolzano",
     "capacidad": 5500,
@@ -960,6 +1080,7 @@
     "foto": "Druso.png"
   },
   {
+    "id": "euganeo",
     "nombre": "Euganeo",
     "ciudad": "Padua",
     "capacidad": 32500,
@@ -968,6 +1089,7 @@
     "foto": "Euganeo.png"
   },
   {
+    "id": "comunale-chiavari",
     "nombre": "Comunale Chiavari",
     "ciudad": "Chiavari",
     "capacidad": 5558,
@@ -976,6 +1098,7 @@
     "foto": "Comunale_Chiavari.png"
   },
   {
+    "id": "allianz-arena",
     "nombre": "Allianz Arena",
     "ciudad": "Múnich",
     "capacidad": 75024,
@@ -984,6 +1107,7 @@
     "foto": "Allianz_Arena.png"
   },
   {
+    "id": "signal-iduna-park",
     "nombre": "Signal Iduna Park",
     "ciudad": "Dortmund",
     "capacidad": 81365,
@@ -992,6 +1116,7 @@
     "foto": "Signal_Iduna_Park.png"
   },
   {
+    "id": "bayarena",
     "nombre": "BayArena",
     "ciudad": "Leverkusen",
     "capacidad": 30210,
@@ -1000,6 +1125,7 @@
     "foto": "BayArena.png"
   },
   {
+    "id": "deutsche-bank-park",
     "nombre": "Deutsche Bank Park",
     "ciudad": "Fráncfort",
     "capacidad": 51500,
@@ -1008,6 +1134,7 @@
     "foto": "Deutsche_Bank_Park.png"
   },
   {
+    "id": "red-bull-arena",
     "nombre": "Red Bull Arena",
     "ciudad": "Leipzig",
     "capacidad": 47069,
@@ -1016,6 +1143,7 @@
     "foto": "Red_Bull_Arena.png"
   },
   {
+    "id": "mhparena",
     "nombre": "MHPArena",
     "ciudad": "Stuttgart",
     "capacidad": 60449,
@@ -1024,6 +1152,7 @@
     "foto": "MHPArena.png"
   },
   {
+    "id": "volkswagen-arena",
     "nombre": "Volkswagen Arena",
     "ciudad": "Wolfsburgo",
     "capacidad": 30000,
@@ -1032,6 +1161,7 @@
     "foto": "Volkswagen_Arena.png"
   },
   {
+    "id": "weserstadion",
     "nombre": "Weserstadion",
     "ciudad": "Bremen",
     "capacidad": 42100,
@@ -1040,6 +1170,7 @@
     "foto": "Weserstadion.png"
   },
   {
+    "id": "prezero-arena",
     "nombre": "PreZero Arena",
     "ciudad": "Sinsheim",
     "capacidad": 30150,
@@ -1048,6 +1179,7 @@
     "foto": "PreZero_Arena.png"
   },
   {
+    "id": "europa-park-stadion",
     "nombre": "Europa-Park Stadion",
     "ciudad": "Friburgo",
     "capacidad": 34700,
@@ -1056,6 +1188,7 @@
     "foto": "Europa_Park_Stadion.png"
   },
   {
+    "id": "mewa-arena",
     "nombre": "MEWA Arena",
     "ciudad": "Maguncia",
     "capacidad": 34000,
@@ -1064,6 +1197,7 @@
     "foto": "MEWA_Arena.png"
   },
   {
+    "id": "borussia-park",
     "nombre": "Borussia-Park",
     "ciudad": "Mönchengladbach",
     "capacidad": 54057,
@@ -1072,6 +1206,7 @@
     "foto": "Borussia_Park.png"
   },
   {
+    "id": "wwk-arena",
     "nombre": "WWK Arena",
     "ciudad": "Augsburgo",
     "capacidad": 30660,
@@ -1080,6 +1215,7 @@
     "foto": "WWK_Arena.png"
   },
   {
+    "id": "an-der-alten-forsterei",
     "nombre": "An der Alten Försterei",
     "ciudad": "Berlín",
     "capacidad": 22012,
@@ -1088,6 +1224,7 @@
     "foto": "An_der_Alten_Forsterei.png"
   },
   {
+    "id": "volksparkstadion",
     "nombre": "Volksparkstadion",
     "ciudad": "Hamburgo",
     "capacidad": 57000,
@@ -1096,6 +1233,7 @@
     "foto": "Volksparkstadion.png"
   },
   {
+    "id": "rheinenergiestadion",
     "nombre": "RheinEnergieStadion",
     "ciudad": "Colonia",
     "capacidad": 50000,
@@ -1104,6 +1242,7 @@
     "foto": "RheinEnergie_Stadion.png"
   },
   {
+    "id": "millerntor-stadion",
     "nombre": "Millerntor-Stadion",
     "ciudad": "Hamburgo",
     "capacidad": 29546,
@@ -1112,6 +1251,7 @@
     "foto": "Millerntor_Stadion.png"
   },
   {
+    "id": "voith-arena",
     "nombre": "Voith-Arena",
     "ciudad": "Heidenheim",
     "capacidad": 15000,
@@ -1120,14 +1260,16 @@
     "foto": "Voith_Arena.png"
   },
   {
+    "id": "olympiastadion-berlin",
     "nombre": "Olympiastadion Berlin",
     "ciudad": "Berlín",
     "capacidad": 74475,
     "anioConstruccion": 1936,
     "estadoActual": "bueno",
     "foto": "Olympiastadion_Berlin.png"
-  }, 
+  },
   {
+    "id": "holstein-stadion",
     "nombre": "Holstein-Stadion",
     "ciudad": "Kiel",
     "capacidad": 15034,
@@ -1136,6 +1278,7 @@
     "foto": "Holstein_Stadion.png"
   },
   {
+    "id": "vonovia-ruhrstadion",
     "nombre": "Vonovia Ruhrstadion",
     "ciudad": "Bochum",
     "capacidad": 26000,
@@ -1144,6 +1287,7 @@
     "foto": "Vonovia_Ruhrstadion.png"
   },
   {
+    "id": "max-morlock-stadion",
     "nombre": "Max-Morlock-Stadion",
     "ciudad": "Núremberg",
     "capacidad": 50000,
@@ -1152,6 +1296,7 @@
     "foto": "Max_Morlock_Stadion.png"
   },
   {
+    "id": "heinz-von-heiden-arena",
     "nombre": "Heinz von Heiden Arena",
     "ciudad": "Hannover",
     "capacidad": 49000,
@@ -1160,6 +1305,7 @@
     "foto": "Heinz_von_Heiden_Arena.png"
   },
   {
+    "id": "merkur-spiel-arena",
     "nombre": "Merkur Spiel-Arena",
     "ciudad": "Düsseldorf",
     "capacidad": 54600,
@@ -1168,6 +1314,7 @@
     "foto": "Merkur_Spiel_Arena.png"
   },
   {
+    "id": "home-deluxe-arena",
     "nombre": "Home Deluxe Arena",
     "ciudad": "Paderborn",
     "capacidad": 15000,
@@ -1176,6 +1323,7 @@
     "foto": "Home_Deluxe_Arena.png"
   },
   {
+    "id": "veltins-arena",
     "nombre": "Veltins-Arena",
     "ciudad": "Gelsenkirchen",
     "capacidad": 62271,
@@ -1184,6 +1332,7 @@
     "foto": "Veltins_Arena.png"
   },
   {
+    "id": "mdcc-arena",
     "nombre": "MDCC-Arena",
     "ciudad": "Magdeburgo",
     "capacidad": 30098,
@@ -1192,6 +1341,7 @@
     "foto": "MDCC_Arena.png"
   },
   {
+    "id": "fritz-walter-stadion",
     "nombre": "Fritz-Walter-Stadion",
     "ciudad": "Kaiserslautern",
     "capacidad": 49780,
@@ -1200,6 +1350,7 @@
     "foto": "Fritz_Walter_Stadion.png"
   },
   {
+    "id": "merck-stadion-am-bollenfalltor",
     "nombre": "Merck-Stadion am Böllenfalltor",
     "ciudad": "Darmstadt",
     "capacidad": 17810,
@@ -1208,6 +1359,7 @@
     "foto": "Merck_Stadion_am_Bollenfalltor.png"
   },
   {
+    "id": "bbbank-wildpark",
     "nombre": "BBBank Wildpark",
     "ciudad": "Karlsruhe",
     "capacidad": 34302,
@@ -1216,6 +1368,7 @@
     "foto": "BBBank_Wildpark.png"
   },
   {
+    "id": "ursapharm-arena",
     "nombre": "Ursapharm-Arena",
     "ciudad": "Spiesen-Elversberg",
     "capacidad": 10000,
@@ -1224,6 +1377,7 @@
     "foto": "Ursapharm_Arena.png"
   },
   {
+    "id": "sportpark-ronhof",
     "nombre": "Sportpark Ronhof",
     "ciudad": "Fürth",
     "capacidad": 18000,
@@ -1232,6 +1386,7 @@
     "foto": "Sportpark_Ronhof.png"
   },
   {
+    "id": "eintracht-stadion",
     "nombre": "Eintracht-Stadion",
     "ciudad": "Braunschweig",
     "capacidad": 25000,
@@ -1240,6 +1395,7 @@
     "foto": "Eintracht_Stadion.png"
   },
   {
+    "id": "preussenstadion",
     "nombre": "Preussenstadion",
     "ciudad": "Münster",
     "capacidad": 14400,
@@ -1248,6 +1404,7 @@
     "foto": "Preussenstadion.png"
   },
   {
+    "id": "schucoarena",
     "nombre": "SchucoArena",
     "ciudad": "Bielefeld",
     "capacidad": 27200,
@@ -1256,6 +1413,7 @@
     "foto": "SchucoArena.png"
   },
   {
+    "id": "rudolf-harbig-stadion",
     "nombre": "Rudolf-Harbig-Stadion",
     "ciudad": "Dresden",
     "capacidad": 32066,
@@ -1264,6 +1422,7 @@
     "foto": "Rudolf_Harbig_Stadion.png"
   },
   {
+    "id": "parc-des-princes",
     "nombre": "Parc_des_Princes",
     "ciudad": "París",
     "capacidad": 47929,
@@ -1272,6 +1431,7 @@
     "foto": "Parc_des_Princes.png"
   },
   {
+    "id": "stade-velodrome",
     "nombre": "Stade_Velodrome",
     "ciudad": "Marsella",
     "capacidad": 67394,
@@ -1280,6 +1440,7 @@
     "foto": "Stade_Velodrome.png"
   },
   {
+    "id": "stade-louis-ii",
     "nombre": "Stade_Louis_II",
     "ciudad": "Mónaco",
     "capacidad": 18523,
@@ -1288,6 +1449,7 @@
     "foto": "Stade_Louis_II.png"
   },
   {
+    "id": "stade-de-la-meinau",
     "nombre": "Stade_de_la_Meinau",
     "ciudad": "Estrasburgo",
     "capacidad": 26109,
@@ -1296,6 +1458,7 @@
     "foto": "Stade_de_la_Meinau.png"
   },
   {
+    "id": "stade-pierre-mauroy",
     "nombre": "Stade_Pierre_Mauroy",
     "ciudad": "Lille",
     "capacidad": 50186,
@@ -1304,6 +1467,7 @@
     "foto": "Stade_Pierre_Mauroy.png"
   },
   {
+    "id": "groupama-stadium",
     "nombre": "Groupama_Stadium",
     "ciudad": "Lyon",
     "capacidad": 59186,
@@ -1312,6 +1476,7 @@
     "foto": "Groupama_Stadium.png"
   },
   {
+    "id": "allianz-riviera",
     "nombre": "Allianz_Riviera",
     "ciudad": "Niza",
     "capacidad": 35624,
@@ -1320,6 +1485,7 @@
     "foto": "Allianz_Riviera.png"
   },
   {
+    "id": "roazhon-park",
     "nombre": "Roazhon_Park",
     "ciudad": "Rennes",
     "capacidad": 29778,
@@ -1328,6 +1494,7 @@
     "foto": "Roazhon_Park.png"
   },
   {
+    "id": "stade-charlety",
     "nombre": "Stade_Charlety",
     "ciudad": "París",
     "capacidad": 20000,
@@ -1336,6 +1503,7 @@
     "foto": "Stade_Charlety.png"
   },
   {
+    "id": "stadium-de-toulouse",
     "nombre": "Stadium_de_Toulouse",
     "ciudad": "Toulouse",
     "capacidad": 33150,
@@ -1344,6 +1512,7 @@
     "foto": "Stadium_de_Toulouse.png"
   },
   {
+    "id": "stade-francis-le-ble",
     "nombre": "Stade_Francis_Le_Ble",
     "ciudad": "Brest",
     "capacidad": 15931,
@@ -1352,6 +1521,7 @@
     "foto": "Stade_Francis_Le_Ble.png"
   },
   {
+    "id": "stade-bollaert-delelis",
     "nombre": "Stade_Bollaert_Delelis",
     "ciudad": "Lens",
     "capacidad": 38223,
@@ -1360,6 +1530,7 @@
     "foto": "Stade_Bollaert_Delelis.png"
   },
   {
+    "id": "stade-de-la-beaujoire",
     "nombre": "Stade_de_la_Beaujoire",
     "ciudad": "Nantes",
     "capacidad": 35322,
@@ -1368,6 +1539,7 @@
     "foto": "Stade_de_la_Beaujoire.png"
   },
   {
+    "id": "stade-abbe-deschamps",
     "nombre": "Stade_Abbe_Deschamps",
     "ciudad": "Auxerre",
     "capacidad": 23467,
@@ -1376,6 +1548,7 @@
     "foto": "Stade_Abbe_Deschamps.png"
   },
   {
+    "id": "stade-du-moustoir",
     "nombre": "Stade_du_Moustoir",
     "ciudad": "Lorient",
     "capacidad": 18890,
@@ -1384,6 +1557,7 @@
     "foto": "Stade_du_Moustoir.png"
   },
   {
+    "id": "stade-saint-symphorien",
     "nombre": "Stade_Saint_Symphorien",
     "ciudad": "Metz",
     "capacidad": 30268,
@@ -1392,6 +1566,7 @@
     "foto": "Stade_Saint_Symphorien.png"
   },
   {
+    "id": "stade-oceane",
     "nombre": "Stade_Oceane",
     "ciudad": "Le Havre",
     "capacidad": 25178,
@@ -1400,6 +1575,7 @@
     "foto": "Stade_Oceane.png"
   },
   {
+    "id": "stade-raymond-kopa",
     "nombre": "Stade_Raymond_Kopa",
     "ciudad": "Angers",
     "capacidad": 18752,
@@ -1408,6 +1584,7 @@
     "foto": "Stade_Raymond_Kopa.png"
   },
   {
+    "id": "stade-geoffroy-guichard",
     "nombre": "Stade_Geoffroy_Guichard",
     "ciudad": "Saint-Étienne",
     "capacidad": 41965,
@@ -1416,6 +1593,7 @@
     "foto": "Stade_Geoffroy_Guichard.png"
   },
   {
+    "id": "stade-auguste-delaune",
     "nombre": "Stade_Auguste_Delaune",
     "ciudad": "Reims",
     "capacidad": 21029,
@@ -1424,6 +1602,7 @@
     "foto": "Stade_Auguste_Delaune.png"
   },
   {
+    "id": "stade-de-l-aube",
     "nombre": "Stade_de_l_Aube",
     "ciudad": "Troyes",
     "capacidad": 20500,
@@ -1432,6 +1611,7 @@
     "foto": "Stade_de_l_Aube.png"
   },
   {
+    "id": "stade-de-la-mosson",
     "nombre": "Stade_de_la_Mosson",
     "ciudad": "Montpellier",
     "capacidad": 32900,
@@ -1440,6 +1620,7 @@
     "foto": "Stade_de_la_Mosson.png"
   },
   {
+    "id": "stade-marcel-tribut",
     "nombre": "Stade_Marcel_Tribut",
     "ciudad": "Dunkerque",
     "capacidad": 4933,
@@ -1448,6 +1629,7 @@
     "foto": "Stade_Marcel_Tribut.png"
   },
   {
+    "id": "stade-de-la-licorne",
     "nombre": "Stade_de_la_Licorne",
     "ciudad": "Amiens",
     "capacidad": 12097,
@@ -1456,6 +1638,7 @@
     "foto": "Stade_de_la_Licorne.png"
   },
   {
+    "id": "stade-du-roudourou",
     "nombre": "Stade_du_Roudourou",
     "ciudad": "Guingamp",
     "capacidad": 19060,
@@ -1464,6 +1647,7 @@
     "foto": "Stade_du_Roudourou.png"
   },
   {
+    "id": "stade-bauer",
     "nombre": "Stade_Bauer",
     "ciudad": "Saint-Ouen",
     "capacidad": 5000,
@@ -1472,6 +1656,7 @@
     "foto": "Stade_Bauer.png"
   },
   {
+    "id": "nouste-camp",
     "nombre": "Nouste_Camp",
     "ciudad": "Pau",
     "capacidad": 4031,
@@ -1480,6 +1665,7 @@
     "foto": "Nouste_Camp.png"
   },
   {
+    "id": "stade-des-alpes",
     "nombre": "Stade_des_Alpes",
     "ciudad": "Grenoble",
     "capacidad": 20068,
@@ -1488,6 +1674,7 @@
     "foto": "Stade_des_Alpes.png"
   },
   {
+    "id": "stade-armand-cesari",
     "nombre": "Stade_Armand_Cesari",
     "ciudad": "Bastia",
     "capacidad": 16480,
@@ -1496,6 +1683,7 @@
     "foto": "Stade_Armand_Cesari.png"
   },
   {
+    "id": "stade-paul-lignon",
     "nombre": "Stade_Paul_Lignon",
     "ciudad": "Rodez",
     "capacidad": 5955,
@@ -1504,6 +1692,7 @@
     "foto": "Stade_Paul_Lignon.png"
   },
   {
+    "id": "stade-gabriel-montpied",
     "nombre": "Stade_Gabriel_Montpied",
     "ciudad": "Clermont-Ferrand",
     "capacidad": 10670,
@@ -1512,6 +1701,7 @@
     "foto": "Stade_Gabriel_Montpied.png"
   },
   {
+    "id": "stade-marcel-picot",
     "nombre": "Stade_Marcel_Picot",
     "ciudad": "Nancy",
     "capacidad": 20087,
@@ -1520,6 +1710,7 @@
     "foto": "Stade_Marcel_Picot.png"
   },
   {
+    "id": "parc-des-sports",
     "nombre": "Parc_des_Sports",
     "ciudad": "Annecy",
     "capacidad": 15000,
@@ -1528,6 +1719,7 @@
     "foto": "Parc_des_Sports.png"
   },
   {
+    "id": "stade-francis-le-basser",
     "nombre": "Stade_Francis_Le_Basser",
     "ciudad": "Laval",
     "capacidad": 18607,
@@ -1536,6 +1728,7 @@
     "foto": "Stade_Francis_Le_Basser.png"
   },
   {
+    "id": "stade-marie-marvingt",
     "nombre": "Stade_Marie_Marvingt",
     "ciudad": "Le Mans",
     "capacidad": 25064,
@@ -1544,6 +1737,7 @@
     "foto": "Stade_Marie_Marvingt.png"
   },
   {
+    "id": "stade-de-la-liberation",
     "nombre": "Stade_de_la_Liberation",
     "ciudad": "Boulogne-sur-Mer",
     "capacidad": 8000,
@@ -1552,6 +1746,7 @@
     "foto": "Stade_de_la_Liberation.png"
   },
   {
+    "id": "philips-stadion",
     "nombre": "Philips_Stadion",
     "ciudad": "Eindhoven",
     "capacidad": 36500,
@@ -1560,6 +1755,7 @@
     "foto": "Philips_Stadion.png"
   },
   {
+    "id": "de-kuip",
     "nombre": "De_Kuip",
     "ciudad": "Rotterdam",
     "capacidad": 47500,
@@ -1568,6 +1764,7 @@
     "foto": "De_Kuip.png"
   },
   {
+    "id": "johan-cruyff-arena",
     "nombre": "Johan_Cruyff_Arena",
     "ciudad": "Amsterdam",
     "capacidad": 55865,
@@ -1576,6 +1773,7 @@
     "foto": "Johan_Cruyff_Arena.png"
   },
   {
+    "id": "afas-stadion",
     "nombre": "AFAS_Stadion",
     "ciudad": "Alkmaar",
     "capacidad": 19478,
@@ -1584,6 +1782,7 @@
     "foto": "AFAS_Stadion.png"
   },
   {
+    "id": "stadion-galgenwaard",
     "nombre": "Stadion_Galgenwaard",
     "ciudad": "Utrecht",
     "capacidad": 23750,
@@ -1592,6 +1791,7 @@
     "foto": "Stadion_Galgenwaard.png"
   },
   {
+    "id": "de-grolsch-veste",
     "nombre": "De_Grolsch_Veste",
     "ciudad": "Enschede",
     "capacidad": 30205,
@@ -1600,6 +1800,7 @@
     "foto": "De_Grolsch_Veste.png"
   },
   {
+    "id": "abe-lenstra-stadion",
     "nombre": "Abe_Lenstra_Stadion",
     "ciudad": "Heerenveen",
     "capacidad": 27224,
@@ -1608,6 +1809,7 @@
     "foto": "Abe_Lenstra_Stadion.png"
   },
   {
+    "id": "goffertstadion",
     "nombre": "Goffertstadion",
     "ciudad": "Nijmegen",
     "capacidad": 12500,
@@ -1616,6 +1818,7 @@
     "foto": "Goffertstadion.png"
   },
   {
+    "id": "euroborg",
     "nombre": "Euroborg",
     "ciudad": "Groningen",
     "capacidad": 22550,
@@ -1624,6 +1827,7 @@
     "foto": "Euroborg.png"
   },
   {
+    "id": "de-adelaarshorst",
     "nombre": "De_Adelaarshorst",
     "ciudad": "Deventer",
     "capacidad": 10000,
@@ -1632,6 +1836,7 @@
     "foto": "De_Adelaarshorst.png"
   },
   {
+    "id": "sparta-stadion",
     "nombre": "Sparta_Stadion",
     "ciudad": "Rotterdam",
     "capacidad": 11000,
@@ -1640,6 +1845,7 @@
     "foto": "Sparta_Stadion.png"
   },
   {
+    "id": "mac3park-stadion",
     "nombre": "MAC3PARK_Stadion",
     "ciudad": "Zwolle",
     "capacidad": 13250,
@@ -1648,6 +1854,7 @@
     "foto": "MAC3PARK_Stadion.png"
   },
   {
+    "id": "fortuna-sittard-stadion",
     "nombre": "Fortuna_Sittard_Stadion",
     "ciudad": "Sittard",
     "capacidad": 10300,
@@ -1656,6 +1863,7 @@
     "foto": "Fortuna_Sittard_Stadion.png"
   },
   {
+    "id": "van-donigen-de-roo-stadion",
     "nombre": "Van_Donigen_De_Roo_Stadion",
     "ciudad": "Rotterdam",
     "capacidad": 4500,
@@ -1664,6 +1872,7 @@
     "foto": "Van_Donigen_De_Roo_Stadion.png"
   },
   {
+    "id": "rat-verlegh-stadion",
     "nombre": "Rat_Verlegh_Stadion",
     "ciudad": "Breda",
     "capacidad": 19000,
@@ -1672,6 +1881,7 @@
     "foto": "Rat_Verlegh_Stadion.png"
   },
   {
+    "id": "erve-asito",
     "nombre": "Erve_Asito",
     "ciudad": "Almelo",
     "capacidad": 12080,
@@ -1680,6 +1890,7 @@
     "foto": "Erve_Asito.png"
   },
   {
+    "id": "kras-stadion",
     "nombre": "Kras_Stadion",
     "ciudad": "Volendam",
     "capacidad": 7384,
@@ -1688,6 +1899,7 @@
     "foto": "Kras_Stadion.png"
   },
   {
+    "id": "buko-stadion",
     "nombre": "Buko_Stadion",
     "ciudad": "Velsen",
     "capacidad": 7500,
@@ -1696,6 +1908,7 @@
     "foto": "Buko_Stadion.png"
   },
   {
+    "id": "sportcomplex-de-toekomst",
     "nombre": "Sportcomplex_De_Toekomst",
     "ciudad": "Amsterdam",
     "capacidad": 2500,
@@ -1704,6 +1917,7 @@
     "foto": "Sportcomplex_De_Toekomst.png"
   },
   {
+    "id": "koning-willem-ii-stadion",
     "nombre": "Koning_Willem_II_Stadion",
     "ciudad": "Tilburg",
     "capacidad": 14637,
@@ -1712,6 +1926,7 @@
     "foto": "Koning_Willem_II_Stadion.png"
   },
   {
+    "id": "de-herdgang",
     "nombre": "De_Herdgang",
     "ciudad": "Eindhoven",
     "capacidad": 4500,
@@ -1720,6 +1935,7 @@
     "foto": "De_Herdgang.png"
   },
   {
+    "id": "m-score-stadion",
     "nombre": "M_Score_Stadion",
     "ciudad": "Dordrecht",
     "capacidad": 4100,
@@ -1728,6 +1944,7 @@
     "foto": "M_Score_Stadion.png"
   },
   {
+    "id": "yanmar-stadion",
     "nombre": "Yanmar_Stadion",
     "ciudad": "Almere",
     "capacidad": 4501,
@@ -1736,6 +1953,7 @@
     "foto": "Yanmar_Stadion.png"
   },
   {
+    "id": "mandemakers-stadion",
     "nombre": "Mandemakers_Stadion",
     "ciudad": "Waalwijk",
     "capacidad": 7508,
@@ -1744,6 +1962,7 @@
     "foto": "Mandemakers_Stadion.png"
   },
   {
+    "id": "cambuur-stadion",
     "nombre": "Cambuur_Stadion",
     "ciudad": "Leeuwarden",
     "capacidad": 10000,
@@ -1752,6 +1971,7 @@
     "foto": "Cambuur_Stadion.png"
   },
   {
+    "id": "bingoal-stadion",
     "nombre": "Bingoal_Stadion",
     "ciudad": "La_Haya",
     "capacidad": 15000,
@@ -1760,6 +1980,7 @@
     "foto": "Bingoal_Stadion.png"
   },
   {
+    "id": "parkstad-limburg-stadion",
     "nombre": "Parkstad_Limburg_Stadion",
     "ciudad": "Kerkrade",
     "capacidad": 19000,
@@ -1768,6 +1989,7 @@
     "foto": "Parkstad_Limburg_Stadion.png"
   },
   {
+    "id": "zoudenbalch",
     "nombre": "Zoudenbalch",
     "ciudad": "Utrecht",
     "capacidad": 2500,
@@ -1776,6 +1998,7 @@
     "foto": "Zoudenbalch.png"
   },
   {
+    "id": "de-oude-meerdijk",
     "nombre": "De_Oude_Meerdijk",
     "ciudad": "Emmen",
     "capacidad": 8600,
@@ -1784,6 +2007,7 @@
     "foto": "De_Oude_Meerdijk.png"
   },
   {
+    "id": "de-vijverberg",
     "nombre": "De_Vijverberg",
     "ciudad": "Doetinchem",
     "capacidad": 12600,
@@ -1792,6 +2016,7 @@
     "foto": "De_Vijverberg.png"
   },
   {
+    "id": "de-vliert",
     "nombre": "De_Vliert",
     "ciudad": "Den_Bosch",
     "capacidad": 8500,
@@ -1800,6 +2025,7 @@
     "foto": "De_Vliert.png"
   },
   {
+    "id": "solarunie-stadion",
     "nombre": "SolarUnie_Stadion",
     "ciudad": "Helmond",
     "capacidad": 4200,
@@ -1808,6 +2034,7 @@
     "foto": "SolarUnie_Stadion.png"
   },
   {
+    "id": "de-geusselt",
     "nombre": "De_Geusselt",
     "ciudad": "Maastricht",
     "capacidad": 10000,
@@ -1816,6 +2043,7 @@
     "foto": "De_Geusselt.png"
   },
   {
+    "id": "afas-trainingscomplex",
     "nombre": "AFAS_Trainingscomplex",
     "ciudad": "Alkmaar",
     "capacidad": 2500,
@@ -1824,6 +2052,7 @@
     "foto": "AFAS_Trainingscomplex.png"
   },
   {
+    "id": "frans-heesen-stadion",
     "nombre": "Frans_Heesen_Stadion",
     "ciudad": "Oss",
     "capacidad": 4560,
@@ -1832,6 +2061,7 @@
     "foto": "Frans_Heesen_Stadion.png"
   },
   {
+    "id": "de-koel",
     "nombre": "De_Koel",
     "ciudad": "Venlo",
     "capacidad": 8000,
@@ -1840,6 +2070,7 @@
     "foto": "De_Koel.png"
   },
   {
+    "id": "jan-louwers-stadion",
     "nombre": "Jan_Louwers_Stadion",
     "ciudad": "Eindhoven",
     "capacidad": 4200,
@@ -1848,6 +2079,7 @@
     "foto": "Jan_Louwers_Stadion.png"
   },
   {
+    "id": "gelredome",
     "nombre": "GelreDome",
     "ciudad": "Arnhem",
     "capacidad": 21248,
@@ -1856,6 +2088,7 @@
     "foto": "GelreDome.png"
   },
   {
+    "id": "estadio-jose-alvalade",
     "nombre": "Estadio_Jose_Alvalade",
     "ciudad": "Lisboa",
     "capacidad": 50095,
@@ -1864,6 +2097,7 @@
     "foto": "Estadio_Jose_Alvalade.png"
   },
   {
+    "id": "estadio-do-dragao",
     "nombre": "Estadio_do_Dragao",
     "ciudad": "Oporto",
     "capacidad": 50529,
@@ -1872,6 +2106,7 @@
     "foto": "Estadio_do_Dragao.png"
   },
   {
+    "id": "estadio-da-luz",
     "nombre": "Estadio_da_Luz",
     "ciudad": "Lisboa",
     "capacidad": 64500,
@@ -1880,6 +2115,7 @@
     "foto": "Estadio_da_Luz.png"
   },
   {
+    "id": "estadio-municipal-de-braga",
     "nombre": "Estadio_Municipal_de_Braga",
     "ciudad": "Braga",
     "capacidad": 30000,
@@ -1888,6 +2124,7 @@
     "foto": "Estadio_Municipal_de_Braga.png"
   },
   {
+    "id": "estadio-municipal-de-famalicao",
     "nombre": "Estadio_Municipal_de_Famalicao",
     "ciudad": "Vila_Nova_de_Famalicao",
     "capacidad": 5000,
@@ -1896,6 +2133,7 @@
     "foto": "Estadio_Municipal_de_Famalicao.png"
   },
   {
+    "id": "estadio-dos-arcos",
     "nombre": "Estadio_dos_Arcos",
     "ciudad": "Vila_do_Conde",
     "capacidad": 12000,
@@ -1904,6 +2142,7 @@
     "foto": "Estadio_dos_Arcos.png"
   },
   {
+    "id": "estadio-de-sao-miguel",
     "nombre": "Estadio_de_Sao_Miguel",
     "ciudad": "Ponta_Delgada",
     "capacidad": 14000,
@@ -1912,6 +2151,7 @@
     "foto": "Estadio_de_Sao_Miguel.png"
   },
   {
+    "id": "estadio-antonio-coimbra-da-mota",
     "nombre": "Estadio_Antonio_Coimbra_da_Mota",
     "ciudad": "Estoril",
     "capacidad": 8000,
@@ -1920,6 +2160,7 @@
     "foto": "Estadio_Antonio_Coimbra_da_Mota.png"
   },
   {
+    "id": "estadio-do-alverca",
     "nombre": "Estadio_do_Alverca",
     "ciudad": "Alverca_do_Ribatejo",
     "capacidad": 7000,
@@ -1928,6 +2169,7 @@
     "foto": "Estadio_do_Alverca.png"
   },
   {
+    "id": "estadio-cidade-de-barcelos",
     "nombre": "Estadio_Cidade_de_Barcelos",
     "ciudad": "Barcelos",
     "capacidad": 12000,
@@ -1936,6 +2178,7 @@
     "foto": "Estadio_Cidade_de_Barcelos.png"
   },
   {
+    "id": "estadio-pina-manique",
     "nombre": "Estadio_Pina_Manique",
     "ciudad": "Lisboa",
     "capacidad": 4000,
@@ -1944,6 +2187,7 @@
     "foto": "Estadio_Pina_Manique.png"
   },
   {
+    "id": "parque-de-jogos-comendador-joaquim-de-almeida-freitas",
     "nombre": "Parque_de_Jogos_Comendador_Joaquim_de_Almeida_Freitas",
     "ciudad": "Moreira_de_Conegos",
     "capacidad": 5500,
@@ -1952,6 +2196,7 @@
     "foto": "Parque_de_Jogos_Comendador_Joaquim_de_Almeida_Freitas.png"
   },
   {
+    "id": "estadio-dom-afonso-henriques",
     "nombre": "Estadio_Dom_Afonso_Henriques",
     "ciudad": "Guimaraes",
     "capacidad": 30000,
@@ -1960,6 +2205,7 @@
     "foto": "Estadio_Dom_Afonso_Henriques.png"
   },
   {
+    "id": "estadio-municipal-de-arouca",
     "nombre": "Estadio_Municipal_de_Arouca",
     "ciudad": "Arouca",
     "capacidad": 5000,
@@ -1968,6 +2214,7 @@
     "foto": "Estadio_Municipal_de_Arouca.png"
   },
   {
+    "id": "estadio-joao-cardoso",
     "nombre": "Estadio_Joao_Cardoso",
     "ciudad": "Tondela",
     "capacidad": 5000,
@@ -1976,6 +2223,7 @@
     "foto": "Estadio_Joao_Cardoso.png"
   },
   {
+    "id": "estadio-da-madeira",
     "nombre": "Estadio_da_Madeira",
     "ciudad": "Funchal",
     "capacidad": 5000,
@@ -1984,6 +2232,7 @@
     "foto": "Estadio_da_Madeira.png"
   },
   {
+    "id": "estadio-do-cd-aves",
     "nombre": "Estadio_do_CD_Aves",
     "ciudad": "Vila_das_Aves",
     "capacidad": 12000,
@@ -1992,6 +2241,7 @@
     "foto": "Estadio_do_CD_Aves.png"
   },
   {
+    "id": "estadio-jose-gomes",
     "nombre": "Estadio_Jose_Gomes",
     "ciudad": "Amadora",
     "capacidad": 9500,
@@ -2000,6 +2250,7 @@
     "foto": "Estadio_Jose_Gomes.png"
   },
   {
+    "id": "estadio-luis-filipe-menezes",
     "nombre": "Estadio_Luis_Filipe_Menezes",
     "ciudad": "Oporto",
     "capacidad": 5000,
@@ -2008,6 +2259,7 @@
     "foto": "Estadio_Luis_Filipe_Menezes.png"
   },
   {
+    "id": "academia-sporting",
     "nombre": "Academia_Sporting",
     "ciudad": "Lisboa",
     "capacidad": 3000,
@@ -2016,6 +2268,7 @@
     "foto": "Academia_Sporting.png"
   },
   {
+    "id": "caixa-futebol-campus",
     "nombre": "Caixa_Futebol_Campus",
     "ciudad": "Lisboa",
     "capacidad": 3000,
@@ -2024,6 +2277,7 @@
     "foto": "Caixa_Futebol_Campus.png"
   },
   {
+    "id": "estadio-dr-magalhaes-pessoa",
     "nombre": "Estadio_Dr_Magalhaes_Pessoa",
     "ciudad": "Leiria",
     "capacidad": 24500,
@@ -2032,6 +2286,7 @@
     "foto": "Estadio_Dr_Magalhaes_Pessoa.png"
   },
   {
+    "id": "estadio-do-maritimo",
     "nombre": "Estadio_do_Maritimo",
     "ciudad": "Funchal",
     "capacidad": 10000,
@@ -2040,6 +2295,7 @@
     "foto": "Estadio_do_Maritimo.png"
   },
   {
+    "id": "estadio-do-fontelo",
     "nombre": "Estadio_do_Fontelo",
     "ciudad": "Viseu",
     "capacidad": 5500,
@@ -2048,6 +2304,7 @@
     "foto": "Estadio_do_Fontelo.png"
   },
   {
+    "id": "estadio-municipal-eng-manuel-branco-teixeira",
     "nombre": "Estadio_Municipal_Eng_Manuel_Branco_Teixeira",
     "ciudad": "Chaves",
     "capacidad": 9000,
@@ -2056,6 +2313,7 @@
     "foto": "Estadio_Municipal_Eng_Manuel_Branco_Teixeira.png"
   },
   {
+    "id": "estadio-municipal-manuel-marques",
     "nombre": "Estadio_Municipal_Manuel_Marques",
     "ciudad": "Torres_Vedras",
     "capacidad": 2500,
@@ -2064,6 +2322,7 @@
     "foto": "Estadio_Municipal_Manuel_Marques.png"
   },
   {
+    "id": "estadio-de-sao-luis",
     "nombre": "Estadio_de_Sao_Luis",
     "ciudad": "Faro",
     "capacidad": 6500,
@@ -2072,6 +2331,7 @@
     "foto": "Estadio_de_Sao_Luis.png"
   },
   {
+    "id": "estadio-municipal-25-de-abril",
     "nombre": "Estadio_Municipal_25_de_Abril",
     "ciudad": "Penafiel",
     "capacidad": 5000,
@@ -2080,6 +2340,7 @@
     "foto": "Estadio_Municipal_25_de_Abril.png"
   },
   {
+    "id": "estadio-do-fc-vizela",
     "nombre": "Estadio_do_FC_Vizela",
     "ciudad": "Vizela",
     "capacidad": 5000,
@@ -2088,6 +2349,7 @@
     "foto": "Estadio_do_FC_Vizela.png"
   },
   {
+    "id": "estadio-municipal-de-portimao",
     "nombre": "Estadio_Municipal_de_Portimao",
     "ciudad": "Portimao",
     "capacidad": 9500,
@@ -2096,6 +2358,7 @@
     "foto": "Estadio_Municipal_de_Portimao.png"
   },
   {
+    "id": "estadio-dr-machado-de-matos",
     "nombre": "Estadio_Dr_Machado_de_Matos",
     "ciudad": "Felgueiras",
     "capacidad": 5000,
@@ -2104,6 +2367,7 @@
     "foto": "Estadio_Dr_Machado_de_Matos.png"
   },
   {
+    "id": "estadio-do-mar",
     "nombre": "Estadio_do_Mar",
     "ciudad": "Matosinhos",
     "capacidad": 6800,
@@ -2112,6 +2376,7 @@
     "foto": "Estadio_do_Mar.png"
   },
   {
+    "id": "estadio-da-capital-do-movel",
     "nombre": "Estadio_da_Capital_do_Movel",
     "ciudad": "Pacos_de_Ferreira",
     "capacidad": 9000,
@@ -2120,6 +2385,7 @@
     "foto": "Estadio_da_Capital_do_Movel.png"
   },
   {
+    "id": "estadio-marcolino-de-castro",
     "nombre": "Estadio_Marcolino_de_Castro",
     "ciudad": "Santa_Maria_da_Feira",
     "capacidad": 5000,
@@ -2128,6 +2394,7 @@
     "foto": "Estadio_Marcolino_de_Castro.png"
   },
   {
+    "id": "estadio-carlos-osorio",
     "nombre": "Estadio_Carlos_Osorio",
     "ciudad": "Oliveira_de_Azeméis",
     "capacidad": 5000,
@@ -2136,6 +2403,7 @@
     "foto": "Estadio_Carlos_Osorio.png"
   },
   {
+    "id": "estadio-do-lusitania",
     "nombre": "Estadio_do_Lusitania",
     "ciudad": "Lourosa",
     "capacidad": 3000,
@@ -2144,6 +2412,7 @@
     "foto": "Estadio_do_Lusitania.png"
   },
   {
+    "id": "monumental",
     "nombre": "Monumental",
     "ciudad": "Buenos Aires",
     "capacidad": 84567,
@@ -2152,6 +2421,7 @@
     "foto": "Monumental.png"
   },
   {
+    "id": "la-bombonera",
     "nombre": "La Bombonera",
     "ciudad": "Buenos Aires",
     "capacidad": 54000,
@@ -2160,6 +2430,7 @@
     "foto": "La_Bombonera.png"
   },
   {
+    "id": "presidente-peron",
     "nombre": "Presidente Perón",
     "ciudad": "Avellaneda",
     "capacidad": 55000,
@@ -2168,6 +2439,7 @@
     "foto": "Presidente_Perón.png"
   },
   {
+    "id": "estadio-libertadores-de-america",
     "nombre": "Estadio Libertadores de América",
     "ciudad": "Avellaneda",
     "capacidad": 42069,
@@ -2176,6 +2448,7 @@
     "foto": "Estadio_Libertadores_de_América.png"
   },
   {
+    "id": "jose-amalfitani",
     "nombre": "José Amalfitani",
     "ciudad": "Buenos Aires",
     "capacidad": 49540,
@@ -2184,6 +2457,7 @@
     "foto": "José_Amalfitani.png"
   },
   {
+    "id": "estadio-jorge-luis-hirschi",
     "nombre": "Estadio Jorge Luis Hirschi",
     "ciudad": "La Plata",
     "capacidad": 32530,
@@ -2192,6 +2466,7 @@
     "foto": "Estadio_Jorge_Luis_Hirschi.png"
   },
   {
+    "id": "estadio-mario-alberto-kempes",
     "nombre": "Estadio Mario Alberto Kempes",
     "ciudad": "Córdoba",
     "capacidad": 57000,
@@ -2200,6 +2475,7 @@
     "foto": "Estadio_Mario_Alberto_Kempes.png"
   },
   {
+    "id": "estadio-gigante-de-arroyito",
     "nombre": "Estadio Gigante de Arroyito",
     "ciudad": "Rosario",
     "capacidad": 41654,
@@ -2208,6 +2484,7 @@
     "foto": "Estadio_Gigante_de_Arroyito.png"
   },
   {
+    "id": "estadio-diego-armando-maradona",
     "nombre": "Estadio Diego Armando Maradona",
     "ciudad": "Buenos Aires",
     "capacidad": 24800,
@@ -2216,6 +2493,7 @@
     "foto": "Estadio_Diego_Armando_Maradona.png"
   },
   {
+    "id": "nuevo-gasometro",
     "nombre": "Nuevo Gasómetro",
     "ciudad": "Buenos Aires",
     "capacidad": 47000,
@@ -2224,6 +2502,7 @@
     "foto": "Nuevo_Gasómetro.png"
   },
   {
+    "id": "estadio-ciudad-de-lanus",
     "nombre": "Estadio Ciudad de Lanús",
     "ciudad": "Lanús",
     "capacidad": 46519,
@@ -2232,6 +2511,7 @@
     "foto": "Estadio_Ciudad_de_Lanús.png"
   },
   {
+    "id": "estadio-julio-cesar-villagra",
     "nombre": "Estadio Julio César Villagra",
     "ciudad": "Córdoba",
     "capacidad": 38500,
@@ -2240,6 +2520,7 @@
     "foto": "Estadio_Julio_César_Villagra.png"
   },
   {
+    "id": "estadio-malvinas-argentinas",
     "nombre": "Estadio Malvinas Argentinas",
     "ciudad": "Mendoza",
     "capacidad": 40268,
@@ -2248,6 +2529,7 @@
     "foto": "Estadio_Malvinas_Argentinas.png"
   },
   {
+    "id": "estadio-tomas-adolfo-duco",
     "nombre": "Estadio Tomás Adolfo Ducó",
     "ciudad": "Buenos Aires",
     "capacidad": 34838,
@@ -2256,6 +2538,7 @@
     "foto": "Estadio_Tomas_Adolfo_Ducó.png"
   },
   {
+    "id": "estadio-jose-dellagiovanna",
     "nombre": "Estadio José Dellagiovanna",
     "ciudad": "Victoria",
     "capacidad": 26282,
@@ -2264,6 +2547,7 @@
     "foto": "Estadio_Jose_Dellagiovanna.png"
   },
   {
+    "id": "estadio-norberto-tomaghello",
     "nombre": "Estadio Norberto Tomaghello",
     "ciudad": "Florencio Varela",
     "capacidad": 20000,
@@ -2272,6 +2556,7 @@
     "foto": "Estadio_Norberto_Tomaghello.png"
   },
   {
+    "id": "estadio-ciudad-de-vicente-lopez",
     "nombre": "Estadio Ciudad de Vicente López",
     "ciudad": "Buenos Aires",
     "capacidad": 10000,
@@ -2280,6 +2565,7 @@
     "foto": "Estadio_Ciudad_de_Vicente_Lopez.png"
   },
   {
+    "id": "estadio-juan-domingo-peron",
     "nombre": "Estadio Juan Domingo Perón",
     "ciudad": "Córdoba",
     "capacidad": 35000,
@@ -2288,6 +2574,7 @@
     "foto": "Estadio_Juan_Domingo_Peron.png"
   },
   {
+    "id": "estadio-15-de-abril",
     "nombre": "Estadio 15 de Abril",
     "ciudad": "Santa Fe",
     "capacidad": 35000,
@@ -2296,6 +2583,7 @@
     "foto": "Estadio_15_de_Abril.png"
   },
   {
+    "id": "estadio-bautista-gargantini",
     "nombre": "Estadio Bautista Gargantini",
     "ciudad": "Mendoza",
     "capacidad": 25000,
@@ -2304,6 +2592,7 @@
     "foto": "Estadio_Bautista_Gargantini.png"
   },
   {
+    "id": "estadio-claudio-chiqui-tapia",
     "nombre": "Estadio Claudio Chiqui Tapia",
     "ciudad": "Buenos Aires",
     "capacidad": 18000,
@@ -2312,6 +2601,7 @@
     "foto": "Estadio_Claudio_Chiqui_Tapia.png"
   },
   {
+    "id": "estadio-marcelo-bielsa",
     "nombre": "Estadio Marcelo Bielsa",
     "ciudad": "Rosario",
     "capacidad": 42000,
@@ -2320,6 +2610,7 @@
     "foto": "Estadio_Marcelo_Bielsa.png"
   },
   {
+    "id": "estadio-alfredo-terrera",
     "nombre": "Estadio Alfredo Terrera",
     "ciudad": "Santiago del Estero",
     "capacidad": 30000,
@@ -2328,6 +2619,7 @@
     "foto": "Estadio_Alfredo_Terrera.png"
   },
   {
+    "id": "estadio-florencio-sola",
     "nombre": "Estadio Florencio Sola",
     "ciudad": "Banfield",
     "capacidad": 34900,
@@ -2336,6 +2628,7 @@
     "foto": "Estadio_Florencio_Sola.png"
   },
   {
+    "id": "estadio-juan-carmelo-zerillo",
     "nombre": "Estadio Juan Carmelo Zerillo",
     "ciudad": "La Plata",
     "capacidad": 4500,
@@ -2344,6 +2637,7 @@
     "foto": "Estadio_Juan_Carmelo_Zerillo.png"
   },
   {
+    "id": "estadio-monumental-jose-fierro",
     "nombre": "Estadio Monumental José Fierro",
     "ciudad": "San Miguel de Tucumán",
     "capacidad": 35000,
@@ -2352,6 +2646,7 @@
     "foto": "Estadio_Monumental_Jose_Fierro.png"
   },
   {
+    "id": "estadio-eva-peron",
     "nombre": "Estadio Eva Perón",
     "ciudad": "Junín",
     "capacidad": 25000,
@@ -2360,6 +2655,7 @@
     "foto": "Estadio_Eva_Peron.png"
   },
   {
+    "id": "estadio-guillermo-laza",
     "nombre": "Estadio Guillermo Laza",
     "ciudad": "Buenos Aires",
     "capacidad": 3000,
@@ -2368,6 +2664,7 @@
     "foto": "Estadio_Guillermo_Laza.png"
   },
   {
+    "id": "allianz-parque",
     "nombre": "Allianz Parque",
     "ciudad": "São Paulo",
     "capacidad": 43712,
@@ -2376,6 +2673,7 @@
     "foto": "Allianz_Parque.png"
   },
   {
+    "id": "maracana",
     "nombre": "Maracaná",
     "ciudad": "Río de Janeiro",
     "capacidad": 78838,
@@ -2384,6 +2682,7 @@
     "foto": "Maracana.png"
   },
   {
+    "id": "mineirao",
     "nombre": "Mineirão",
     "ciudad": "Belo Horizonte",
     "capacidad": 62160,
@@ -2392,6 +2691,7 @@
     "foto": "Mineirao.png"
   },
   {
+    "id": "estadio-olimpico-nilton-santos",
     "nombre": "Estádio Olímpico Nilton Santos",
     "ciudad": "Río de Janeiro",
     "capacidad": 46931,
@@ -2400,6 +2700,7 @@
     "foto": "Estadio_Olimpico_Nilton_Santos.png"
   },
   {
+    "id": "sao-januario",
     "nombre": "São Januário",
     "ciudad": "Río de Janeiro",
     "capacidad": 24584,
@@ -2408,6 +2709,7 @@
     "foto": "Sao_Januario.png"
   },
   {
+    "id": "neo-quimica-arena",
     "nombre": "Neo Química Arena",
     "ciudad": "São Paulo",
     "capacidad": 48905,
@@ -2416,6 +2718,7 @@
     "foto": "Neo_Quimica_Arena.png"
   },
   {
+    "id": "arena-fonte-nova",
     "nombre": "Arena Fonte Nova",
     "ciudad": "Salvador",
     "capacidad": 47902,
@@ -2424,6 +2727,7 @@
     "foto": "Arena_Fonte_Nova.png"
   },
   {
+    "id": "estadio-jornalista-mario-filho",
     "nombre": "Estádio Jornalista Mário Filho",
     "ciudad": "Río de Janeiro",
     "capacidad": 82238,
@@ -2432,6 +2736,7 @@
     "foto": "Maracaná_Fluminense.png"
   },
   {
+    "id": "estadio-nabi-abi-chedid",
     "nombre": "Estádio Nabi Abi Chedid",
     "ciudad": "Bragança Paulista",
     "capacidad": 17000,
@@ -2440,6 +2745,7 @@
     "foto": "Estádio_Nabi_Abi_Chedid.png"
   },
   {
+    "id": "arena-mrv",
     "nombre": "Arena MRV",
     "ciudad": "Recife",
     "capacidad": 46000,
@@ -2448,6 +2754,7 @@
     "foto": "Estádio_Ilha_do_Retiro.png"
   },
   {
+    "id": "estadio-vila-belmiro",
     "nombre": "Estádio Vila Belmiro",
     "ciudad": "Santos",
     "capacidad": 16798,
@@ -2456,6 +2763,7 @@
     "foto": "Estadio_Vila_Belmiro.png"
   },
   {
+    "id": "arena-do-gremio",
     "nombre": "Arena do Grêmio",
     "ciudad": "Porto Alegre",
     "capacidad": 55622,
@@ -2464,6 +2772,7 @@
     "foto": "Arena_do_Gremio.png"
   },
   {
+    "id": "morumbi",
     "nombre": "Morumbi",
     "ciudad": "São Paulo",
     "capacidad": 67052,
@@ -2472,6 +2781,7 @@
     "foto": "Morumbi.png"
   },
   {
+    "id": "beira-rio",
     "nombre": "Beira-Rio",
     "ciudad": "Porto Alegre",
     "capacidad": 50848,
@@ -2480,6 +2790,7 @@
     "foto": "Beira-Rio.png"
   },
   {
+    "id": "estadio-governador-placido-castelo",
     "nombre": "Estádio Governador Plácido Castelo",
     "ciudad": "Fortaleza",
     "capacidad": 60326,
@@ -2488,6 +2799,7 @@
     "foto": "Estádio_Governador_Placido_Castelo.png"
   },
   {
+    "id": "arena-pernambuco",
     "nombre": "Arena Pernambuco",
     "ciudad": "Recife",
     "capacidad": 45440,
@@ -2496,14 +2808,7 @@
     "foto": "Arena_Pernambuco.png"
   },
   {
-    "nombre": "Estádio Plácido Aderaldo Castelo",
-    "ciudad": "Caxias do Sul",
-    "capacidad": 18400,
-    "anioConstruccion": 1972,
-    "estadoActual": "regular",
-    "foto": "Estadio_Placido_Aderaldo_Castelo.png"
-  },
-  {
+    "id": "estadio-barradao",
     "nombre": "Estádio Barradão",
     "ciudad": "Salvador",
     "capacidad": 30618,
@@ -2512,6 +2817,7 @@
     "foto": "Estádio_Barradão.png"
   },
   {
+    "id": "estadio-jose-maria-de-campos-maia",
     "nombre": "Estádio José Maria de Campos Maia",
     "ciudad": "Mirassol",
     "capacidad": 15000,
@@ -2520,6 +2826,7 @@
     "foto": "Estadio_Jose_Maria_de_Campos_Maia.png"
   },
   {
+    "id": "estadio-alfredo-jaconi",
     "nombre": "Estádio Alfredo Jaconi",
     "ciudad": "Caxias do Sul",
     "capacidad": 18400,
@@ -2528,446 +2835,502 @@
     "foto": "Estadio_Alfredo_Jaconi.png"
   },
   {
+    "id": "jan-breydelstadion",
     "nombre": "Jan Breydelstadion",
     "ciudad": "Brugge",
-    "capacidad": 29.062,
+    "capacidad": 29062,
     "anioConstruccion": 1975,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "ali-sami-yen-spor-kompleksi-rams-park",
     "nombre": "Ali Sami Yen Spor Kompleksi RAMS Park",
     "ciudad": "İstanbul",
-    "capacidad": 53.978,
+    "capacidad": 53978,
     "anioConstruccion": 2011,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "fortuna-arena",
     "nombre": "Fortuna Arena",
     "ciudad": "Praha",
-    "capacidad": 19.370,
+    "capacidad": 19370,
     "anioConstruccion": 2008,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "celtic-park",
     "nombre": "Celtic Park",
     "ciudad": "Glasgow",
-    "capacidad": 60.411,
+    "capacidad": 60411,
     "anioConstruccion": 1892,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadion-wankdorf",
     "nombre": "Stadion Wankdorf",
     "ciudad": "Bern",
-    "capacidad": 31.500,
+    "capacidad": 31500,
     "anioConstruccion": 2005,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "arena-lviv",
     "nombre": "Arena Lviv",
     "ciudad": "Shchaslyve village",
-    "capacidad": 34.725,
+    "capacidad": 34725,
     "anioConstruccion": 2011,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "red-bull-arena-salzburg",
     "nombre": "Red Bull Arena Salzburg",
     "ciudad": "Wals-Siezenheim",
-    "capacidad": 30.188,
+    "capacidad": 30188,
     "anioConstruccion": 2003,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "rajko-mitic",
     "nombre": "Rajko Mitić",
     "ciudad": "Belgrade",
-    "capacidad": 51.755,
+    "capacidad": 51755,
     "anioConstruccion": 1963,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "maksimir",
     "nombre": "Maksimir",
     "ciudad": "Zagreb",
-    "capacidad": 35.123,
+    "capacidad": 35123,
     "anioConstruccion": 1912,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadio-georgios-karaiskakis",
     "nombre": "Stadio Georgios Karaiskakis",
     "ciudad": "Piraeus",
-    "capacidad": 33.345,
+    "capacidad": 33345,
     "anioConstruccion": 1895,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "lotto-park",
     "nombre": "Lotto Park",
     "ciudad": "Anderlecht",
-    "capacidad": 21.900,
+    "capacidad": 21900,
     "anioConstruccion": 1917,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "chobani-stadyumu-fb-sukru-saracoglu-spor-kompleksi",
     "nombre": "Chobani Stadyumu FB Şükrü Saracoğlu Spor Kompleksi",
     "ciudad": "İstanbul",
-    "capacidad": 47.430,
+    "capacidad": 47430,
     "anioConstruccion": 1908,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "merkur-arena",
     "nombre": "Merkur Arena",
     "ciudad": "Graz",
-    "capacidad": 16.364,
+    "capacidad": 16364,
     "anioConstruccion": 1997,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "ibrox-stadium",
     "nombre": "Ibrox Stadium",
     "ciudad": "Glasgow ",
-    "capacidad": 50.987,
+    "capacidad": 50987,
     "anioConstruccion": 1899,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "doosan-arena",
     "nombre": "Doosan Aréna",
     "ciudad": "Pilsen",
-    "capacidad": 11.700,
+    "capacidad": 11700,
     "anioConstruccion": 1955,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "toumba-stadium",
     "nombre": "Toumba Stadium",
     "ciudad": "Thessaloniki",
-    "capacidad": 28.703,
+    "capacidad": 28703,
     "anioConstruccion": 1959,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "arena-nationala",
     "nombre": "Arena Națională",
     "ciudad": "Bucharest",
-    "capacidad": 55.634,
+    "capacidad": 55634,
     "anioConstruccion": 2011,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "mch-arena",
     "nombre": "MCH Arena",
     "ciudad": "Herning",
-    "capacidad": 11.809,
+    "capacidad": 11809,
     "anioConstruccion": 2004,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "aspmyra-stadion",
     "nombre": "Aspmyra Stadion",
     "ciudad": "Bodø",
-    "capacidad": 8.500,
+    "capacidad": 8500,
     "anioConstruccion": 1912,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "groupama-arena",
     "nombre": "Groupama Aréna",
     "ciudad": "Budapest",
-    "capacidad": 23.698,
+    "capacidad": 23698,
     "anioConstruccion": 2014,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "bloomfield",
     "nombre": "Bloomfield",
     "ciudad": "Tel-Aviv",
-    "capacidad": 29.150,
+    "capacidad": 29150,
     "anioConstruccion": 1962,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "huvepharma-arena",
     "nombre": "Huvepharma Arena",
     "ciudad": "Razgrad",
-    "capacidad": 10.423,
+    "capacidad": 10423,
     "anioConstruccion": 1954,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "eleda-stadion",
     "nombre": "Eleda Stadion",
     "ciudad": "Malmö",
-    "capacidad": 22.500,
+    "capacidad": 22500,
     "anioConstruccion": 2009,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "azersun-arena",
     "nombre": "Azersun Arena",
     "ciudad": "Agdam",
-    "capacidad": 4.677,
+    "capacidad": 4677,
     "anioConstruccion": 2015,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "sheriff-main-arena",
     "nombre": "Sheriff Main Arena",
     "ciudad": "Tiraspol",
-    "capacidad": 12.746,
+    "capacidad": 12746,
     "anioConstruccion": 2002,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stade-de-geneve",
     "nombre": "Stade de Genève",
     "ciudad": "Carouge",
-    "capacidad": 30.084,
+    "capacidad": 30084,
     "anioConstruccion": 2003,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "st-jakob-park",
     "nombre": "St. Jakob-Park",
     "ciudad": "Basel",
-    "capacidad": 38.512,
+    "capacidad": 38512,
     "anioConstruccion": 2001,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "epet-arena",
     "nombre": "epet Arena",
     "ciudad": "Praha",
-    "capacidad": 35.123,
+    "capacidad": 35123,
     "anioConstruccion": 1912,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "aker-stadion",
     "nombre": "Aker Stadion",
     "ciudad": "Molde",
-    "capacidad": 11.800,
+    "capacidad": 11800,
     "anioConstruccion": 1998,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "cegeka-arena",
     "nombre": "Cegeka Arena",
     "ciudad": "Genk",
-    "capacidad": 23.718,
+    "capacidad": 23718,
     "anioConstruccion": 1990,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadion-miejski-im-marsza-ka-jozefa-pi-sudskiego",
     "nombre": "Stadion Miejski im. Marszałka Józefa Piłsudskiego",
     "ciudad": "Warszawa",
-    "capacidad": 31.103,
+    "capacidad": 31103,
     "anioConstruccion": 2011,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "raiffeisen-arena",
     "nombre": "Raiffeisen Arena",
     "ciudad": "Pasching",
-    "capacidad": 19.080,
+    "capacidad": 19080,
     "anioConstruccion": 2023,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "gsp-stadium",
     "nombre": "GSP Stadium",
     "ciudad": "Nicosia",
-    "capacidad": 22.859,
+    "capacidad": 22859,
     "anioConstruccion": 1999,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "nfs-tehelne-pole",
     "nombre": "NFS - Tehelné Pole",
     "ciudad": "Bratislava ",
-    "capacidad": 22.500,
+    "capacidad": 22500,
     "anioConstruccion": 1939,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "enea-poznan",
     "nombre": "Enea Poznań",
     "ciudad": "Poznań",
-    "capacidad": 42.837,
+    "capacidad": 42837,
     "anioConstruccion": 2010,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "vare-areena",
     "nombre": "Väre Areena",
     "ciudad": "Kuopio",
-    "capacidad": 4.778,
+    "capacidad": 4778,
     "anioConstruccion": 1939,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "bijeli-brijeg",
     "nombre": "Bijeli Brijeg",
     "ciudad": "Mostar",
-    "capacidad": 15.000,
+    "capacidad": 15000,
     "anioConstruccion": 1958,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "tallaght-stadium",
     "nombre": "Tallaght Stadium",
     "ciudad": "Dublin",
-    "capacidad": 10.500,
+    "capacidad": 10500,
     "anioConstruccion": 2009,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "pittodrie-stadium",
     "nombre": "Pittodrie Stadium",
     "ciudad": "Aberdeen",
-    "capacidad": 20.866,
+    "capacidad": 20866,
     "anioConstruccion": 1899,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "abovyan-city-stadium",
     "nombre": "Abovyan City Stadium",
     "ciudad": "Yerevan",
-    "capacidad": 3.100,
+    "capacidad": 3100,
     "anioConstruccion": 1966,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "victoria-stadium",
     "nombre": "Victoria Stadium",
     "ciudad": "Gibraltar",
-    "capacidad": 5.000,
+    "capacidad": 5000,
     "anioConstruccion": 1971,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadion-rujevica",
     "nombre": "Stadion Rujevica",
     "ciudad": "Rijeka",
-    "capacidad": 8.136,
+    "capacidad": 8136,
     "anioConstruccion": 2015,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadion-z-dezele",
     "nombre": "Stadion Z'dežele",
     "ciudad": "Celje",
-    "capacidad": 13.059,
+    "capacidad": 13059,
     "anioConstruccion": 2003,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "aek-arena-georgios-karapatakis",
     "nombre": "AEK Arena - Georgios Karapatakis",
     "ciudad": "Larnaca",
-    "capacidad": 8.058,
+    "capacidad": 8058,
     "anioConstruccion": 2016,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "chorten-arena",
     "nombre": "Chorten Arena",
     "ciudad": "Białystok",
-    "capacidad": 22.372,
+    "capacidad": 22372,
     "anioConstruccion": 1972,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "bravida-arena",
     "nombre": "Bravida Arena",
     "ciudad": "Göteborg",
-    "capacidad": 6.316,
+    "capacidad": 6316,
     "anioConstruccion": 2015,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "junior-sport-stadium",
     "nombre": "Junior Sport Stadium",
     "ciudad": "Yerevan",
-    "capacidad": 1.188,
+    "capacidad": 1188,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "fk-zalgiris-namu-stadionas",
     "nombre": "FK Žalgiris namų stadionas",
     "ciudad": "Vilnius",
-    "capacidad": 5.067,
+    "capacidad": 5067,
     "anioConstruccion": 2004,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "astana-arena",
     "nombre": "Astana Arena",
     "ciudad": "Nur-Sultan ",
-    "capacidad": 30.000,
+    "capacidad": 30000,
     "anioConstruccion": 2009,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "almaty-ortalyk-stadion",
     "nombre": "Almaty Ortalyk Stadion",
     "ciudad": "Almaty",
-    "capacidad": 23.804,
+    "capacidad": 23804,
     "anioConstruccion": 1958,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadion-stozice",
     "nombre": "Stadion Stožice",
     "ciudad": "Ljubljana",
-    "capacidad": 16.038,
+    "capacidad": 16038,
     "anioConstruccion": 2010,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "dr-constantin-radulescu",
     "nombre": "Dr. Constantin Rădulescu",
     "ciudad": "Cluj-Napoca",
-    "capacidad": 22.198,
+    "capacidad": 22198,
     "anioConstruccion": 1973,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "vasil-levski",
     "nombre": "Vasil Levski",
     "ciudad": "Sofia",
-    "capacidad": 43.630,
+    "capacidad": 43630,
     "anioConstruccion": 1953,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "3arena",
     "nombre": "3Arena",
     "ciudad": "Stockholm",
-    "capacidad": 30.000,
+    "capacidad": 30000,
     "anioConstruccion": 2013,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "skonto",
     "nombre": "Skonto",
     "ciudad": "Riga",
-    "capacidad": 7.000,
+    "capacidad": 7000,
     "anioConstruccion": 2000,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadi-comunal",
     "nombre": "Estadi Comunal",
     "ciudad": "Andorra la Vella",
     "capacidad": 838,
@@ -2976,14 +3339,16 @@
     "foto": ""
   },
   {
+    "id": "park-hall",
     "nombre": "Park Hall",
     "ciudad": "Whittington",
-    "capacidad": 2.034,
+    "capacidad": 2034,
     "anioConstruccion": 1993,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "stadiumi-me-bari-sintetik",
     "nombre": "Stadiumi me bari sintetik",
     "ciudad": "Gjilan",
     "capacidad": 1000,
@@ -2992,331 +3357,1182 @@
     "foto": ""
   },
   {
+    "id": "stadiumi-i-qytetit-te-suharekes",
     "nombre": "Stadiumi i qytetit të Suharekës",
     "ciudad": "Suhareka",
-    "capacidad": 2.000,
+    "capacidad": 2000,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "vikingsvollur",
     "nombre": "Víkingsvöllur",
     "ciudad": "Reykjavík",
-    "capacidad": 1.449,
+    "capacidad": 1449,
     "anioConstruccion": 2004,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "vi-djupumyrar",
     "nombre": "Við Djúpumýrar",
     "ciudad": "Klaksvík",
-    "capacidad": 2.000,
+    "capacidad": 2000,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "campeon-del-siglo",
     "nombre": "Campeón del Siglo",
     "ciudad": "Montevideo",
-    "capacidad": 40.700,
+    "capacidad": 40700,
     "anioConstruccion": 2016,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "gran-parque-central",
     "nombre": "Gran Parque Central",
     "ciudad": "Montevideo",
-    "capacidad": 37.000,
+    "capacidad": 37000,
     "anioConstruccion": 1900,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-luis-franzini",
     "nombre": "Estadio Luis Franzini",
     "ciudad": "Montevideo",
-    "capacidad": 9.357,
+    "capacidad": 9357,
     "anioConstruccion": 1963,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-atanasio-girardot",
     "nombre": "Estadio Atanasio Girardot",
     "ciudad": "Medellín",
-    "capacidad": 45.943,
+    "capacidad": 45943,
     "anioConstruccion": 1953,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-nemesio-camacho",
     "nombre": "Estadio Nemesio Camacho",
     "ciudad": "Bogotá",
-    "capacidad": 36.343,
+    "capacidad": 36343,
     "anioConstruccion": 1938,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "metropolitano-roberto-melendez",
     "nombre": "Metropolitano Roberto Meléndez",
     "ciudad": "Barranquilla",
-    "capacidad": 46.692,
+    "capacidad": 46692,
     "anioConstruccion": 1986,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "monumental-david-arellano",
     "nombre": "Monumental David Arellano",
     "ciudad": "Santiago de Chile",
-    "capacidad": 43.667,
+    "capacidad": 43667,
     "anioConstruccion": 1975,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "nacional-julio-martinez-pradanos",
     "nombre": "Nacional Julio Martínez Prádanos",
     "ciudad": "Santiago de Chile",
-    "capacidad": 46.190,
+    "capacidad": 46190,
     "anioConstruccion": 1937,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "claro-arena-san-carlos-de-apoquindo",
     "nombre": "Claro Arena - San Carlos de Apoquindo",
     "ciudad": "Santiago de Chile",
-    "capacidad": 20.249,
+    "capacidad": 20249,
     "anioConstruccion": 1988,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-banco-guayaquil",
     "nombre": "Estadio Banco Guayaquil",
     "ciudad": "Sangolquí",
-    "capacidad": 12.000,
+    "capacidad": 12000,
     "anioConstruccion": 2021,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "rodrigo-paz-delgado",
     "nombre": "Rodrigo Paz Delgado",
     "ciudad": "Quito",
-    "capacidad": 45.575,
+    "capacidad": 45575,
     "anioConstruccion": 1997,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "monumental-banco-pichincha",
     "nombre": "Monumental Banco Pichincha",
     "ciudad": "Guayaquil",
-    "capacidad": 57.267,
+    "capacidad": 57267,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-general-pablo-rojas",
     "nombre": "Estadio General Pablo Rojas",
     "ciudad": "Asunción",
-    "capacidad": 45.000,
+    "capacidad": 45000,
     "anioConstruccion": 2017,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-la-huerta",
     "nombre": "Estadio La Huerta",
     "ciudad": "Asunción",
-    "capacidad": 10.000,
+    "capacidad": 10000,
     "anioConstruccion": 2005,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-ueno-osvaldo-dominguez-dibb",
     "nombre": "Estadio Ueno Osvaldo Dominguez Dibb",
     "ciudad": "Asunción",
-    "capacidad": 20.000,
+    "capacidad": 20000,
     "anioConstruccion": 1964,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-monumental-de-lima",
     "nombre": "Estadio Monumental de Lima",
     "ciudad": "Lima",
-    "capacidad": 80.093,
+    "capacidad": 80093,
     "anioConstruccion": 2000,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-alejandro-villanueva",
     "nombre": "Estadio Alejandro Villanueva",
     "ciudad": "Lima",
-    "capacidad": 33.938,
+    "capacidad": 33938,
     "anioConstruccion": 1974,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-hernando-siles",
     "nombre": "Estadio Hernando Siles",
     "ciudad": "La Paz",
-    "capacidad": 42.000,
+    "capacidad": 42000,
     "anioConstruccion": 1931,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
-    "nombre": "Estadio Nemesio Camacho",
-    "ciudad": "Bogotá",
-    "capacidad": 36.343,
-    "anioConstruccion": 1938,
-    "estadoActual": "bueno",
-    "foto": ""
-  },
-  {
+    "id": "estadio-olimpico-pascual-guerrero",
     "nombre": "Estadio Olímpico Pascual Guerrero",
     "ciudad": "Cali",
-    "capacidad": 42.300,
+    "capacidad": 42300,
     "anioConstruccion": 1937,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-manuel-murillo-toro",
     "nombre": "Estadio Manuel Murillo Toro",
     "ciudad": "Ibagué",
-    "capacidad": 28.100,
+    "capacidad": 28100,
     "anioConstruccion": 1955,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-george-capwell",
     "nombre": "Estadio George Capwell",
     "ciudad": "Guayaquil",
-    "capacidad": 40.000,
+    "capacidad": 40000,
     "anioConstruccion": 1945,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "olimpico-atahualpa",
     "nombre": "Olímpico Atahualpa",
     "ciudad": "Quito",
-    "capacidad": 39.861,
+    "capacidad": 39861,
     "anioConstruccion": 1951,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-9-de-mayo",
     "nombre": "Estadio 9 de Mayo",
     "ciudad": "Quito",
-    "capacidad": 16.456,
+    "capacidad": 16456,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "municipal-de-la-cisterna",
     "nombre": "Municipal de La Cisterna",
     "ciudad": "Santiago",
-    "capacidad": 8.000,
+    "capacidad": 8000,
     "anioConstruccion": 1988,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "francisco-sanchez-rumoroso",
     "nombre": "Francisco Sánchez Rumoroso",
     "ciudad": "Coquimbo",
-    "capacidad": 17.750,
+    "capacidad": 17750,
     "anioConstruccion": 1970,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "sausalito",
     "nombre": "Sausalito",
     "ciudad": "Viña del Mar",
-    "capacidad": 19.200,
+    "capacidad": 19200,
     "anioConstruccion": 1929,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-rogelio-livieres",
     "nombre": "Estadio Rogelio Livieres",
     "ciudad": "Asunción",
-    "capacidad": 8.000,
+    "capacidad": 8000,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-arsenio-erico",
     "nombre": "Estadio Arsenio Erico",
     "ciudad": "Asunción",
-    "capacidad": 7.500,
+    "capacidad": 7500,
     "anioConstruccion": 1904,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-feliciano-caceres",
     "nombre": "Estadio Feliciano Cáceres",
     "ciudad": "Luque",
-    "capacidad": 26.974,
+    "capacidad": 26974,
     "anioConstruccion": 1999,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-alberto-gallardo",
     "nombre": "Estadio Alberto Gallardo",
     "ciudad": "Lima",
-    "capacidad": 18.000,
+    "capacidad": 18000,
     "anioConstruccion": 1960,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-monumental-de-la-unsa",
     "nombre": "Estadio Monumental de la UNSA",
     "ciudad": "Arequipa",
-    "capacidad": 40.370,
+    "capacidad": 40370,
     "anioConstruccion": 1993,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-garcilaso-de-la-vega",
     "nombre": "Estadio Garcilaso de la Vega",
     "ciudad": "Cusco",
-    "capacidad": 42.056,
+    "capacidad": 42056,
     "anioConstruccion": 1950,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-belvedere",
     "nombre": "Estadio Belvedere",
     "ciudad": "Montevideo",
-    "capacidad": 6.589,
+    "capacidad": 6589,
     "anioConstruccion": 1910,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-campeones-olimpicos-de-florida",
     "nombre": "Estadio Campeones Olímpicos de Florida",
     "ciudad": "Montevideo",
-    "capacidad": 5.124,
+    "capacidad": 5124,
     "anioConstruccion": 1987,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-municipal-el-alto",
     "nombre": "Estadio Municipal El Alto",
     "ciudad": "El Alto",
-    "capacidad": 25.000,
+    "capacidad": 25000,
     "anioConstruccion": 2017,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-ramon-tahuichi-aguilera",
     "nombre": "Estadio Ramón Tahuichi Aguilera",
     "ciudad": "Santa Cruz de la Sierra",
-    "capacidad": 38.000,
+    "capacidad": 38000,
     "anioConstruccion": 1939,
     "estadoActual": "bueno",
     "foto": ""
   },
   {
+    "id": "estadio-polideportivo-de-pueblo-nuevo",
     "nombre": "Estadio Polideportivo de Pueblo Nuevo",
     "ciudad": "San Cristóbal",
-    "capacidad": 38.755,
+    "capacidad": 38755,
     "anioConstruccion": 1976,
     "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "estadio-couto-pereira",
+    "nombre": "Estádio Couto Pereira",
+    "ciudad": "Curitiba",
+    "capacidad": 40502,
+    "anioConstruccion": 1932,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "ligga-arena",
+    "nombre": "Ligga Arena",
+    "ciudad": "Curitiba",
+    "capacidad": 42372,
+    "anioConstruccion": 1914,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "arena-conda",
+    "nombre": "Arena Condá",
+    "ciudad": "Chapecó",
+    "capacidad": 20089,
+    "anioConstruccion": 1976,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "estadio-baenao",
+    "nombre": "Estádio Baenão",
+    "ciudad": "Belém",
+    "capacidad": 13792,
+    "anioConstruccion": 1952,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-heriberto-hulse",
+    "nombre": "Estádio Heriberto Hülse",
+    "ciudad": "Criciúma",
+    "capacidad": 19225,
+    "anioConstruccion": 1955,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-da-serrinha",
+    "nombre": "Estádio da Serrinha",
+    "ciudad": "Goiânia",
+    "capacidad": 14450,
+    "anioConstruccion": 1975,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-doutor-jorge-ismael-de-biasi",
+    "nombre": "Estádio Doutor Jorge Ismael de Biasi",
+    "ciudad": "Novo Horizonte",
+    "capacidad": 16000,
+    "anioConstruccion": 1981,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-rei-pele",
+    "nombre": "Estádio Rei Pelé",
+    "ciudad": "Maceió",
+    "capacidad": 17126,
+    "anioConstruccion": 1970,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-da-ressacada",
+    "nombre": "Estádio da Ressacada",
+    "ciudad": "Florianópolis",
+    "capacidad": 17826,
+    "anioConstruccion": 1983,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "arena-pantanal",
+    "nombre": "Arena Pantanal",
+    "ciudad": "Cuiabá",
+    "capacidad": 44000,
+    "anioConstruccion": 2014,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "estadio-antonio-accioly",
+    "nombre": "Estádio Antônio Accioly",
+    "ciudad": "Goiânia",
+    "capacidad": 12500,
+    "anioConstruccion": 1964,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-germano-kruger",
+    "nombre": "Estádio Germano Krüger",
+    "ciudad": "Ponta Grossa",
+    "capacidad": 10632,
+    "anioConstruccion": 1954,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-onesio-brasileiro-alvarenga",
+    "nombre": "Estádio Onésio Brasileiro Alvarenga",
+    "ciudad": "Goiânia",
+    "capacidad": 6500,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "arena-independencia",
+    "nombre": "Arena Independência",
+    "ciudad": "Belo Horizonte",
+    "capacidad": 23018,
+    "anioConstruccion": 1950,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "arena-sicredi",
+    "nombre": "Arena Sicredi",
+    "ciudad": "São João del-Rei",
+    "capacidad": 6000,
+    "anioConstruccion": 1950,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-santa-cruz",
+    "nombre": "Estádio Santa Cruz",
+    "ciudad": "Ribeirão Preto",
+    "capacidad": 29292,
+    "anioConstruccion": 1964,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-fonte-luminosa",
+    "nombre": "Estádio Fonte Luminosa",
+    "ciudad": "Araraquara",
+    "capacidad": 20000,
+    "anioConstruccion": 1949,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-carlos-zamith",
+    "nombre": "Estádio Carlos Zamith",
+    "ciudad": "Manaus",
+    "capacidad": 5000,
+    "anioConstruccion": 1970,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-raulino-de-oliveira",
+    "nombre": "Estádio Raulino de Oliveira",
+    "ciudad": "Volta Redonda",
+    "capacidad": 20255,
+    "anioConstruccion": 1976,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-da-curuzu",
+    "nombre": "Estádio da Curuzu",
+    "ciudad": "Belém",
+    "capacidad": 16200,
+    "anioConstruccion": 1914,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-victor-legrotaglie",
+    "nombre": "Estadio Víctor Legrotaglie",
+    "ciudad": "Mendoza",
+    "capacidad": 11500,
+    "anioConstruccion": 1919,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-abel-sastre",
+    "nombre": "Estadio Abel Sastre",
+    "ciudad": "Puerto Madryn",
+    "capacidad": 8000,
+    "anioConstruccion": 1985,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-antonio-candini",
+    "nombre": "Estadio Antonio Candini",
+    "ciudad": "Río Cuarto",
+    "capacidad": 15000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-ciudad-de-caseros",
+    "nombre": "Estadio Ciudad de Caseros",
+    "ciudad": "Caseros",
+    "capacidad": 16740,
+    "anioConstruccion": 1936,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-nuevo-francisco-urbano",
+    "nombre": "Estadio Nuevo Francisco Urbano",
+    "ciudad": "Morón",
+    "capacidad": 32000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-23-de-agosto",
+    "nombre": "Estadio 23 de Agosto",
+    "ciudad": "San Salvador de Jujuy",
+    "capacidad": 23200,
+    "anioConstruccion": 1947,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-alfredo-beranger",
+    "nombre": "Estadio Alfredo Beranger",
+    "ciudad": "Temperley",
+    "capacidad": 13000,
+    "anioConstruccion": 1950,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-don-leon-kolbowski",
+    "nombre": "Estadio Don León Kolbowski",
+    "ciudad": "Buenos Aires",
+    "capacidad": 14000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-ofelia-rosenzuaig",
+    "nombre": "Estadio Ofelia Rosenzuaig",
+    "ciudad": "Carlos Casares",
+    "capacidad": 8000,
+    "anioConstruccion": 2011,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "estadio-juan-alberto-garcia",
+    "nombre": "Estadio Juan Alberto García",
+    "ciudad": "Resistencia",
+    "capacidad": 23000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-20-de-octubre",
+    "nombre": "Estadio 20 de Octubre",
+    "ciudad": "Tristán Suárez",
+    "capacidad": 15000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-gigante-del-norte",
+    "nombre": "Estadio Gigante del Norte",
+    "ciudad": "Salta",
+    "capacidad": 24300,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-malvinas-argentinas-los-polvorines",
+    "nombre": "Estadio Malvinas Argentinas (Los Polvorines)",
+    "ciudad": "Los Polvorines",
+    "capacidad": 7176,
+    "anioConstruccion": 1980,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-chacarita-juniors",
+    "nombre": "Estadio Chacarita Juniors",
+    "ciudad": "Villa Maipú",
+    "capacidad": 19000,
+    "anioConstruccion": 1945,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-la-ciudadela",
+    "nombre": "Estadio La Ciudadela",
+    "ciudad": "San Miguel de Tucumán",
+    "capacidad": 30250,
+    "anioConstruccion": 1930,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-omar-higinio-sperdutti",
+    "nombre": "Estadio Omar Higinio Sperdutti",
+    "ciudad": "Maipú",
+    "capacidad": 8000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-juan-pasquale",
+    "nombre": "Estadio Juan Pasquale",
+    "ciudad": "Buenos Aires",
+    "capacidad": 9000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-presbitero-bartolome-grella",
+    "nombre": "Estadio Presbítero Bartolomé Grella",
+    "ciudad": "Paraná",
+    "capacidad": 22000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-libertarios-unidos",
+    "nombre": "Estadio Libertarios Unidos",
+    "ciudad": "Florida Oeste",
+    "capacidad": 6500,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-islas-malvinas",
+    "nombre": "Estadio Islas Malvinas",
+    "ciudad": "Buenos Aires",
+    "capacidad": 12199,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-miguel-sancho",
+    "nombre": "Estadio Miguel Sancho",
+    "ciudad": "Córdoba",
+    "capacidad": 15000,
+    "anioConstruccion": 1960,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-nueva-chicago",
+    "nombre": "Estadio Nueva Chicago",
+    "ciudad": "Buenos Aires",
+    "capacidad": 28500,
+    "anioConstruccion": 1940,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-ricardo-etcheverri",
+    "nombre": "Estadio Ricardo Etcheverri",
+    "ciudad": "Buenos Aires",
+    "capacidad": 24442,
+    "anioConstruccion": 1940,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "estadio-osvaldo-baletto",
+    "nombre": "Estadio Osvaldo Baletto",
+    "ciudad": "Dock Sud",
+    "capacidad": 2000,
+    "anioConstruccion": 1940,
+    "estadoActual": "malo",
+    "foto": ""
+  },
+  {
+    "id": "estadio-jose-maria-minella",
+    "nombre": "Estadio José María Minella",
+    "ciudad": "Mar del Plata",
+    "capacidad": 35180,
+    "anioConstruccion": 1978,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "estadio-ingeniero-hilario-sanchez",
+    "nombre": "Estadio Ingeniero Hilario Sánchez",
+    "ciudad": "San Juan",
+    "capacidad": 26500,
+    "anioConstruccion": 1941,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "tynecastle-park",
+    "nombre": "Tynecastle Park",
+    "ciudad": "Edimburgo",
+    "capacidad": 19852,
+    "anioConstruccion": 1886,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "easter-road",
+    "nombre": "Easter Road",
+    "ciudad": "Edimburgo",
+    "capacidad": 20421,
+    "anioConstruccion": 1893,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "tannadice-park",
+    "nombre": "Tannadice Park",
+    "ciudad": "Dundee",
+    "capacidad": 14223,
+    "anioConstruccion": 1883,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "fir-park",
+    "nombre": "Fir Park",
+    "ciudad": "Motherwell",
+    "capacidad": 13677,
+    "anioConstruccion": 1895,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "rugby-park",
+    "nombre": "Rugby Park",
+    "ciudad": "Kilmarnock",
+    "capacidad": 15003,
+    "anioConstruccion": 1899,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "dens-park",
+    "nombre": "Dens Park",
+    "ciudad": "Dundee",
+    "capacidad": 11775,
+    "anioConstruccion": 1899,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "smisa-stadium",
+    "nombre": "SMiSA Stadium",
+    "ciudad": "Paisley",
+    "capacidad": 7937,
+    "anioConstruccion": 2009,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "falkirk-stadium",
+    "nombre": "Falkirk Stadium",
+    "ciudad": "Falkirk",
+    "capacidad": 8750,
+    "anioConstruccion": 2004,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "almondvale-stadium",
+    "nombre": "Almondvale Stadium",
+    "ciudad": "Livingston",
+    "capacidad": 9500,
+    "anioConstruccion": 1998,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stade-joseph-marien",
+    "nombre": "Stade Joseph Marien",
+    "ciudad": "Bruselas",
+    "capacidad": 9400,
+    "anioConstruccion": 1919,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "bosuilstadion",
+    "nombre": "Bosuilstadion",
+    "ciudad": "Amberes",
+    "capacidad": 16144,
+    "anioConstruccion": 1923,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "planet-group-arena",
+    "nombre": "Planet Group Arena",
+    "ciudad": "Gante",
+    "capacidad": 20000,
+    "anioConstruccion": 2013,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "stade-maurice-dufrasne",
+    "nombre": "Stade Maurice Dufrasne",
+    "ciudad": "Lieja",
+    "capacidad": 27670,
+    "anioConstruccion": 1909,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "afas-stadion-2",
+    "nombre": "AFAS Stadion",
+    "ciudad": "Malinas",
+    "capacidad": 16672,
+    "anioConstruccion": 1999,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "het-kuipje",
+    "nombre": "Het Kuipje",
+    "ciudad": "Westerlo",
+    "capacidad": 8035,
+    "anioConstruccion": 1939,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "den-dreef",
+    "nombre": "Den Dreef",
+    "ciudad": "Lovaina",
+    "capacidad": 10020,
+    "anioConstruccion": 1920,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stade-du-pays-de-charleroi",
+    "nombre": "Stade du Pays de Charleroi",
+    "ciudad": "Charleroi",
+    "capacidad": 14000,
+    "anioConstruccion": 1939,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stayen",
+    "nombre": "Stayen",
+    "ciudad": "Sint-Truiden",
+    "capacidad": 14600,
+    "anioConstruccion": 1927,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "regenboogstadion",
+    "nombre": "Regenboogstadion",
+    "ciudad": "Waregem",
+    "capacidad": 12414,
+    "anioConstruccion": 1970,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "florent-malbrancq-stadion",
+    "nombre": "Florent Malbrancq Stadion",
+    "ciudad": "Denderleeuw",
+    "capacidad": 6500,
+    "anioConstruccion": 1950,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stade-du-tivoli",
+    "nombre": "Stade du Tivoli",
+    "ciudad": "La Louvière",
+    "capacidad": 8000,
+    "anioConstruccion": 1926,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "besiktas-stadyumu",
+    "nombre": "Beşiktaş Stadyumu",
+    "ciudad": "Estambul",
+    "capacidad": 42590,
+    "anioConstruccion": 2016,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "papara-park",
+    "nombre": "Papara Park",
+    "ciudad": "Trabzon",
+    "capacidad": 40782,
+    "anioConstruccion": 2016,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "basaksehir-fatih-terim-stadyumu",
+    "nombre": "Başakşehir Fatih Terim Stadyumu",
+    "ciudad": "Estambul",
+    "capacidad": 17319,
+    "anioConstruccion": 2014,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "samsun-yeni-19-may-s-stadyumu",
+    "nombre": "Samsun Yeni 19 Mayıs Stadyumu",
+    "ciudad": "Samsun",
+    "capacidad": 33919,
+    "anioConstruccion": 2017,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "gursel-aksel-stadyumu",
+    "nombre": "Gürsel Aksel Stadyumu",
+    "ciudad": "Esmirna",
+    "capacidad": 19709,
+    "anioConstruccion": 1937,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "konya-buyuksehir-belediye-stadyumu",
+    "nombre": "Konya Büyükşehir Belediye Stadyumu",
+    "ciudad": "Konya",
+    "capacidad": 42276,
+    "anioConstruccion": 2014,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "corendon-airlines-park",
+    "nombre": "Corendon Airlines Park",
+    "ciudad": "Antalya",
+    "capacidad": 32539,
+    "anioConstruccion": 2015,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "recep-tayyip-erdogan-stadyumu",
+    "nombre": "Recep Tayyip Erdoğan Stadyumu",
+    "ciudad": "Estambul",
+    "capacidad": 14234,
+    "anioConstruccion": 2005,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "bahcesehir-okullar-stadyumu",
+    "nombre": "Bahçeşehir Okulları Stadyumu",
+    "ciudad": "Alanya",
+    "capacidad": 10128,
+    "anioConstruccion": 2020,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "caykur-didi-stadyumu",
+    "nombre": "Çaykur Didi Stadyumu",
+    "ciudad": "Rize",
+    "capacidad": 15558,
+    "anioConstruccion": 2021,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "rhg-enerturk-enerji-stadyumu",
+    "nombre": "RHG Enertürk Enerji Stadyumu",
+    "ciudad": "Kayseri",
+    "capacidad": 32864,
+    "anioConstruccion": 2009,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "gaziantep-stadyumu",
+    "nombre": "Gaziantep Stadyumu",
+    "ciudad": "Gaziantep",
+    "capacidad": 33502,
+    "anioConstruccion": 2017,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "alibeykoy-stadyumu",
+    "nombre": "Alibeyköy Stadyumu",
+    "ciudad": "Estambul",
+    "capacidad": 11500,
+    "anioConstruccion": 2010,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "kocaeli-stadyumu",
+    "nombre": "Kocaeli Stadyumu",
+    "ciudad": "Kocaeli",
+    "capacidad": 34712,
+    "anioConstruccion": 2018,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "eryaman-stadyumu",
+    "nombre": "Eryaman Stadyumu",
+    "ciudad": "Ankara",
+    "capacidad": 20560,
+    "anioConstruccion": 2002,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "vefa-stadyumu",
+    "nombre": "Vefa Stadyumu",
+    "ciudad": "Estambul",
+    "capacidad": 5000,
+    "anioConstruccion": 1930,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stadio-cornaredo",
+    "nombre": "Stadio Cornaredo",
+    "ciudad": "Lugano",
+    "capacidad": 6330,
+    "anioConstruccion": 1951,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stadion-letzigrund",
+    "nombre": "Stadion Letzigrund",
+    "ciudad": "Zúrich",
+    "capacidad": 26104,
+    "anioConstruccion": 1925,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "kybunpark",
+    "nombre": "kybunpark",
+    "ciudad": "San Galo",
+    "capacidad": 19694,
+    "anioConstruccion": 2008,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "swissporarena",
+    "nombre": "Swissporarena",
+    "ciudad": "Lucerna",
+    "capacidad": 16490,
+    "anioConstruccion": 2011,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "stade-de-la-tuiliere",
+    "nombre": "Stade de la Tuilière",
+    "ciudad": "Lausana",
+    "capacidad": 12544,
+    "anioConstruccion": 2020,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "stade-de-tourbillon",
+    "nombre": "Stade de Tourbillon",
+    "ciudad": "Sion",
+    "capacidad": 14283,
+    "anioConstruccion": 1968,
+    "estadoActual": "regular",
+    "foto": ""
+  },
+  {
+    "id": "stockhorn-arena",
+    "nombre": "Stockhorn Arena",
+    "ciudad": "Thun",
+    "capacidad": 10014,
+    "anioConstruccion": 2011,
+    "estadoActual": "bueno",
+    "foto": ""
+  },
+  {
+    "id": "stadion-schutzenwiese",
+    "nombre": "Stadion Schützenwiese",
+    "ciudad": "Winterthur",
+    "capacidad": 8550,
+    "anioConstruccion": 1920,
+    "estadoActual": "regular",
     "foto": ""
   }
 ]

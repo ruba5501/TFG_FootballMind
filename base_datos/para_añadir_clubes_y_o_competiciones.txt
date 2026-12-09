@@ -1,0 +1,99 @@
+================================================================================
+GUÍA RÁPIDA: AÑADIR CLUBES, LIGAS Y COMPETICIONES EN FOOTBALLMIND
+================================================================================
+
+1. CÓMO FUNCIONA EL FLUJO ACTUAL
+--------------------------------------------------------------------------------
+- Tú editas los archivos base dentro de ./base_datos/ (los json de la carpeta /base_datos de clubes_sin_datos, clubes_extras, ligas, competiciones y estadios y rivalidades(por si al añadir un club añades su estadio y sus rivales))
+- Ejecutas generarClubes.js para generar los datos finales limpios en ./dist/
+- Cuando inicias una partida nueva, el backend lee ./dist/ y ./base_datos/ y
+  guarda todo en la base de datos de esa partida.
+
+Comandos habituales tras modificar datos: (para hacer los dos puntos que hay debajo del Tú editas los archivos base...)
+  node generarClubes.js ./base_datos ./base_datos/balance.json ./dist
+  node backend/tests/probarSeeder.js ./dist ./base_datos
+
+Regla importante:
+- No edites a mano los archivos de ./dist/ como fuente principal; son la
+  salida generada. Haz los cambios en ./base_datos/ y regenera ./dist/.
+- Los cambios en ./dist/ aplican a PARTIDAS NUEVAS (las partidas ya creadas
+  conservan sus propios datos en base de datos).
+
+
+2. CÓMO AÑADIR CLUBES NUEVOS
+--------------------------------------------------------------------------------
+1) Abre ./base_datos/clubes_sin_datos.json (clubes principales/de liga) o
+   ./base_datos/clubes_extras.json (clubes extra/complementarios).
+2) Añade el nuevo objeto de club siguiendo el formato existente y revisa:
+   - id / slug: identificador único sin repetir.
+   - nombre: nombre oficial del club.
+   - ligaId: id de su liga en ligas.json (ej. "esp-1"), o null/vacío si es
+     un club extra sin liga fija.
+   - estadio: nombre EXACTO de un estadio que exista en ./base_datos/estadios.json
+     (si no existe, añádelo antes en estadios.json).
+   - competiciones: array con los nombres EXACTOS de las competiciones que
+     disputa según ./base_datos/competiciones.json.
+   - escudo: nombre del archivo de imagen y asegúrate de que exista en ./public/img/.
+3) Ejecuta los comandos de generar ./dist y pasar probarSeeder.js.
+   generarClubes.js completará y equilibrará economía, reputación, afición,
+   táctica y demás campos derivados.
+
+
+3. CÓMO AÑADIR UNA LIGA NUEVA COMPLETA
+--------------------------------------------------------------------------------
+Para que la liga aparezca como completa al crear partida y funcione bien:
+
+1) ./base_datos/ligas.json:
+   Añade la liga dentro del array "ligas":
+   - "id": código único de liga (ej. "aut-1").
+   - "nombre": nombre oficial de la liga.
+   - "equipos": número EXACTO de equipos de la liga (ej. 12, 16, 18, 20...).
+     La liga solo se considera completa si tiene exactamente ese número de
+     clubes con su "ligaId".
+   - "estado": "completa"
+   - "jugable": true
+   - Revisa también campos como "nivel", "federacion", "copaNacional", "sube"
+     y "baja" para mantener coherencia con el resto.
+
+2) ./base_datos/competiciones.json:
+   Añade la competición con "tipo": "liga", el MISMO "nombre" que en
+   ligas.json, su "pais" y su "logo". Comprueba que existan su logo y bandera
+   en ./public/img/.
+
+3) ./base_datos/clubes_sin_datos.json (y/o clubes_extras.json):
+   Añade TODOS los clubes de la liga (el número exacto indicado en "equipos"):
+   - Pon "ligaId" igual al "id" de la liga.
+   - Incluye el nombre de la liga dentro de su array "competiciones".
+   - Asegúrate de que cada club tenga su "estadio" en estadios.json y su
+     "escudo" en ./public/img/.
+
+4) ./base_datos/balance.json:
+   Revisa que existan reglas o rangos económicos adecuados para esa liga o su
+   nivel/perfil (añádelos siguiendo la estructura del archivo si hace falta).
+
+5) Ejecuta los comandos de generar ./dist y pasar probarSeeder.js.
+
+
+4. CÓMO AÑADIR UNA COPA U OTRA COMPETICIÓN (NO LIGA)
+--------------------------------------------------------------------------------
+1) ./base_datos/competiciones.json:
+   Añade la competición con su nombre, país, logo y tipo distinto de "liga".
+2) En ./base_datos/clubes_sin_datos.json y/o clubes_extras.json:
+   Añade el nombre EXACTO de esa competición dentro del array "competiciones"
+   de cada club participante.
+3) Ejecuta los comandos de generar ./dist y pasar probarSeeder.js.
+
+
+5. COMPROBACIONES RÁPIDAS ANTE PROBLEMAS
+--------------------------------------------------------------------------------
+- Error por estadio o competición inexistente: revisa tildes, mayúsculas,
+  minúsculas y espacios; deben coincidir exactamente con estadios.json o
+  competiciones.json.
+- La liga no aparece al crear partida: comprueba "estado": "completa",
+  "jugable": true, mismo "nombre" en ligas.json y competiciones.json, y que
+  el número de clubes con ese "ligaId" coincida con "equipos".
+- Avisos o valores NaN al generar: revisa balance.json y los campos numéricos
+  de los clubes añadidos.
+- Scripts auxiliares puntuales: solo hacen falta si en el futuro necesitas
+  transformar o importar datos en bruto desde otro formato; al terminar,
+  vuelca el resultado a ./base_datos/ y regenera ./dist/.

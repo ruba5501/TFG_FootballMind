@@ -17,6 +17,65 @@ const IAFichajesCPU = require('../service/IAFichajesCPU');
 const cargarEstadios = require('../service/cargarEstadios'); 
 const cargarCompeticiones = require('../service/cargarCompeticiones');
 const cargarClubes = require('../service/cargarClubes');
+
+function obtenerLigasYClubesCompletos() {
+  const clubesBase = JSON.parse(fs.readFileSync(path.join(__dirname, '../../dist/clubes.json'), 'utf8'));
+  const clubesExtras = JSON.parse(fs.readFileSync(path.join(__dirname, '../../dist/clubes_extras.json'), 'utf8'));
+  const todosClubes = [...clubesBase, ...clubesExtras];
+
+  const comps = JSON.parse(fs.readFileSync(path.join(__dirname, '../../base_datos/competiciones.json'), 'utf8'))
+    .filter(c => c.tipo === 'liga');
+
+  const ligasPath = path.join(__dirname, '../../base_datos/ligas.json');
+  const conteoPorLiga = new Map();
+  for (const c of todosClubes) {
+    if (c.ligaId && !c.esFilial) {
+      conteoPorLiga.set(c.ligaId, (conteoPorLiga.get(c.ligaId) || 0) + 1);
+    }
+  }
+
+  let ligasCompletasIds = null;
+  if (fs.existsSync(ligasPath)) {
+    const rawLigas = JSON.parse(fs.readFileSync(ligasPath, 'utf8'));
+    const listaLigas = Array.isArray(rawLigas) ? rawLigas : (rawLigas.ligas || []);
+    ligasCompletasIds = new Set(
+      listaLigas
+        .filter(l => l.estado === 'completa' && l.jugable !== false && (!l.equipos || (conteoPorLiga.get(l.id) || 0) >= l.equipos))
+        .map(l => l.id)
+    );
+  }
+
+  const ligas = ligasCompletasIds
+    ? comps.filter(c => {
+        const ligaMeta = (Array.isArray(JSON.parse(fs.readFileSync(ligasPath, 'utf8')))
+          ? JSON.parse(fs.readFileSync(ligasPath, 'utf8'))
+          : (JSON.parse(fs.readFileSync(ligasPath, 'utf8')).ligas || [])).find(l => l.nombre === c.nombre);
+        return ligaMeta ? ligasCompletasIds.has(ligaMeta.id) : false;
+      })
+    : comps;
+
+  const nombrePorLigaId = new Map();
+  if (fs.existsSync(ligasPath)) {
+    const rawLigas = JSON.parse(fs.readFileSync(ligasPath, 'utf8'));
+    const listaLigas = Array.isArray(rawLigas) ? rawLigas : (rawLigas.ligas || []);
+    for (const l of listaLigas) nombrePorLigaId.set(l.id, l.nombre);
+  }
+
+  const clubes = todosClubes
+    .filter(c => c.ligaId && (!ligasCompletasIds || ligasCompletasIds.has(c.ligaId)))
+    .map(c => {
+      const nombreLiga = nombrePorLigaId.get(c.ligaId);
+      const competiciones = Array.isArray(c.competiciones) ? [...c.competiciones] : [];
+      if (nombreLiga && competiciones[0] !== nombreLiga) {
+        competiciones.unshift(nombreLiga);
+      }
+      return { ...c, competiciones };
+    });
+
+  return { ligas, clubes };
+}
+
+
 const generarJugadores = require('../service/cargarJugadores');
 const { generarEmpleadosNuevaPartida, calcularSalarioEmpleado } = require('../service/cargarEmpleados');
 const { generarCalendario } = require('../service/generarCalendario');
@@ -85,7 +144,7 @@ partidaRouter.post('/crearPartida/step1', requireLogin, (req, res) => {
 partidaRouter.get('/crearPartida/step2', requireLogin, async (req, res) => {
   if (!req.session.crearPartida) return res.redirect('/crearPartida/step1');
   try {
-      const pathClubes = path.join(__dirname, '../../base_datos/clubes.json');
+      const pathClubes = path.join(__dirname, '../../dist/clubes.json');
       const pathCompeticiones = path.join(__dirname, '../../base_datos/competiciones.json');
       const ligas = JSON.parse(fs.readFileSync(pathCompeticiones, 'utf8')).filter(c => c.tipo === 'liga');
       const clubes = JSON.parse(fs.readFileSync(pathClubes, 'utf8'));
@@ -106,11 +165,7 @@ partidaRouter.post('/crearPartida/step2', requireLogin, async (req, res) => {
   const { ligaSelect, club } = req.body;
 
   if (!ligaSelect || !club) {
-    const pathClubes = path.join(__dirname, '../../base_datos/clubes.json');
-    const pathCompeticiones = path.join(__dirname, '../../base_datos/competiciones.json');     
-    const ligas = JSON.parse(fs.readFileSync(pathCompeticiones, 'utf8')).filter(c => c.tipo === 'liga');
-    const clubes = JSON.parse(fs.readFileSync(pathClubes, 'utf8'));
-
+    const { ligas, clubes } = obtenerLigasYClubesCompletos();
     return res.render('crearPartidaStep2', {
       datos: req.session.crearPartida,
       ligas,
