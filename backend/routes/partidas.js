@@ -17,6 +17,10 @@ const IAFichajesCPU = require('../service/IAFichajesCPU');
 const cargarEstadios = require('../service/cargarEstadios'); 
 const cargarCompeticiones = require('../service/cargarCompeticiones');
 const cargarClubes = require('../service/cargarClubes');
+const cargarJugadores = require('../service/cargarJugadores');
+const { generarEmpleadosNuevaPartida } = require('../service/cargarEmpleados');
+const { calcularSalarioEmpleado } = require('../generador/empleado');
+const generarCalendario = require('../service/generarCalendario');
 
 function obtenerLigasYClubesCompletos() {
   const clubesBase = JSON.parse(fs.readFileSync(path.join(__dirname, '../../dist/clubes.json'), 'utf8'));
@@ -75,14 +79,7 @@ function obtenerLigasYClubesCompletos() {
   return { ligas, clubes };
 }
 
-
-const generarJugadores = require('../service/cargarJugadores');
-const { generarEmpleadosNuevaPartida, calcularSalarioEmpleado } = require('../service/cargarEmpleados');
-const { generarCalendario } = require('../service/generarCalendario');
-const motorCompeticiones = require('../service/motorCompeticiones');
 const { requireLogin } = require('../middleware/autenticacion');
-
-const juegoRouter = require('./juego');
 
 const atributosDefault = {
   nivelFisico: 0,
@@ -265,7 +262,7 @@ partidaRouter.get('/crearPartida/final', requireLogin, async (req, res) => {
       finContrato: fechaFinContrato,
     });
 
-    await generarJugadores(partidaId, clubes, datos.nombrePartida, clubJugador._id);
+    await cargarJugadores.generarJugadoresNuevaPartida(partidaId, clubes, datos.nombrePartida, clubJugador._id);
     await generarEmpleadosNuevaPartida(partidaId, clubes, datos.nombrePartida, clubJugador._id);
     await generarCalendario(partidaId);
     req.setTimeout(0);

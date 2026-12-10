@@ -1,44 +1,48 @@
 const mongoose = require('mongoose');
 
+const TIPOS = [
+  'entrenadorPrincipal', 'segundoEntrenador', 'preparadorFisico', 'preparadorTecnico', 'preparadorTactico',
+  'preparadorPorteros', 'psicologo', 'medico', 'fisio', 'ojeador', 'jefeOjeadores', 'ojeadorCantera',
+  'entrenadorCantera', 'directorDeportivo', 'directorFinanciero'
+];
+
 const empleadoSchema = new mongoose.Schema({
-  partidaId: { 
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Partida',
-    required: true,
-    index: true 
-  },
+  partidaId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partida', required: true, index: true },
   nombre: { type: String, required: true, trim: true },
   edad: { type: Number, min: 18, max: 80, required: true },
+  fechaNacimiento: { type: Date, default: null },
   nacionalidad: { type: String, required: true, trim: true },
   bandera: { type: String, trim: true, default: null },
-  estado: { 
-    type: String, 
-    enum: ['libre', 'enMision'], 
-    default: 'libre' 
-  },
+  idiomas: [{ type: String }],
+  estado: { type: String, enum: ['libre', 'enMision'], default: 'libre' },
   paisDestino: { type: String, default: null },
   fechaRegreso: { type: Date, default: null },
   salario: { type: Number, default: 0 },
   finContrato: { type: Date, required: true },
-  tipo: { 
-    type: String,
-    enum: [
-      'preparadorFisico',
-      'preparadorTecnico',
-      'preparadorTactico',
-      'preparadorPorteros',
-      'psicologo',
-      'medico',
-      'fisio',
-      'ojeador',
-      'ojeadorCantera',
-      'entrenadorCantera',
-      'entrenadorPrincipal',
-      'segundoEntrenador'
-    ],
-    required: true
+  tipo: { type: String, enum: TIPOS, required: true },
+  clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+
+  // ----- NUEVO MODELO -----
+  reputacion: { type: Number, min: 0, max: 100, default: 50 },        // prestigio personal (≠ reputación del club)
+  licencia: { type: String, enum: ['sinLicencia', 'C', 'B', 'A', 'Pro', null], default: null },
+  carrera: {
+    exJugador: { type: Boolean, default: false },
+    nivel: { type: String, enum: ['ninguna', 'semiprofesional', 'profesional', 'elite'], default: 'ninguna' }
   },
-  clubActual: {type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null},
+  personalidad: {
+    profesionalidad: { type: Number, min: 0, max: 100, default: 50 },
+    ambicion: { type: Number, min: 0, max: 100, default: 50 },
+    lealtad: { type: Number, min: 0, max: 100, default: 50 },
+    temperamento: { type: Number, min: 0, max: 100, default: 50 },
+    presion: { type: Number, min: 0, max: 100, default: 50 },
+    adaptabilidad: { type: Number, min: 0, max: 100, default: 50 },
+    etiqueta: { type: String, default: 'Equilibrado' }
+  },
+  // Ficha específica del rol (ver config/roles.js: cada atributo tiene un efecto definido en el juego).
+  // Incluye calidad, experiencia, perfil/etiqueta y, según rol: estiloPreferido, filosofia, regionEspecialidad, paisesConocidos...
+  ficha: { type: mongoose.Schema.Types.Mixed, default: {} },
+
+  // ----- LEGACY (derivado de `ficha`; mantenido para no romper el resto del juego. Elimínalo cuando migres) -----
   atributos: {
     nivelFisico: { type: Number, min: 0, max: 100, default: 0 },
     nivelTecnico: { type: Number, min: 0, max: 100, default: 0 },
@@ -54,19 +58,15 @@ const empleadoSchema = new mongoose.Schema({
     motivacion: { type: Number, min: 0, max: 100, default: 0 },
     desarrolloJovenes: { type: Number, min: 0, max: 100, default: 0 },
     reputacion: { type: Number, min: 0, max: 100, default: 0 },
-    estiloJuego: { type: String, trim: true },
     experiencia: { type: Number, min: 0, max: 100, default: 0 },
-    estiloJuego: { 
-      type: String, 
-      enum: ['TIKI-TAKA', 'CONTRAATAQUE', 'AUTOBÚS', 'BALÓN LARGO', 'PRESIÓN ALTA', 'JUEGO POR BANDAS', 'PONER CENTROS', 'ESTÁNDAR'], 
-      default: 'ESTÁNDAR' 
-    },
-    mentalidad: {
+    estiloJuego: {
       type: String,
-      enum: ['MUY_DEFENSIVA', 'DEFENSIVA', 'EQUILIBRADA', 'OFENSIVA', 'ULTRA_OFENSIVA'],
-      default: 'EQUILIBRADA'
-    }
+      enum: ['TIKI-TAKA', 'CONTRAATAQUE', 'AUTOBÚS', 'BALÓN LARGO', 'PRESIÓN ALTA', 'JUEGO POR BANDAS', 'PONER CENTROS', 'ESTÁNDAR'],
+      default: 'ESTÁNDAR'
+    },
+    mentalidad: { type: String, enum: ['MUY_DEFENSIVA', 'DEFENSIVA', 'EQUILIBRADA', 'OFENSIVA', 'ULTRA_OFENSIVA'], default: 'EQUILIBRADA' }
   }
 });
 
 module.exports = mongoose.model('Empleado', empleadoSchema);
+module.exports.TIPOS = TIPOS;

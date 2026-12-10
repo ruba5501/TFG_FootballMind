@@ -1,0 +1,138 @@
+================================================================================
+GUÍA GENERAL DE GENERACIÓN DE JUGADORES Y EMPLEADOS
+================================================================================
+
+1. IDEA GENERAL DEL SISTEMA
+--------------------------------------------------------------------------------
+El sistema crea de forma automática y coherente las plantillas de los clubes
+(y sus filiales/cantera), el cuerpo técnico/staff de cada club y una bolsa de
+empleados agentes libres al iniciar una partida.
+
+La filosofía del diseño es que todo sea coherente entre sí:
+- Lo que un jugador vale y cobra depende de su nivel real/efectivo, edad,
+  posición, contrato, club y país.
+- La edad no solo cambia la cifra de años: modifica cómo se reparten los
+  atributos (por ejemplo, más físico joven y más lectura de juego/experiencia
+  de veterano) y marca su curva de evolución y declive.
+- Los atributos mentales salen sobre todo de la personalidad, no del nivel
+  futbolístico.
+- Los rangos y equilibrios están centralizados en configuración para poder
+  ajustarlos sin tocar la lógica de generación.
+
+
+2. QUÉ HACE CADA MÓDULO / PIEZA
+--------------------------------------------------------------------------------
+
+A) ALEATORIEDAD Y REPRODUCIBILIDAD (carpeta backend/lib)
+- RNG con semilla: genera números aleatorios a partir de una semilla (por
+  ejemplo, el identificador de la partida). Si usas la misma semilla, obtienes
+  el mismo mundo. Además permite crear "ramas" o sub-generadores por club o
+  por tarea para que tocar un club no desplace el azar del resto.
+
+B) CONFIGURACIÓN Y DATOS BASE (carpeta backend/config)
+- Balance (perillas del juego): concentra los parámetros de equilibrio de todo
+  el sistema: límites de valoración y potencial, cómo escala la calidad según la
+  reputación del club, tamaños de plantilla, edades, probabilidades de
+  wonderkids o estancados, filosofía de fichajes, ajuste de masa salarial,
+  economía (valores, salarios, cláusulas), duración de contratos y reglas de
+  extranjería/nacionalidad.
+- Posiciones: define qué atributos existen, cuánto pesa cada uno en cada
+  posición, cómo se calcula la valoración general (overall) y cómo se calibran
+  los atributos para llegar a una valoración objetivo. También define posiciones
+  espejo (por ejemplo, izquierda y derecha) y afinidades entre posiciones.
+- Arquetipos: define perfiles de juego por posición (por ejemplo, central
+  rápido, central de salida de balón, portero líbero, delantero tanque, etc.).
+  Cada arquetipo aporta ajustes a ciertos atributos, un peso de probabilidad
+  y, si aplica, rangos de altura característicos. Se guarda en el perfil del
+  jugador para que el juego o los ojeadores puedan mostrarlo.
+- Curvas de edad y progresión: define la edad pico base por posición, los
+  ritmos de desarrollo (precoz, normal, tardío), el margen medio de mejora
+  según edad y cómo cambia la composición de atributos con los años.
+- Países: organiza los países por nivel de producción de talento, región,
+  idiomas, grupo de nombres, afinidades migratorias/históricas, peso como
+  escuela de entrenadores, cuota de extranjeros, ajuste de altura y factor
+  económico de liga. También normaliza alias de nombres de países y resuelve
+  países/territorios no listados con criterios de respaldo.
+- Roles de staff: define cada puesto del cuerpo técnico (entrenador principal,
+  segundo, preparadores físico/técnico/táctico/porteros, psicólogo, médico,
+  fisio, ojeadores, jefe de ojeadores, cantera, dirección deportiva y
+  financiera). Para cada rol indica sus atributos, qué efecto tiene cada uno en
+  el juego, sus especializaciones/perfiles, edad habitual, prestigio relativo,
+  si requiere licencia, base salarial y cuántos empleados corresponden según la
+  reputación del club (y si es el club del usuario).
+- Tácticas: reúne estilos de juego, mentalidades, formaciones y sus pesos, qué
+  formaciones encajan con cada estilo, posiciones flexibles, filosofía aso-
+  ciada a cada estilo y tablas de dorsales según jerarquía y línea.
+- Nombres: contiene los listados de nombres y apellidos por país, región o
+  grupo global.
+
+C) GENERADORES (CREACIÓN INDIVIDUAL Y DE PLANTILLA) (carpeta backend/generador)
+- Persona/Identidad (núcleo común): crea la base de cualquier persona (jugador o
+  empleado): elige nacionalidad (teniendo en cuenta el país del club, su
+  reputación, calidad, afinidades y si es filial), genera nombre sin repetir
+  en la partida, calcula la fecha de nacimiento a partir de la edad, asigna
+  idiomas y genera los rasgos de personalidad junto con una etiqueta resumen.
+- Economía y contratos: centraliza el cálculo del valor de mercado, el salario
+  de jugadores y empleados, las cláusulas de rescisión, los años de contrato y
+  la fecha de fin de contrato. Tiene en cuenta que en jugadores jóvenes con
+  mucho margen parte de su potencial pesa en el precio.
+- Jugador individual: construye un jugador completo a partir de la posición,
+  calidad objetivo, edad, rol y datos del club. Le asigna arquetipo, altura y
+  peso coherentes, atributos mentales ligados a su personalidad, atributos
+  técnicos/físicos/de portero correlacionados y ajustados por edad y arquetipo,
+  calibrados hasta lograr la valoración objetivo. Calcula su potencial y su
+  curva de desarrollo, pierna buena y pierna mala, posiciones secundarias y
+  familiaridad según cómo encajen sus atributos, consistencia, propensión y
+  recuperación ante lesiones, estado inicial, ficha de mercado y economía.
+- Plantilla de club: planifica y genera toda la plantilla de un club (o filial).
+  Primero arma los huecos según la formación (titulares y banquillo/fondo de
+  armario), muestrea calidades según la reputación del club y su filosofía de
+  fichajes, las reparte entre los puestos, asigna edades y roles según el
+  ranking interno de calidad y delega cada ficha al generador de jugador. Si
+  es filial, aplica las reglas específicas de juveniles/cantera. Al final, si el
+  club tiene presupuesto salarial y no es filial, puede reescalar los salarios
+  para acercar la masa salarial al presupuesto.
+- Empleado individual: crea un miembro del staff según su rol y el club. Define
+  edad, reputación personal y calidad general, genera su ficha de atributos con
+  fortalezas y debilidades según su perfil especializado, calcula licencia y
+  trayectoria (exjugador o no), añade preferencias tácticas o especialización
+  de ojeo según el puesto, mantiene atributos compatibles con etapas anteriores
+  y calcula su salario y contrato.
+
+D) SERVICIOS Y CARGA INICIAL EN PARTIDA (carpeta backend/service)
+- Alineación: ordena la plantilla en titulares, suplentes y reservas según la
+  formación y la penalización de cada jugador al actuar fuera de su posición
+  natural (usando su familiaridad y secundarias). También asigna dorsales
+  coherentes con la jerarquía y elige especialistas (capitán, penaltis, faltas,
+  córners, etc.).
+- Progresión anual: simula el avance de un jugador año a año usando las mismas
+  curvas y fórmula de valoración que al crearlo: ajusta atributos por edad,
+  calcula cuánto sube o baja según si está antes del pico, entre pico y
+  declive o en declive, respeta el techo de potencial y recalibra.
+- Carga de jugadores (nueva partida): recorre los clubes de la partida, elige
+  estilo, mentalidad y formación (dejando estándar/equilibrada en el club del
+  usuario si aplica), genera la plantilla (y filial si corresponde), ordena el
+  plantel, asigna dorsales, marca algunos casos transferibles o cedibles en
+  reservas, arma la táctica inicial del club, guarda todo en base de datos y
+  actualiza los clubes.
+- Carga de empleados (nueva partida): lee las tácticas de los clubes, genera
+  el staff correspondiente a cada club según su reputación y si es el club del
+  usuario, genera también una bolsa de agentes libres por rol para el mercado
+  de fichajes de cuerpo técnico y guarda todo en base de datos.
+
+E) HERRAMIENTA DE PRUEBA / BALANCE (carpeta backend/tool)
+- Informe de balance: genera un mundo sintético sin necesidad de base de datos
+  y muestra estadísticas (calidades por reputación, márgenes de mejora, edades,
+  físicos, nacionalidades, salarios, valores, staff y simulación de carreras)
+  para comprobar que los números salen bien antes de crear partidas reales.
+
+
+3. ORDEN LÓGICO CUANDO EMPIEZA UNA PARTIDA
+--------------------------------------------------------------------------------
+1. Se crean/cargan los clubes y la partida.
+2. Se generan los jugadores de cada club (y su táctica, dorsales, especialistas
+   y mercado inicial), quedando guardada la táctica en cada club.
+3. Se generan los empleados de cada club (aprovechando la táctica ya definida
+   para alinear preferencias cuando toca) y los agentes libres.
+4. Durante la partida, la progresión anual hace evolucionar a los jugadores
+   con las mismas reglas con las que nacieron.

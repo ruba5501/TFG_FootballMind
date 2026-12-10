@@ -1,0 +1,221 @@
+================================================================================
+HOJA DE RUTA / ARQUITECTURA FUTURA: PROGRESIÓN DINÁMICA EN PARTIDA
+================================================================================
+
+Este documento define las clases/módulos a crear o ampliar en el futuro para que
+jugadores y empleados evolucionen de forma continua durante la simulación
+(por partidos, semanas o meses), evitando conflictos con el generador actual.
+
+
+1. PRINCIPIO CLAVE: NO ROMPER LO QUE YA EXISTE
+--------------------------------------------------------------------------------
+El sistema actual tiene dos piezas fundamentales que deben seguir siendo la
+única fuente de verdad:
+- `config/posiciones.js`: contiene los pesos de cada posición, `calcularOverall`
+  y `calibrar`. Cualquier cambio de atributos o valoración DEBE pasar por aquí
+  para que los atributos y la valoración general nunca queden desfasados.
+- `config/curvas.js`: contiene `EDAD_PICO_BASE`, `RITMOS` y `desplazamientoEdad`.
+  La evolución en partida debe usar estas mismas curvas para mantener
+  coherencia entre cómo nace un jugador y cómo envejece.
+
+Regla de oro para evitar conflictos:
+- Los generadores (`generador/jugador.js`, `generador/empleado.js`, etc.) solo
+  se usan cuando NACE una entidad (nueva partida o regeneración de cantera).
+- La evolución durante la partida vive exclusivamente en `service/` y se
+  alimenta de parámetros en `config/`.
+
+
+2. ARCHIVOS NUEVOS A CREAR Y ARCHIVOS EXISTENTES A AMPLIAR
+--------------------------------------------------------------------------------
+
+A) CONFIGURACIÓN (`config/`)
+----------------------------
+1. [AMPLIAR] `config/balance.js`
+   - Qué añadir: una sección nueva (ej. `PROGRESION_DINAMICA`) con todas las
+     perillas de equilibrio para no meter números mágicos en la lógica:
+     * Ritmo base de avance por semana/mes/partido.
+     * Peso de los minutos jugados y de la nota media / rendimiento en el
+       crecimiento de atributos.
+     * Reglas de POTENCIAL DINÁMICO:
+       - Erosión de potencial si un joven con margen no juega minutos acordes
+         a su rol/edad.
+       - Ganancia de potencial si un jugador con poco margen rinde muy por
+         encima de lo esperado y acumula partidos.
+       - Topes máximos de subida/bajada de potencial por temporada y según edad
+         (para evitar que toda la liga acabe con 95 de potencial).
+     * Impacto de lesiones graves o recaídas en atributos físicos y potencial.
+     * Parámetros de evolución sutil del staff (mejora por experiencia/éxitos y
+       desgaste por edad avanzada).
+
+2. [NUEVO] `config/eventosDesarrollo.js` (opcional, si quieres sucesos narrativos)
+   - Qué hará: catálogo de sucesos especiales que alteran la curva normal de un
+     jugador o empleado y generan noticias/mensajes al usuario:
+     * "Explosión tardía" (un jugador de 22-25 años da un salto inesperado de
+       potencial y ritmo).
+     * "Estancamiento" (pérdida de motivación/potencial por falta de minutos o
+       mala profesionalidad).
+     * "Secuela de lesión grave" (bajada puntual de velocidad/agilidad/salto o
+       aumento de propensión a lesiones).
+     * "Mentoría veterana" (un veterano con alta profesionalidad/liderazgo
+       acelera el crecimiento mental o técnico de jóvenes de su misma línea).
+     * "Salto de calidad de entrenador/ojeador" (mejora tras ascensos, títulos o
+       cursos/licencias).
+
+
+B) SERVICIOS DE LÓGICA PURA (`service/`)
+----------------------------------------
+3. [AMPLIAR o SUSTITUIR] `service/progresion.js` (Jugadores)
+   - Estado actual: hoy solo tiene `progresarUnAnio(rng, jugador, opciones)`,
+     pensada para simular un año entero de golpe.
+   - Qué cambiar/ampliar en el futuro:
+     * Mantener `progresarUnAnio` (porque `tools/balanceReport.js` la usa para
+       testear curvas a largo plazo), pero añadir funciones granulares:
+       - `progresarTramoJugador(rng, jugador, contexto)`: calcula el avance o
+         retroceso de un periodo corto (semana, mes o ciclo de partidos).
+       - `actualizarPotencialDinamico(rng, jugador, contexto)`: ajusta el techo
+         de `potencial` al alza o a la baja según minutos jugados, nota media,
+         edad, profesionalidad y ambición.
+       - `aplicarImpactoLesion(rng, jugador, lesion)`: aplica efectos de
+         lesiones largas o recaídas sobre físico, propensión y potencial.
+     * Contexto que necesitará recibir para decidir:
+       - Minutos jugados y partidos disputados en el tramo (vs minutos esperados
+         según su `rolEquipo` y edad).
+       - Nota media / rendimiento reciente (`statsTemporada` y `estado`).
+       - Calidad del cuerpo técnico del club (preparadores físicos, técnicos,
+         tácticos, entrenador de porteros, entrenador de cantera, psicólogo,
+         médico/fisio).
+       - Nivel de instalaciones del club (`infraestructuras.entrenamiento` y
+         `infraestructuras.cantera`).
+       - Moral, satisfacción y estado físico actual.
+     * Detalle técnico importante (evitar pérdida por redondeo):
+       - Como un avance semanal/mensual es pequeño (ej. +0.18 en un atributo),
+         si se redondea a entero cada semana el progreso se pierde.
+       - Solución: guardar un acumulador decimal interno en el jugador (por
+         ejemplo `desarrollo.progresoAcumulado` o atributos en decimal y
+         redondear al calcular `valoracion` / mostrar en UI) para que los
+         pequeños avances sumen de verdad con el paso de las semanas.
+
+4. [NUEVO] `service/progresionEmpleado.js` (Staff / Empleados)
+   - Qué hará: equivalente a `progresion.js`, pero para miembros del cuerpo
+     técnico (`models/empleado.js`).
+   - Dependencias: `lib/rngSemillaJugEmp.js`, `config/roles.js`,
+     `config/balance.js`.
+   - Qué calculará:
+     * Mejora gradual de `experiencia` y de los atributos de `ficha` (y su
+       `calidad` y `atributos` legacy) cuando el empleado está activo en un
+       club, especialmente si es joven y tiene buena profesionalidad/ambición.
+     * Posible obtención de licencias superiores (`C -> B -> A -> Pro`) si
+       cumple edad mínima y calidad suficiente.
+     * Deterioro suave en empleados muy veteranos (según la edad máxima de su
+       rol en `config/roles.js`) o estancamiento si llevan mucho tiempo en paro.
+
+5. [AMPLIAR] `service/economia.js` (en `generador/economia.js`)
+   - Por qué interviene: cuando un jugador sube o baja de `valoracion`,
+     `potencial` o cumple años, su `valorMercado` queda desactualizado.
+   - Qué usar: reutilizar `valorMercado(...)` cada vez que se actualice la
+     progresión (por ejemplo, una vez al mes) para que el mercado refleje
+     automáticamente la explosión de una promesa o el declive de un veterano,
+     sin duplicar fórmulas.
+
+
+C) ORQUESTADOR DE SIMULACIÓN (`service/`)
+-----------------------------------------
+6. [NUEVO] `service/cicloDesarrollo.js` (El puente con la Base de Datos)
+   - Qué hará: será el único archivo que hable con MongoDB (`Jugador`,
+     `Empleado`, `Club`, `Partida`) para ejecutar la progresión durante el
+     avance del tiempo en el juego.
+   - De qué depende:
+     * Modelos: `models/jugador.js`, `models/empleado.js`, `models/club.js`.
+     * RNG: `lib/rngSemillaJugEmp.js` (usando `crearRng` con semilla derivada
+       de `partidaId` + fecha/jornada para que siga siendo reproducible).
+     * Lógica pura: `service/progresion.js`, `service/progresionEmpleado.js`,
+       `generador/economia.js`.
+   - Flujo que ejecutará cuando el motor del juego avance el calendario (por
+     ejemplo, cada lunes semanal o el día 1 de cada mes):
+     1. Carga los clubes con sus instalaciones y su cuerpo técnico activo.
+     2. Calcula el índice de calidad de entrenamiento de cada club a partir de
+        sus preparadores, instalaciones y cuerpo médico.
+     3. Recorre los jugadores de cada club (y los agentes libres/cedidos):
+        - Evalúa minutos jugados y rendimiento en el periodo.
+        - Llama a `progresarTramoJugador` y `actualizarPotencialDinamico`.
+        - Recalcula `valorMercado` si hubo cambios relevantes.
+        - Si cumple años respecto a `fechaNacimiento`, actualiza `edad`.
+     4. Recorre los empleados activos y agentes libres:
+        - Llama a `progresarTramoEmpleado`.
+     5. Guarda todas las actualizaciones en bloque mediante `bulkWrite()` en
+        `Jugador` y `Empleado` (para máximo rendimiento en BD).
+     6. Devuelve un resumen de eventos destacados (subidas de potencial,
+        explosiones tardías, bajadas de nivel) para mostrarlos en el buzón o
+        noticias del juego.
+
+
+D) MODELOS DE BASE DE DATOS (`models/`)
+---------------------------------------
+7. [REVISAR / AMPLIAR] `models/jugador.js`
+   - Campos que conviene asegurar antes de activar la progresión continua:
+     * `desarrollo.progresoAcumulado` (Number o mapa por atributo, por defecto 0):
+       para acumular fracciones de mejora entre semanas sin perderlas al
+       redondear.
+     * `desarrollo.potencialInicial` (Number, opcional): útil si quieres que
+       el jugador o los ojeadores puedan comparar cuánto ha subido o bajado su
+       techo respecto a cuando apareció.
+     * Contador o historial reciente de minutos/partidos por tramo (si no se
+       deduce directamente de `statsTemporada`).
+
+8. [REVISAR / AMPLIAR] `models/empleado.js`
+   - Asegurar que permite guardar cambios periódicos en `ficha`, `atributos`,
+     `licencia`, `reputacion` y `edad` sin restricciones de validación.
+
+
+E) HERRAMIENTAS DE TEST (`tools/`)
+----------------------------------
+9. [AMPLIAR] `tools/balanceReport.js`
+   - Qué añadir en el futuro: una sección nueva en el informe que simule una
+     temporada completa por tramos (con distintos escenarios: titular jugando
+     bien, promesa sin minutos, lesionado de larga duración) para verificar que
+     el potencial dinámico y los atributos evolucionan en rangos realistas antes
+     de activarlo en partidas reales.
+
+
+3. MAPA DE DEPENDENCIAS (PARA EVITAR IMPORTACIONES CIRCULARES)
+--------------------------------------------------------------------------------
+El flujo de dependencias debe ir SIEMPRE en una sola dirección (de abajo hacia
+arriba):
+
+  [Nivel 1 - Base]
+  lib/rngSemillaJugEmp.js
+  config/balance.js | config/posiciones.js | config/curvas.js | config/roles.js
+
+        │
+        ▼
+
+  [Nivel 2 - Lógica pura sin BD]
+  generador/economia.js
+  service/progresion.js          (usa Nivel 1)
+  service/progresionEmpleado.js  (usa Nivel 1)
+
+        │
+        ▼
+
+  [Nivel 3 - Persistencia y orquestación]
+  service/cicloDesarrollo.js     (usa Nivel 1 + Nivel 2 + models/)
+
+        │
+        ▼
+
+  [Nivel 4 - Motor de avance de tiempo del juego]
+  (Tu bucle de simulación de días/semanas/partidos llama a cicloDesarrollo.js)
+
+
+4. CHECKLIST RÁPIDO PARA CUANDO TOQUE IMPLEMENTARLO
+--------------------------------------------------------------------------------
+[ ] 1. Añadir sección `PROGRESION_DINAMICA` en `config/balance.js`.
+[ ] 2. Añadir `progresoAcumulado` en `models/jugador.js` (y en el objeto inicial
+       que devuelve `generador/jugador.js`).
+[ ] 3. Implementar `progresarTramoJugador` y `actualizarPotencialDinamico` en
+       `service/progresion.js` usando `calibrar` y `calcularOverall`.
+[ ] 4. Crear `service/progresionEmpleado.js` para la evolución del staff.
+[ ] 5. Crear `service/cicloDesarrollo.js` con `bulkWrite()` y conectarlo al
+       avance semanal o mensual del calendario de partida.
+[ ] 6. Añadir prueba de escenarios en `tools/balanceReport.js` y ajustar pesos
+       en `config/balance.js`.

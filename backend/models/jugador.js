@@ -11,6 +11,9 @@ const jugadorSchema = new mongoose.Schema({
   dorsal: { type: Number, min: 1, max: 99 },
   edad: { type: Number, required: true },
   nacionalidad: String,
+  bandera: { type: String, default: null },
+  fechaNacimiento: { type: Date, default: null },   // fuente de verdad de la edad; `edad` se mantiene como caché
+  idiomas: [{ type: String }],
   altura: Number,
   peso: Number,
 
@@ -34,6 +37,11 @@ const jugadorSchema = new mongoose.Schema({
     ]
   }],
 
+  // Mapa { POS: 8-20 } con la familiaridad del jugador en cada posición (20 = natural)
+  familiaridadPosiciones: { type: mongoose.Schema.Types.Mixed, default: {} },
+  // Arquetipo de juego (p. ej. CENTRAL_SALIDA_BALON). Visible para el jugador/ojeadores
+  perfil: { type: String, default: null },
+
   rolEquipo: {
     type: String,
     enum: ['clave', 'importante', 'suplente', 'reserva', 'promesa'],
@@ -45,17 +53,41 @@ const jugadorSchema = new mongoose.Schema({
   piernaMala: { type: Number, min: 0, max: 5, default: 0 },
   versatilidad: { type: Number, min: 0, max: 5, default: 0 },
 
+  // Hidden por defecto en el juego hasta que el scouting/convivencia los revele (0-100)
+  personalidad: {
+    profesionalidad: { type: Number, min: 0, max: 100, default: 50 },
+    ambicion: { type: Number, min: 0, max: 100, default: 50 },
+    lealtad: { type: Number, min: 0, max: 100, default: 50 },
+    temperamento: { type: Number, min: 0, max: 100, default: 50 },
+    presion: { type: Number, min: 0, max: 100, default: 50 },
+    adaptabilidad: { type: Number, min: 0, max: 100, default: 50 },
+    etiqueta: { type: String, default: 'Equilibrado' }
+  },
+  consistencia: { type: Number, min: 0, max: 100, default: 50 },   // regularidad de rendimiento partido a partido
+  lesiones: {
+    propension: { type: Number, min: 0, max: 100, default: 45 },   // probabilidad relativa de lesionarse
+    recuperacion: { type: Number, min: 0, max: 100, default: 55 }, // velocidad de recuperación
+    historial: [{ type: mongoose.Schema.Types.Mixed }]
+  },
+  // Parámetros de la curva de progresión de ESTE jugador (los usa services/progresion.js)
+  desarrollo: {
+    ritmo: { type: String, enum: ['precoz', 'normal', 'tardio'], default: 'normal' },
+    edadPico: { type: Number, default: 27 },
+    edadDeclive: { type: Number, default: 31 },
+    volatilidad: { type: Number, default: 1 }
+  },
+
   valorMercado: Number,
   salario: Number,
-  finContrato: { type: Date, required: true },
+  finContrato: { type: Date, default: null },
   fechaFinContratoOriginal: { type: Date, default: null },
   valoracion: { type: Number, min: 0, max: 100, default: 0 },
   potencial: { type: Number, min: 0, max: 100, default: 0 },
 
-  clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', required: true },
+  clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
   estadoClub: {
     type: String,
-    enum: ['primerEquipo', 'cantera', 'cedido'],
+    enum: ['primerEquipo', 'cantera', 'cedido', 'libre'],
     required: true,
     default: 'primerEquipo'
   },

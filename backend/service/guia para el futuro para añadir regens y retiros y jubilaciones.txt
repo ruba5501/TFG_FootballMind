@@ -1,0 +1,227 @@
+================================================================================
+HOJA DE RUTA / ARQUITECTURA FUTURA: REGENS, RETIRADAS Y JUBILACIONES
+================================================================================
+
+Este documento define qué clases/módulos existentes se reutilizan y cuáles hay
+que crear o ampliar en el futuro para gestionar el ciclo vital del mundo:
+llegada de nuevas promesas (regens/cantera), retiradas de jugadores,
+jubilaciones de staff y paso de exjugadores a empleados, sin crear conflictos
+con el generador inicial.
+
+
+1. REGLA DE ORO PARA EVITAR CONFLICTOS CON LO QUE YA TIENES
+--------------------------------------------------------------------------------
+- Los archivos de `generador/` (`jugador.js`, `empleado.js`, `persona.js`,
+  `economia.js`) son FÁBRICAS DE ENTIDADES: saben cómo construir un jugador o un
+  empleado coherente desde cero. NO deben tocar la base de datos ni decidir
+  cuándo ocurre un retiro o una camada.
+- Los cargadores iniciales (`cargarJugadores.js`, `cargarEmpleados.js`) son
+  SOLO PARA EL ARRANQUE DE PARTIDA. No se deben reutilizar a mitad de partida
+  porque sobreescribirían plantillas o tácticas completas.
+- Toda la lógica de retiradas, jubilaciones, reconversión a staff y entrada de
+  regens durante la partida debe vivir en servicios nuevos dentro de `service/`,
+  alimentados por parámetros en `config/balance.js`.
+- Muy importante para evitar nombres repetidos: al generar regens o nuevos
+  empleados en medio de la partida, hay que construir `ctx.nombresUsados`
+  cargando previamente los nombres vivos en BD de esa partida (`Jugador` +
+  `Empleado`), igual que hace el arranque.
+
+
+2. CLASES EXISTENTES QUE SE REUTILIZAN (NO DUPLICAR LÓGICA)
+--------------------------------------------------------------------------------
+1. `lib/rngSemillaJugEmp.js`
+   - Para qué se usa: generar semillas derivadas por temporada/fecha (ej.
+     `rngBase.fork('regen:2027')` o `rngBase.fork('retiros:2027')`) para que la
+     evolución siga siendo reproducible y ordenada.
+
+2. `generador/jugador.js` (`generarJugador`)
+   - Para qué se usa: fabricar cada regen o juvenil nuevo (15-18 años) que entra
+     en la cantera/filial de un club o en la bolsa de agentes libres.
+   - Qué aporta sin reescribir nada: arquetipo, atributos correlacionados,
+     potencial, curva de desarrollo, personalidad, lesiones y contrato inicial.
+
+3. `generador/empleado.js` (`generarEmpleado`, `generarAgenteLibre`)
+   - Para qué se usa: fabricar nuevos empleados que entran al mercado para
+     sustituir a los jubilados, y servir de base cuando un jugador retirado da
+     el salto a los banquillos/despachos.
+
+4. `generador/persona.js` (`etiquetaPersonalidad`, `fechaNacimientoDesdeEdad`)
+   - Para qué se usa: mantener coherencia en personalidad y fechas al
+     transformar un exjugador en miembro del cuerpo técnico.
+
+5. `generador/economia.js` (`aniosContratoJugador`, `finContrato`,
+   `salarioJugador`, `salarioEmpleado`, `valorMercado`)
+   - Para qué se usa: asignar contrato, salario y valor inicial a los regens y
+     nuevos empleados con las mismas curvas económicas del juego.
+
+6. `service/alineacion.js` (`asignarDorsal`, `ordenarPlantilla`,
+   `elegirEspecialistas`)
+   - Para qué se usa: cuando un club pierde titulares por retirada o sube un
+     regen al primer equipo, reasignar dorsales libres y recomponer su táctica
+     si se queda con huecos en el XI o sin capitán/especialistas.
+
+
+3. ARCHIVOS NUEVOS A CREAR Y EXISTENTES A AMPLIAR
+--------------------------------------------------------------------------------
+
+A) CONFIGURACIÓN (`config/`)
+----------------------------
+1. [AMPLIAR] `config/balance.js`
+   - Añadir dos bloques de parámetros para controlar el equilibrio sin tocar
+     código:
+     * `RETIROS`:
+       - Edad mínima a partir de la cual un jugador puede plantearse retirarse
+         (ej. 32-33 años, algo mayor en porteros).
+       - Probabilidad base de retirada por tramo de edad (33, 35, 37, 39+).
+       - Modificadores: estar sin club (agente libre veterano), llevar meses
+         lesionado de gravedad, bajada fuerte de valoración o tener `ambicion`
+         baja.
+       - Edad de jubilación del staff según rol (usando o ampliando los rangos
+         de edad de `config/roles.js`) y probabilidad de retirarse tras quedar
+         libre o tras un descenso/destitución.
+       - Probabilidad de que un jugador retirado decida hacerse empleado (más
+         alta si tuvo buena valoración/reputación, liderazgo o profesionalidad)
+         y pesos del rol que suele elegir (entrenador, segundo, preparador,
+         ojeador, cantera...).
+     * `REGENS`:
+       - Tamaño de la camada anual por club según `infraestructuras.cantera`
+         (ej. entre 2 y 6 juveniles por temporada).
+       - Calidad base y potencial de los regens en función de la reputación
+         del club, nivel de cantera y `talento` del país en `config/paises.js`.
+       - Cantidad de regens/jóvenes libres que entran cada temporada al mercado
+         de agentes libres.
+
+
+B) SERVICIOS DE LÓGICA PURA (`service/`)
+----------------------------------------
+2. [NUEVO] `service/retirosYReconversion.js` (Lógica pura sin BD)
+   - Qué hará: decidir quién cuelga las botas o se jubila y transformar a los
+     exjugadores elegidos en empleados.
+   - Funciones principales:
+     * `evaluarRetiroJugador(rng, jugador, fechaActual)`: devuelve si anuncia
+       retirada (al final de temporada) o se retira de inmediato (si es agente
+       libre veterano sin equipo).
+     * `evaluarJubilacionEmpleado(rng, empleado, fechaActual)`: decide si un
+       miembro del staff se jubila por edad/trayectoria.
+     * `convertirJugadorAEmpleado(rng, jugador, fechaActual)`: construye el
+       objeto `Empleado` heredando datos reales del jugador retirado:
+       - Mantiene `nombre`, `edad`, `fechaNacimiento`, `nacionalidad`,
+         `bandera`, `idiomas` y rasgos base de `personalidad`.
+       - Marca `carrera: { exJugador: true, nivel }` según el pico de nivel que
+         alcanzó como futbolista (`elite`, `profesional` o `semiprofesional`).
+       - Calcula su `reputacion` inicial como empleado a partir de su prestigio
+         como jugador y sus atributos mentales/tácticos (`liderazgo`,
+         `vision`, `concentracion`, `tactica`).
+       - Le asigna licencia inicial coherente (ej. licencia C o B al empezar,
+         o A si fue figura de élite) y genera su `ficha` con `empleado.js`.
+
+3. [NUEVO] `service/generadorCamadas.js` (Lógica pura sin BD)
+   - Qué hará: preparar la hornada anual de nuevos jugadores (regens) de un
+     club y los nuevos empleados jóvenes que entran al mercado para reemplazar
+     a los jubilados.
+   - Funciones principales:
+     * `generarCamadaClub(ctx, club, opciones)`: calcula cuántos juveniles
+       salen ese año según el nivel de cantera del club y llama a
+       `generador/jugador.js` (`esFilial: true`, edades 15-17) para crearlos.
+     * `generarNuevosEmpleadosMercado(ctx, deficitPorRol)`: crea empleados
+       jóvenes (con `generador/empleado.js` / `generarAgenteLibre`) para
+       mantener sana la bolsa de agentes libres cuando hay jubilaciones.
+
+
+C) ORQUESTADOR EN BASE DE DATOS (`service/`)
+--------------------------------------------
+4. [NUEVO] `service/cicloTemporadaPlantillas.js` (Puente con MongoDB)
+   - Qué hará: ejecutar de forma ordenada todo el relevo generacional al cerrar
+     la temporada (o en fechas clave como el 30 de junio / 1 de julio) sin
+     dejar referencias rotas en `Club`.
+   - De qué depende: `models/jugador.js`, `models/empleado.js`,
+     `models/club.js`, `service/retirosYReconversion.js`,
+     `service/generadorCamadas.js`, `service/alineacion.js`.
+   - Orden exacto de ejecución (muy importante para no romper referencias):
+     1. Cargar los nombres activos de la partida (`Jugador` + `Empleado`) en
+        un `Set` para pasarlo como `ctx.nombresUsados`.
+     2. Procesar RETIRADAS DE JUGADORES:
+        - Marcar como retirados (o eliminar/archivar según tu esquema) a los
+          jugadores que se retiran.
+        - Sacar sus `_id` de `club.plantilla`, `club.tactica.titulares`,
+          `suplentes`, `reservas` y especialistas (`capitan`, `penaltis`,
+          `faltas...`).
+     3. Procesar RECONVERSIÓN A STAFF:
+        - Para los retirados que pasan a ser empleados, crear su documento en
+          `Empleado` con `clubActual: null` (agentes libres listos para fichar, o
+          vinculados como preparador/cantera en su último club si lo prefieres).
+     4. Procesar JUBILACIONES DE EMPLEADOS:
+        - Retirar a los empleados jubilados y quitar sus `_id` de
+          `club.empleados`.
+     5. Procesar CAMADAS DE REGENS Y REPOSICIÓN DE STAFF:
+        - Generar los nuevos juveniles de cada club (insertarlos en `Jugador`
+          con `estadoClub: 'cantera'` y añadir sus `_id` al filial o plantilla
+          del club).
+        - Generar nuevos empleados agentes libres para compensar las
+          jubilaciones.
+     6. Saneamiento de clubes afectados:
+        - Si un club perdió titulares o capitán por retirada, llamar a
+          `ordenarPlantilla` y `elegirEspecialistas` de `service/alineacion.js`
+          para que nunca quede una alineación con huecos o IDs muertos.
+     7. Devolver resumen para noticias/buzón (retiradas destacadas, exjugadores
+        que inician carrera como técnicos y mejores promesas de la cantera).
+
+
+D) MODELOS DE BASE DE DATOS (`models/`)
+---------------------------------------
+5. [REVISAR / AMPLIAR] `models/jugador.js`
+   - Campos útiles antes de implementar retiros:
+     * `estadoClub`: asegurarse de que admite un valor como `'retirado'` (si
+       quieres conservar su historial/estadísticas en BD) o definir si se borran
+       los jugadores retirados sin relevancia.
+     * `retiroAnunciado` (Boolean, opcional): permite que un veterano anuncie
+       durante la temporada que se retira en junio (muy inmersivo en noticias).
+     * `mejorValoracion` (Number, opcional): guarda el pico máximo de
+       valoración que alcanzó en su carrera para calcular mejor su prestigio si
+       luego se convierte en entrenador/empleado.
+
+6. [REVISAR / AMPLIAR] `models/empleado.js`
+   - Campos útiles para el vínculo con su pasado como futbolista:
+     * `jugadorOrigenId` (ObjectId, opcional, ref `'Jugador'`): enlaza al
+       empleado con su ficha histórica de jugador si salió de un retiro en la
+       partida.
+     * `estado`: admitir `'jubilado'` si quieres conservar historial, o
+       eliminarlo si sale del mundo activo.
+
+
+4. MAPA DE DEPENDENCIAS (SIN CONFLICTOS NI BUCLES)
+--------------------------------------------------------------------------------
+  [Nivel 1 - Config y Utilidades]
+  lib/rngSemillaJugEmp.js | config/balance.js | config/roles.js | config/paises.js
+
+        │
+        ▼
+
+  [Nivel 2 - Fábricas de creación ya existentes]
+  generador/persona.js | generador/economia.js
+  generador/jugador.js | generador/empleado.js | service/alineacion.js
+
+        │
+        ▼
+
+  [Nivel 3 - Nuevos servicios puros de ciclo vital]
+  service/retirosYReconversion.js    (usa Nivel 1 + Nivel 2)
+  service/generadorCamadas.js        (usa Nivel 1 + Nivel 2)
+
+        │
+        ▼
+
+  [Nivel 4 - Orquestador de cierre/cambio de temporada]
+  service/cicloTemporadaPlantillas.js (usa Nivel 1, 2, 3 + models/)
+
+
+5. CHECKLIST RÁPIDO PARA EL FUTURO
+--------------------------------------------------------------------------------
+[ ] 1. Añadir bloques `RETIROS` y `REGENS` en `config/balance.js`.
+[ ] 2. Revisar `models/jugador.js` (`'retirado'`, `retiroAnunciado`,
+       `mejorValoracion`) y `models/empleado.js` (`jugadorOrigenId`).
+[ ] 3. Crear `service/retirosYReconversion.js` reutilizando `empleado.js`.
+[ ] 4. Crear `service/generadorCamadas.js` reutilizando `jugador.js`.
+[ ] 5. Crear `service/cicloTemporadaPlantillas.js` cuidando el limpiado de
+       IDs en `club.plantilla`, `club.tactica` y `club.empleados`.
+[ ] 6. Conectar `cicloTemporadaPlantillas.js` al cambio de temporada del motor.

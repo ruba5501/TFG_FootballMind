@@ -14,8 +14,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { crearAzar } = require('./generador/rng');
-const M = require('./generador/modelos');
+const { crearAzar } = require('./backend/generador/rng');
+const M = require('./backend/generador/modelos');
 
 const DIR = process.argv[2] || './datos_v2';
 const BALANCE = process.argv[3] || './balance.json';
