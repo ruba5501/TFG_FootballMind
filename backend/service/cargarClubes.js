@@ -1,26 +1,3 @@
-/**
- * Seeder de clubes (refactorizado).
- *
- * Misma firma que antes:  cargarClubes(partidaId, estadios, competiciones, nombrePartida)
- * Devuelve los clubes insertados.
- *
- * Qué cambia respecto a la versión anterior:
- *  1. Valida TODO antes de insertar nada y falla con la lista completa de problemas
- *     (antes: estadio inexistente -> null, competición inexistente -> descartada, en silencio).
- *  2. Pre-genera los _id de Mongo: los clubes se insertan UNA vez con clubMatriz, estadio,
- *     competiciones y rivalidades ya resueltos (antes: insertMany + 2ª pasada de bulkWrite).
- *  3. Resuelve las relaciones entre clubes por `id` estable (slug), no por nombre.
- *  4. Una sola operación por competición ($addToSet + $each) en vez de una por cada club×competición.
- *  5. Si algo falla después de insertar, deshace los clubes de ESTA carga (best-effort, sin transacciones).
- *  6. Lee el disco una sola vez por proceso (caché) y admite inyección de dependencias para tests.
- *
- * Opciones (5º parámetro, todas opcionales):
- *   dir:      carpeta con clubes.json, clubes_extras.json y ligas.json (def.: ../../base_datos)
- *   estricto: true (def.) = cualquier referencia rota aborta la carga.
- *             false = estadio/competición inexistente -> aviso y se omite (comportamiento antiguo)
- *   lote:     tamaño de lote del insertMany (def.: 1000; el dataset actual cabe en una sola inserción)
- *   deps:     { Club, Competicion, mongoose }  (para tests; por defecto los reales)
- */
 const path = require('path');
 const { cargarDataset, validarClubes, validarReferencias } = require('./cargarDataset');
 

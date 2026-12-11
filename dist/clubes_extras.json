@@ -5872,9 +5872,7 @@
     "ciudad": "Quito",
     "pais": "Ecuador",
     "estadio": "Olímpico Atahualpa",
-    "competiciones": [
-      "Copa Sudamericana"
-    ],
+    "competiciones": [],
     "esFilial": false,
     "clubMatriz": null,
     "presupuestoTraspasos": 1800000,

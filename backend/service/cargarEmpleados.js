@@ -8,11 +8,6 @@ const { generarEmpleado, generarAgenteLibre, calcularSalarioEmpleado } = require
 
 const fechaInicioPorDefecto = () => new Date(new Date().getFullYear(), 6, 1);
 
-/**
- * Misma firma que tu función original. `opciones` (todo opcional):
- *   seed, fechaPartida: igual que en jugadores.
- *   agentesLibresPorRol: nº de empleados SIN club por rol para el mercado de staff (por defecto 3; los ojeadores x2). 0 = ninguno.
- */
 async function generarEmpleadosNuevaPartida(partidaId, listaClubes, nombrePartida, clubUsuarioId, opciones = {}) {
   try {
     const rngBase = crearRng(opciones.seed ?? String(partidaId));

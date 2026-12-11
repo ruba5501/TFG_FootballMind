@@ -12,15 +12,22 @@ const Competicion = require('../models/competicion');
 const Club = require('../models/club');
 const Partida = require('../models/partida');
 const Partido = require('../models/partido'); 
-const IAFichajesCPU = require('../service/IAFichajesCPU');
 
+const { simularPartidosPendientes } = require('./juego');
+
+const IAFichajesCPU = require('../service/IAFichajesCPU');
 const cargarEstadios = require('../service/cargarEstadios'); 
 const cargarCompeticiones = require('../service/cargarCompeticiones');
 const cargarClubes = require('../service/cargarClubes');
 const cargarJugadores = require('../service/cargarJugadores');
 const { generarEmpleadosNuevaPartida } = require('../service/cargarEmpleados');
 const { calcularSalarioEmpleado } = require('../generador/empleado');
-const generarCalendario = require('../service/generarCalendario');
+const { generarCalendarioTemporada } = require('../service/calendario/persistence/mongoAdapter');
+const { MongoStore } = require('../service/calendario/persistence/mongoStore');
+const { avanzarCompeticiones } = require('../service/calendario/orchestrator/motorDinamico');
+const { anioTemporada } = require('../service/calendario/orchestrator/seasonGenerator');
+
+const ligasJson = require('../../base_datos/ligas.json');
 
 function obtenerLigasYClubesCompletos() {
   const clubesBase = JSON.parse(fs.readFileSync(path.join(__dirname, '../../dist/clubes.json'), 'utf8'));
@@ -264,8 +271,11 @@ partidaRouter.get('/crearPartida/final', requireLogin, async (req, res) => {
 
     await cargarJugadores.generarJugadoresNuevaPartida(partidaId, clubes, datos.nombrePartida, clubJugador._id);
     await generarEmpleadosNuevaPartida(partidaId, clubes, datos.nombrePartida, clubJugador._id);
-    await generarCalendario(partidaId);
-    req.setTimeout(0);
+    req.setTimeout(0)
+    await generarCalendarioTemporada(partidaId, {
+      models: { Partida, Competicion, Club, Partido },
+      ligasJson
+    });
 
     req.session.partidaId = partidaId.toString();
     req.session.clubId = clubJugador._id.toString();
@@ -281,6 +291,9 @@ partidaRouter.get('/crearPartida/final', requireLogin, async (req, res) => {
     });
   } catch (err) {
     console.error(err);
+    if (err.informe?.errores) {
+        console.error('Detalle errores temporada:', JSON.stringify(err.informe.errores, null, 2));
+    }
     res.status(500).send('Error al crear la partida');
   }
 });
@@ -422,6 +435,15 @@ partidaRouter.get('/guardar-y-salir', requireLogin, async (req, res) => {
     }
 });
 
+async function avanzarMotor(partidaId, fecha) {
+    const store = new MongoStore({
+        partidaId,
+        models: { Competicion, Club, Partido }
+    });
+    const anio = anioTemporada(fecha);
+    return avanzarCompeticiones({ store, fecha, anio });
+}
+
 partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
     try {
         const partidaId = req.session.partidaId;
@@ -430,10 +452,10 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         if (!partida) return res.redirect('/listarPartidas');
 
         // Simular los partidos que haya antes de ese dia si los hay
-        await juegoRouter.simularPartidosPendientes(partidaId, partida.fechaActual, partida.clubSeleccionado._id);
+        await simularPartidosPendientes(partidaId, partida.fechaActual, partida.clubSeleccionado._id);
 
         // Comprobar si los partidos de HOY cerraron alguna ronda
-        await motorCompeticiones.verificarYGenerarSiguienteRonda(partidaId, partida.fechaActual);
+        await avanzarMotor(partidaId, partida.fechaActual);
 
         // Sumar 1 día a la fecha actual de la partida
         const nuevaFecha = new Date(partida.fechaActual);
@@ -488,11 +510,11 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                 //console.log(`\n--- INICIO SIMULACIÓN DÍA: ${fechaSimulada.toLocaleDateString()} ---`);
 
                 //console.time(" > Tiempo en Simular Partidos");
-                await juegoRouter.simularPartidosPendientes(partidaId, fechaSimulada, clubUsuarioId);
+                await simularPartidosPendientes(partidaId, fechaSimulada, clubUsuarioId);
                 //console.timeEnd(" > Tiempo en Simular Partidos");
 
                 //console.time(" > Tiempo en Motor Competiciones");
-                await motorCompeticiones.verificarYGenerarSiguienteRonda(partidaId, fechaSimulada);
+                await avanzarMotor(partidaId, fechaSimulada);
                 //console.timeEnd(" > Tiempo en Motor Competiciones");
 
                 //console.time(" > Tiempo en Fichajes IA");
