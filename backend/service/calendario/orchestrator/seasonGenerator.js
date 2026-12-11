@@ -4,13 +4,13 @@
  * ya cargados y devuelve partidos + estados. La persistencia vive en persistence/mongoAdapter.js.
  *
  * Orden (de mayor a menor prioridad; lo que va después se adapta a lo anterior):
- *   1. Parones FIFA (bloqueos)
+ *   1. Parones FIFA y parón navideño 24-31 dic (bloqueos para TODAS las competiciones)
  *   2. Fases de liga/grupos continentales (sorteo + jornadas + fechas)           -> partidos FIJOS
  *   3. Copas nacionales: ventanas de todas las rondas + 1ª ronda sorteada         -> partidos FIJOS
  *   4. Ligas nacionales: planificadas alrededor de todo lo anterior
  * Nada se calla: los errores por competición se acumulan y, en modo estricto, abortan al final.
  */
-const { ventanaTemporada, ventanasFIFA, DIA, H } = require('../core/reglas');
+const { ventanaTemporada, ventanasFIFA, ventanasNavidad, DIA, H } = require('../core/reglas');
 const { LineaTemporal } = require('../core/teamTimeline');
 const { GestorAplazamientos } = require('../scheduler/gestorAplazamientos');
 const { planificarLiga } = require('../scheduler/ligaScheduler');
@@ -29,14 +29,15 @@ const anioTemporada = (f) => { const d = new Date(f); return d.getMonth() >= 6 ?
 const rangosSemanas = (ventana, idxs) => { const l = semanasDe(ventana); return idxs.filter(i => l[i] !== undefined).map(i => ({ desde: new Date(l[i]), hasta: new Date(l[i] + 6 * DIA + 23 * H) })); };
 
 function auditarTimeline(tl, ventana) {
-    const r = { violaciones72NoMarcadas: 0, violaciones72Marcadas: 0, enFIFA: 0, fueraDeVentana: 0, partidos: tl.partidos.size };
+    const r = { violaciones72NoMarcadas: 0, violaciones72Marcadas: 0, enFIFA: 0, enNavidad: 0, fueraDeVentana: 0, partidos: tl.partidos.size };
     for (const arr of tl.eventos.values()) for (let i = 1; i < arr.length; i++) if (arr[i].t - arr[i - 1].t < 72 * H) {
         const p = tl.partidos.get(arr[i].id), q = tl.partidos.get(arr[i - 1].id);
         const marcado = [p, q].some(x => x.descansoReducido || x.estado === 'conflicto_sin_resolver') || (p.fijo && q.fijo);
         marcado ? r.violaciones72Marcadas++ : r.violaciones72NoMarcadas++;
     }
     for (const p of tl.partidos.values()) {
-        if (tl.enBloqueo(+p.fecha) && p.estado !== 'conflicto_sin_resolver') r.enFIFA++;
+        const t = +p.fecha, bl = tl.bloqueos.find(b => t >= +b.desde && t <= +b.hasta);
+        if (bl && p.estado !== 'conflicto_sin_resolver') { if (bl.tipo === 'NAVIDAD') r.enNavidad++; else r.enFIFA++; }
         if (+p.fecha < +ventana.inicio || +p.fecha > +ventana.fin) r.fueraDeVentana++;
     }
     return r;
@@ -54,7 +55,9 @@ function auditarTimeline(tl, ventana) {
 function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligasJson = null, semilla = 1, campeonesVigentes = {}, opciones = {} }) {
     const opt = { intentosLiga: { completa: 8, ligera: 3 }, iteracionesJornadas: 120000, excluirFilialesCopa: true, estricto: true, ...opciones };
     const anio = anioTemporada(fechaActual), ventana = ventanaTemporada(anio);
-    const tl = new LineaTemporal(); ventanasFIFA(anio).forEach(b => tl.agregarBloqueo(b));
+    const tl = new LineaTemporal();
+    const bloqueosNavidad = ventanasNavidad(anio);
+    [...ventanasFIFA(anio), ...bloqueosNavidad].forEach(b => tl.agregarBloqueo(b));
     const gestor = new GestorAplazamientos(tl, { ventanaFin: ventana.fin, maxPorSlot: 12 });
     const ligasIdx = F.indexarLigas(ligasJson);
     const clubPorId = new Map(clubes.map(c => [String(c._id), c]));
@@ -80,7 +83,9 @@ function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligas
 
     const koEvitar = rangosSemanas(ventana, F.SEMANAS_KO_INTL);
     const semanasContinentales = [...new Set(Object.values(F.FORMATOS_INTL).flatMap(f => f.semanas))];
-    const evitarCopas = [...koEvitar, ...rangosSemanas(ventana, semanasContinentales)];   // las copas no comparten semana con Europa/Sudamérica
+    // las copas no comparten semana con Europa/Sudamérica. El parón navideño NO se añade aquí:
+    // copaScheduler ya excluye las franjas bloqueadas (slotsSemana -> tl.enBloqueo).
+    const evitarCopas = [...koEvitar, ...rangosSemanas(ventana, semanasContinentales)];
 
     // ---- 2. Continentales: fase de liga / grupos ----
     for (const c of [...grupos.suizo, ...grupos.grupos]) intentar(c, () => {
@@ -133,7 +138,7 @@ function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligas
     });
 
     informe.auditoria = auditarTimeline(tl, ventana);
-    if (informe.auditoria.violaciones72NoMarcadas || informe.auditoria.enFIFA || informe.auditoria.fueraDeVentana)
+    if (informe.auditoria.violaciones72NoMarcadas || informe.auditoria.enFIFA || informe.auditoria.enNavidad || informe.auditoria.fueraDeVentana)
         informe.errores.push({ competicion: '*', codigo: 'AUDITORIA_FALLIDA', mensaje: JSON.stringify(informe.auditoria) });
     if (opt.estricto && informe.errores.length) throw Object.assign(new Error(`generarTemporada: ${informe.errores.length} error(es): ${informe.errores.map(e => `${e.competicion}[${e.codigo}]`).join(', ')}`), { code: 'TEMPORADA_INCOMPLETA', informe });
 

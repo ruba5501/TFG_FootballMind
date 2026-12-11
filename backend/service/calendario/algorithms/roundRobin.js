@@ -4,15 +4,30 @@
  *
  * 1ª vuelta : método del círculo (Berger) + orientación de Schreuder/de Werra
  *             => N-2 breaks (mínimo teórico), ninguna racha > 2.
- * 2ª vuelta : mismos cruces por jornada con localía invertida, pero las JORNADAS se
- *             reordenan (rotación/barajado + búsqueda local) minimizando rachas L/V.
- *             El orden de rivales NO es un espejo de la 1ª.
+ * 2ª vuelta : mismos cruces que la ida con la localía INVERTIDA (A-B en casa de A
+ *             en la ida => B-A en casa de B en la vuelta), pero las JORNADAS se
+ *             reordenan de forma desordenada mediante recocido simulado que minimiza:
+ *               - rachas L/V a lo largo de toda la temporada (ida + vuelta),
+ *               - revanchas demasiado próximas (gapMin; nunca jornadas consecutivas),
+ *               - "parecido" con la ida: se penaliza que dos jornadas consecutivas de la
+ *                 vuelta sean consecutivas en la ida (cubre desplazamientos cíclicos,
+ *                 espejos e inversiones).
  *
  * Funciones puras: sin BD, sin fechas. Entrada: ids opacos. Salida: rondas.
  */
 const { crearPRNG } = require('../core/prng');
 
 const BYE = Symbol('BYE');
+
+/** Pesos de la función de coste (el orden de magnitud define las prioridades). */
+const PESO = {
+    break: 1,          // 2 seguidos en la misma condición
+    racha3: 40,        // 3 seguidos (se evita casi siempre)
+    rachaMas: 400,     // 4 o más seguidos
+    rachaDura: 10000,  // supera maxRunDuro
+    gap: 500,          // por cada jornada que falta para llegar a gapMin
+    adyacencia: 6      // por cada par de jornadas de vuelta que repite adyacencia de la ida
+};
 
 /** Factorización canónica de K_m (m par). Devuelve rondas de {l, v} sobre índices 0..m-1. */
 function circuloCanonico(m) {
@@ -29,9 +44,7 @@ function circuloCanonico(m) {
     return rondas;
 }
 
-/**
- * Representación compacta: dir[r][t] = +1 local, -1 visitante, 0 descansa (BYE).
- */
+/** Representación compacta: dir[r][t] = +1 local, -1 visitante, 0 descansa (BYE). */
 function matrizDirecciones(rondas, m) {
     return rondas.map(ronda => {
         const d = new Int8Array(m);
@@ -40,30 +53,7 @@ function matrizDirecciones(rondas, m) {
     });
 }
 
-/**
- * Coste incremental de una secuencia de rondas a continuación de un estado previo.
- * Rachas: 2 seguidos = 1 (un break), 3 = +8, >3 = +100/extra, > maxRunDuro = +10000.
- */
-function costeOrden(dirs, orden, estado0, maxRunDuro, signo) {
-    const m = estado0.last.length;
-    const last = estado0.last.slice(), run = estado0.run.slice();
-    let coste = 0;
-    for (let i = 0; i < orden.length; i++) {
-        const d = dirs[orden[i]];
-        for (let t = 0; t < m; t++) {
-            const x = d[t] * signo;
-            if (x === 0) continue;
-            if (x === last[t]) {
-                run[t]++;
-                const rl = run[t];
-                coste += rl === 2 ? 1 : rl === 3 ? 8 : 100;
-                if (rl > maxRunDuro) coste += 10000;
-            } else { last[t] = x; run[t] = 1; }
-        }
-    }
-    return coste;
-}
-
+/** Estado (última condición y longitud de racha) de cada equipo tras jugar `dirs`. */
 function estadoTrasRondas(dirs, m) {
     const last = new Int8Array(m), run = new Int16Array(m);
     for (const d of dirs) for (let t = 0; t < m; t++) {
@@ -73,60 +63,94 @@ function estadoTrasRondas(dirs, m) {
     return { last, run };
 }
 
-function costeGapOrden(orden, R, gapMin) {
-    let c = 0;
-    for (let pos = 0; pos < orden.length; pos++) {
-        const gap = R + pos - orden[pos];           // ida en ronda orden[pos]; vuelta en R+pos
-        if (gap < gapMin) c += 500 * (gapMin - gap);
+/**
+ * Evaluador del coste de un orden de jornadas de la vuelta (localía invertida),
+ * encadenado al estado final de la ida. Reutiliza buffers: sin alocaciones por llamada.
+ */
+function crearEvaluador(dirs, m, estado0, R, { maxRunDuro, gapMin }) {
+    const last = new Int8Array(m), run = new Int16Array(m);
+    const penalizaAdyacencia = R >= 5;   // en ligas diminutas no hay margen para "desordenar"
+    return function evaluar(orden) {
+        last.set(estado0.last); run.set(estado0.run);
+        let coste = 0;
+        for (let i = 0; i < R; i++) {
+            const d = dirs[orden[i]];
+            for (let t = 0; t < m; t++) {
+                const x = -d[t];                       // localía invertida respecto a la ida
+                if (x === 0) continue;
+                if (x === last[t]) {
+                    const rl = ++run[t];
+                    coste += rl === 2 ? PESO.break : rl === 3 ? PESO.racha3 : PESO.rachaMas;
+                    if (rl > maxRunDuro) coste += PESO.rachaDura;
+                } else { last[t] = x; run[t] = 1; }
+            }
+            // Revancha: ida en jornada orden[i]; vuelta en jornada R+i.
+            const gap = R + i - orden[i];
+            if (gap < gapMin) coste += PESO.gap * (gapMin - gap);
+            // Parecido con la ida: jornadas contiguas de la vuelta que ya eran contiguas en la ida.
+            if (penalizaAdyacencia && i > 0) {
+                const dl = Math.abs(orden[i] - orden[i - 1]);
+                if (dl === 1 || dl === R - 1) coste += PESO.adyacencia;
+            }
+        }
+        return coste;
+    };
+}
+
+/** Recocido simulado sobre permutaciones de jornadas (movimiento: intercambio de 2). */
+function recocido(evaluar, R, prng, iteraciones, inicial) {
+    const orden = inicial.slice();
+    let c = evaluar(orden);
+    let mejor = orden.slice(), cm = c;
+    const T0 = 6, T1 = 0.05;
+    for (let it = 0; it < iteraciones; it++) {
+        const i = prng.int(R), j = prng.int(R);
+        if (i === j) continue;
+        const T = T0 * Math.pow(T1 / T0, it / iteraciones);
+        [orden[i], orden[j]] = [orden[j], orden[i]];
+        const cn = evaluar(orden);
+        const delta = cn - c;
+        if (delta <= 0 || prng.next() < Math.exp(-delta / T)) {
+            c = cn;
+            if (c < cm) { cm = c; mejor = orden.slice(); }
+        } else {
+            [orden[i], orden[j]] = [orden[j], orden[i]];
+        }
     }
-    return c;
+    return { coste: cm, orden: mejor };
 }
 
 /**
  * 2ª vuelta: mismos cruces por ronda con localía invertida; se reordenan las jornadas
- * (NO es espejo) minimizando rachas L/V a lo largo de toda la temporada.
+ * (NO es espejo ni rotación) minimizando rachas L/V a lo largo de toda la temporada.
  */
 function generarVueltaAsimetrica(rondas1, m, prng, opts) {
     const { maxRunDuro, gapMin, restarts, iteraciones } = opts;
     const R = rondas1.length;
     const dirs = matrizDirecciones(rondas1, m);
     const estado0 = estadoTrasRondas(dirs, m);
-    const evaluar = (o) => costeOrden(dirs, o, estado0, maxRunDuro, -1) + costeGapOrden(o, R, gapMin);
+    const evaluar = crearEvaluador(dirs, m, estado0, R, { maxRunDuro, gapMin });
     const identidad = Array.from({ length: R }, (_, i) => i);
 
-    let mejor = null;
-    const considerar = (orden, coste) => { if (!mejor || coste < mejor.coste) mejor = { coste, orden: orden.slice() }; };
-
-    // Candidatos estructurados: rotaciones y rotaciones invertidas (excluye identidad = espejo exacto)
-    const candidatos = [];
-    for (let s = 1; s < R; s++) {
-        const rot = identidad.map((_, i) => (i + s) % R);
-        candidatos.push(rot, rot.slice().reverse());
-    }
-    for (let k = 0; k < restarts; k++) candidatos.push(prng.shuffle(identidad));
-    candidatos.sort((a, b) => evaluar(a) - evaluar(b));
-
-    for (const inicio of candidatos.slice(0, Math.max(6, restarts >> 2))) {
-        const orden = inicio.slice();
-        let c = evaluar(orden);
-        for (let it = 0; it < iteraciones && c > 0; it++) {
-            const i = prng.int(R), j = prng.int(R);
-            if (i === j) continue;
-            [orden[i], orden[j]] = [orden[j], orden[i]];
-            const cn = evaluar(orden);
-            if (cn <= c) c = cn; else [orden[i], orden[j]] = [orden[j], orden[i]];
+    let mejor;
+    if (R === 1) {
+        // N=2: un único cruce; no existe otro orden posible.
+        mejor = { coste: evaluar(identidad), orden: identidad.slice() };
+    } else {
+        for (let k = 0; k < restarts; k++) {
+            const r = recocido(evaluar, R, prng, iteraciones, prng.shuffle(identidad));
+            if (!mejor || r.coste < mejor.coste) mejor = r;
         }
-        considerar(orden, c);
-        if (mejor.coste <= 2) break;
-    }
-    // Garantía anti-espejo: si el óptimo es la identidad, rompe con un swap de menor coste.
-    if (mejor.orden.every((v, i) => v === i)) {
-        let alt = null;
-        for (let i = 0; i < R - 1; i++) {
-            const o = mejor.orden.slice(); [o[i], o[i + 1]] = [o[i + 1], o[i]];
-            const c = evaluar(o); if (!alt || c < alt.coste) alt = { coste: c, orden: o };
+        // Garantía anti-espejo: si el óptimo fuese la identidad, rompe con el swap de menor coste.
+        if (mejor.orden.every((v, i) => v === i)) {
+            let alt = null;
+            for (let i = 0; i < R - 1; i++) for (let j = i + 1; j < R; j++) {
+                const o = mejor.orden.slice(); [o[i], o[j]] = [o[j], o[i]];
+                const c = evaluar(o);
+                if (!alt || c < alt.coste) alt = { coste: c, orden: o };
+            }
+            mejor = alt;
         }
-        mejor = alt;
     }
     // Reconstruir rondas de vuelta con localía invertida
     const rondas = mejor.orden.map(r => rondas1[r].map(p => ({ l: p.v, v: p.l })));
@@ -136,13 +160,15 @@ function generarVueltaAsimetrica(rondas1, m, prng, opts) {
 /**
  * @param {Array} equipos  ids opacos (strings/ObjectId). N cualquiera >= 2.
  * @param {object} [o]
- * @param {number} [o.vueltas=2]      1 | 2
+ * @param {number} [o.vueltas=2]       1 | 2
  * @param {number|string} [o.semilla]
- * @param {number} [o.maxRunDuro=3]   racha máxima admitida (L o V) en toda la temporada
- * @param {number} [o.gapMin=5]       rondas mínimas entre un partido y su revancha
+ * @param {number} [o.maxRunDuro=3]    racha máxima admitida (L o V) en toda la temporada
+ * @param {number} [o.gapMin=5]        jornadas mínimas entre un partido y su revancha (>=2 evita consecutivas)
+ * @param {number} [o.restarts=8]      reinicios del recocido
+ * @param {number} [o.iteraciones=15000] iteraciones por reinicio
  */
 function generarRoundRobin(equipos, o = {}) {
-    const { vueltas = 2, semilla = Date.now(), maxRunDuro = 3, gapMin = 5, restarts = 40, iteraciones = 4000 } = o;
+    const { vueltas = 2, semilla = Date.now(), maxRunDuro = 3, gapMin = 5, restarts = 8, iteraciones = 15000 } = o;
     if (!Array.isArray(equipos) || equipos.length < 2) throw new Error('roundRobin: se necesitan al menos 2 equipos');
     if (new Set(equipos.map(String)).size !== equipos.length) throw new Error('roundRobin: equipos duplicados');
     if (![1, 2].includes(vueltas)) throw new Error('roundRobin: vueltas debe ser 1 o 2');
@@ -158,7 +184,9 @@ function generarRoundRobin(equipos, o = {}) {
     let rondas = ida;
     let diag = { costeVuelta: 0 };
     if (vueltas === 2) {
-        const v = generarVueltaAsimetrica(ida, m, prng, { maxRunDuro, gapMin: Math.min(gapMin, m - 2), restarts, iteraciones });
+        const v = generarVueltaAsimetrica(ida, m, prng, {
+            maxRunDuro, gapMin: Math.min(gapMin, m - 2), restarts, iteraciones
+        });
         rondas = [...ida, ...v.rondas];
         diag.costeVuelta = v.coste; diag.ordenVuelta = v.orden;
     }
