@@ -7,6 +7,8 @@
  *  - programarPartidos: asigna cada partido de una ronda a una franja (asignación óptima): jamás pisa un
  *    partido FIJO (<72 h) si hay alternativa y minimiza los partidos de liga afectados; después reconcilia
  *    (la liga cede, la copa no).
+ *  - programarFechaFija: coloca partidos en un instante EXACTO (finales continentales de mayo). Es la única vía que
+ *    puede usar el hueco de la reserva FINAL_INTL; programarPartidos delega aquí cuando la ventana trae `fecha`.
  */
 const { H, DIA, inicioDia } = require('../core/reglas');
 const { hungaro } = require('./ligaScheduler');
@@ -57,10 +59,29 @@ function planificarVentanasCopa(rondas, { ventana, tl, evitar = [], inicioMin = 
 }
 
 /**
+ * Coloca partidos en un instante exacto. Lo que sí comprueba (nada se calla):
+ *  - dentro de la ventana de temporada y fuera de bloqueos duros (FIFA, Navidad); la reserva FINAL_INTL se ignora a propósito;
+ *  - ningún partido FIJO de esos equipos a < 72 h (si lo hay, lanza FINAL_DESCANSO sin tocar la línea temporal).
+ * Los partidos móviles (liga) a < 72 h se reubican con el gestor (con la reserva no debería haber ninguno).
+ */
+function programarFechaFija(partidos, fecha, { tl, gestor, ventana, limiteDe = null, motivo = 'solape_con_final' }) {
+    const t = +new Date(fecha);
+    if (Number.isNaN(t) || t < +ventana.inicio || t > +ventana.fin) throw err('FECHA_FIJA_FUERA_DE_VENTANA', `fecha fija ${fecha} fuera de la ventana de temporada`);
+    if (tl.bloqueos.some(b => b.tipo !== 'FINAL_INTL' && t >= +b.desde && t <= +b.hasta)) throw err('FECHA_FIJA_EN_BLOQUEO', `fecha fija ${new Date(t).toISOString()} cae en un parón/bloqueo`);
+    for (const p of partidos) for (const e of [p.local, p.visitante]) for (const id of tl.vecinosEnVentana(e, t, 72))
+        if (tl.partidos.get(id).fijo) throw err('FINAL_DESCANSO', `${p.id}: el equipo ${e} tiene el partido fijo ${id} a menos de 72 h de ${new Date(t).toISOString()}`);
+    partidos.forEach(p => { p.fecha = new Date(t); });
+    return gestor.reconciliar(partidos, { limiteDe: limiteDe || (() => +ventana.fin), motivo });
+}
+
+/**
  * Asigna fecha a los partidos de UNA ronda/leg y los registra como fijos (reconcilia la liga).
  * @param partidos [{ id, local, visitante, ... }]  (se les asigna .fecha)
+ * @param vr       { lunes, dia }  ó  { fecha }  (instante exacto: finales continentales -> programarFechaFija)
  */
-function programarPartidos(partidos, { lunes, dia }, { tl, gestor, ventana, semilla = 1, prioridad = () => 0, limiteDe = null }) {
+function programarPartidos(partidos, vr, { tl, gestor, ventana, semilla = 1, prioridad = () => 0, limiteDe = null }) {
+    if (vr && vr.fecha != null) return programarFechaFija(partidos, vr.fecha, { tl, gestor, ventana, limiteDe });
+    const { lunes, dia } = vr;
     const prng = crearPRNG(semilla);
     let slots = slotsSemana(lunes, dia, ventana, tl);
     if (!slots.length) throw err('COPA_SIN_VENTANA', 'copa: la semana asignada no tiene franjas libres');
@@ -80,4 +101,4 @@ function programarPartidos(partidos, { lunes, dia }, { tl, gestor, ventana, semi
     return gestor.reconciliar(partidos, { limiteDe: limiteDe || (() => +ventana.fin), motivo: 'solape_con_copa' });
 }
 
-module.exports = { planificarVentanasCopa, programarPartidos, semanasDe };
+module.exports = { planificarVentanasCopa, programarPartidos, programarFechaFija, semanasDe };

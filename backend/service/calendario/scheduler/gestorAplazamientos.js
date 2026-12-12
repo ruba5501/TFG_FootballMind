@@ -21,13 +21,15 @@ const SLOTS_DEFECTO = [
 
 class GestorAplazamientos {
     constructor(timeline, { slots = SLOTS_DEFECTO, maxPorSlot = Infinity, ventanaFin = null,
-                            descansoHoras = REGLAS.descansoHoras, descansoExtremoHoras = REGLAS.descansoExtremoHoras } = {}) {
+                            descansoHoras = REGLAS.descansoHoras, descansoExtremoHoras = REGLAS.descansoExtremoHoras,
+                            limitePorCompeticion = new Map() } = {}) {
         this.tl = timeline;
         this.slots = slots.slice().sort((a, b) => a.h - b.h);
         this.maxPorSlot = maxPorSlot;
         this.ventanaFin = ventanaFin ? +ventanaFin : Infinity;
         this.horasA = descansoHoras;
         this.horasB = descansoExtremoHoras;
+        this.limitePorCompeticion = limitePorCompeticion;   // competicionId -> ms: fin de su ventana propia (p. ej. ligas <= 20 equipos)
     }
 
     *slotsDesde(desdeMs, limiteMs) {
@@ -110,7 +112,8 @@ class GestorAplazamientos {
         const lista = [...afectados.values()].sort((a, b) => +a.fecha - +b.fecha || String(a.id).localeCompare(String(b.id)));
         for (const p of lista) this.tl.quitar(p.id);
         for (const p of lista) {
-            const limite = Math.min(limiteDe ? +limiteDe(p) : Infinity, this.ventanaFin);
+            const lc = this.limitePorCompeticion.get(String(p.competicionId));
+            const limite = Math.min(limiteDe ? +limiteDe(p) : Infinity, lc === undefined ? Infinity : +lc, this.ventanaFin);
             const r = this._reubicar(p, motivo, limite);
             if (r === 'sin_hueco') informe.sinHueco.push(p.id);
             else { informe.movidos++; if (r === 'reducido') informe.reducidos++; }

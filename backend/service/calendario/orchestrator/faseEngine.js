@@ -39,14 +39,25 @@ function crearCopa({ id, nombre, pais = null, spec = {}, equipos, semilla = 1, v
 /**
  * Eliminatoria con cuadro fijo (plantillas de ronda). rondas: [{ clave, nombre, legs, esFinal?, neutral?, ventana, lazos:[{ llave, a, b, local1 }] }]
  * a/b: { equipo } | { ganadorDe:'ronda:llave' }.  local1: 'a' | 'b' | 'peor_ranking'.
+ * fechaFinal (Date|ISO|ms, opcional): instante EXACTO de la final (finales continentales de mayo, ver formatos.fechaFinalDe).
+ *   La ronda esFinal pierde su `ventana` y recibe `fechaFija` (ms, serializable); generarRonda se la pasa a `programar`
+ *   como { fecha }, que copaScheduler.programarPartidos coloca con programarFechaFija. Debe ser a ida única.
  */
-function crearEliminatoria({ id, competicionId = id, nombre, pais = null, rondas, equipos, ranking = {}, semilla = 1, jornadaBase = 0 }) {
+function crearEliminatoria({ id, competicionId = id, nombre, pais = null, rondas, equipos, ranking = {}, semilla = 1, jornadaBase = 0, fechaFinal = null }) {
+    const tFinal = fechaFinal == null ? null : +new Date(fechaFinal);
+    if (tFinal !== null) {
+        if (Number.isNaN(tFinal)) throw err('CONFIG', `eliminatoria ${id}: fechaFinal inválida`);
+        const fin = rondas.filter(r => r.esFinal);
+        if (fin.length !== 1) throw err('CONFIG', `eliminatoria ${id}: fechaFinal exige exactamente una ronda esFinal`);
+        if (fin[0].legs !== 1) throw err('CONFIG', `eliminatoria ${id}: la final con fecha fija debe ser a partido único`);
+    }
     const info = Object.fromEntries(equipos.map(e => [String(e.id), { fuerza: e.fuerza ?? 0, division: e.division ?? 1 }]));
     const estado = {
-        id, competicionId, nombre, pais, semilla, jornadaBase, spec: { cabezas: false, cabezasDesde: 16, localia: 'menor_categoria', finalNeutral: false },
+        id, competicionId, nombre, pais, semilla, jornadaBase, fechaFinal: tFinal, spec: { cabezas: false, cabezasDesde: 16, localia: 'menor_categoria', finalNeutral: false },
         equipos: info, ranking, exentos: [], campeon: null, rondaIdx: 0, partidos: {},
         rondas: rondas.map(r => ({ clave: r.clave, nombre: r.nombre, tamano: r.lazos.length * 2, legs: r.legs, esFinal: !!r.esFinal, esPrevia: false, neutral: !!r.neutral,
-            ventana: r.ventana || null, plantilla: r.lazos, generada: false, cerrada: false, participantes: [], lazos: [] }))
+            ventana: (tFinal !== null && r.esFinal) ? null : (r.ventana || null), fechaFija: (tFinal !== null && r.esFinal) ? tFinal : null,
+            plantilla: r.lazos, generada: false, cerrada: false, participantes: [], lazos: [] }))
     };
     for (const r of estado.rondas) if (r.ventana && r.ventana.length !== r.legs) throw err('CONFIG', `eliminatoria ${id}: la ronda ${r.clave} necesita ${r.legs} ventanas`);
     return estado;
@@ -111,7 +122,7 @@ function generarRonda(estado, { programar = null } = {}) {
     r.lazos = lazos;
 
     const informes = [];
-    if (programar) porLeg.forEach((ps, i) => informes.push(programar(ps, r, i, r.ventana ? r.ventana[i] : null)));
+    if (programar) porLeg.forEach((ps, i) => informes.push(programar(ps, r, i, r.fechaFija != null ? { fecha: r.fechaFija } : (r.ventana ? r.ventana[i] : null))));
     r.generada = true;
     return { yaGenerada: false, informes };
 }

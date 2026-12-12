@@ -3,13 +3,16 @@
  * Planificador de liga: coloca las jornadas de una liga ALREDEDOR de lo ya fijado
  * (parones FIFA, partidos europeos/supercopas ya presentes en la línea temporal).
  *
- *  1. Periodos candidatos: FDS (vie-lun) y MID (mar-mié) dentro de la ventana de temporada.
+ *  1. Periodos candidatos: FDS (vie-lun) y MID (mar-jue) dentro de la ventana de temporada.
  *  2. Evalúa cada periodo (¿puede jugar TODO equipo con 72 h respecto a los fijos?) y su carga.
  *  3. Decide vueltas (auto: doble si cabe con <= maxIntersemanales), elige los periodos:
  *       - sobran fines de semana => se liberan los más cargados (+ parón navideño)
  *       - faltan => se añaden intersemanales de menor carga, espaciados
  *  4. Round-robin asimétrico (jornada k -> k-ésimo periodo, siempre en orden cronológico).
- *  5. Por jornada: asigna cada partido a una franja con emparejamiento máximo (Kuhn):
+ *  5. Fines de semana: SIEMPRE un partido el viernes; y uno el lunes solo si la liga tiene >= lunesDesdeEquipos (def. 20)
+ *     equipos (en caso contrario el lunes ni existe como franja). La última jornada simultánea (domingo) queda exenta.
+ *     Se rotan entre equipos: juega el viernes/lunes el partido cuyos equipos menos lo han jugado.
+ *  6. Por jornada: asigna cada partido a una franja con emparejamiento máximo (Kuhn):
  *       descanso >= 72 h (48 h marcado) para AMBOS equipos frente a todo lo ya presente,
  *       con anticipación de la jornada siguiente, prioridad de TV y rotación de franjas "prime".
  *  Nunca devuelve silencio: todo lo no resuelto queda con estado 'conflicto_sin_resolver'.
@@ -26,9 +29,13 @@ const PLANTILLA_FDS = [
     { off: 7, h: 18, valor: 1 }                                                                                      // lun
 ];
 // Cadena de descanso: dom 17h -> mié 18h = 73h; dom 19h -> mié 19h = 72h; sáb 18h -> mar 18h = 72h; mié 18h -> sáb 18h = 72h
+// El jueves existe pero vale menos: solo se usa si mar/mié no bastan. Tras un jueves el siguiente fin de semana
+// solo admite dom 19h (72-73 h) o lun 18h para esos equipos.
+// Una semana con jornada MID debe estar libre de copas y de jornadas continentales (lo exige el llamador con semanasSinMid).
 const PLANTILLA_MID = [
     { off: 1, h: 18, valor: 2 }, { off: 1, h: 19, valor: 3 },
-    { off: 2, h: 18, valor: 2 }, { off: 2, h: 19, valor: 3 }
+    { off: 2, h: 18, valor: 2 }, { off: 2, h: 19, valor: 3 },
+    { off: 3, h: 18, valor: 1 }, { off: 3, h: 19, valor: 2 }
 ];
 const VALOR_PRIME = 4;
 const err = (code, msg, extra = {}) => Object.assign(new Error(msg), { code, ...extra });
@@ -138,17 +145,21 @@ function hungaro(cost, n, m) {
 }
 
 const COSTE_REDUCIDO = 1e6, COSTE_INVALIDO = 1e9;
+const BONUS_OBLIGATORIA = 1e5;   // franja de viernes/lunes obligatoria: se rellena siempre que haya un partido válido (sin pasar de 72 h)
 
 /**
  * Cada partido a una instancia de franja. Prioridad lexicográfica:
  *   1) minimizar asignaciones inválidas, 2) minimizar descansos de 48 h,
  *   3) maximizar sum(prioridad x valor de franja)  -> los partidos/equipos prioritarios, a franjas prime.
  */
-function asignarOptimo(M, inst, adj72, adj48, prio, prng) {
+function asignarOptimo(M, inst, adj72, adj48, prio, prng, fv) {
     const mn = Math.min(...prio), prioPos = prio.map(x => x - mn + 1);
     const ok72 = adj72.map(a => new Set(a)), ok48 = adj48.map(a => new Set(a));
     const cost = Array.from({ length: M }, (_, i) => inst.map((s, j) => {
-        const base = -prioPos[i] * s.valor + s.jit * 0.001;
+        // viernes/lunes obligatorios: juega el partido cuyos equipos acumulan menos de ese día; a igualdad, el de menor prioridad TV
+        const base = s.obl
+            ? -BONUS_OBLIGATORIA + 1000 * (s.obl === 'vie' ? fv[i].vie : fv[i].lun) + 0.5 * prioPos[i] + s.jit * 0.001
+            : -prioPos[i] * s.valor + s.jit * 0.001;
         return ok72[i].has(j) ? base : ok48[i].has(j) ? COSTE_REDUCIDO + base : COSTE_INVALIDO + base;
     }));
     const col = hungaro(cost, M, inst.length);
@@ -158,7 +169,7 @@ function asignarOptimo(M, inst, adj72, adj48, prio, prng) {
 }
 
 function planificarUnaVez(cfg, semilla) {
-    const { ids, rep, tl, vueltas, elegidos, horas, horasExt, ultimaSimultanea, idPrefijo, competicionId, ventana, debug } = cfg;
+    const { ids, rep, tl, vueltas, elegidos, horas, horasExt, ultimaSimultanea, idPrefijo, competicionId, ventana, debug, usaViernes, usaLunes } = cfg;
     const prng = crearPRNG(semilla);
     const rr = generarRoundRobin(ids, { vueltas, semilla });
     const prime = new Map(ids.map(e => [String(e), 0])), viernes = new Map(ids.map(e => [String(e), 0])), lunes = new Map(ids.map(e => [String(e), 0]));
@@ -168,6 +179,13 @@ function planificarUnaVez(cfg, semilla) {
         const per = elegidos[k], sig = elegidos[k + 1] || null, esUltima = k === rr.jornadas.length - 1;
         per.tipo === 'FDS' ? informe.fds++ : informe.mid++;
         const slots = per.libres.map(s => ({ ...s, cap: 0 }));
+        if (per.tipo === 'FDS' && !(esUltima && ultimaSimultanea)) {          // exactamente 1 partido en la franja de viernes (y de lunes si existe)
+            for (const s of slots) {
+                const d = new Date(s.t).getUTCDay();
+                if (d === 5 && usaViernes) { s.obl = 'vie'; s.cap = 1; }
+                else if (d === 1 && usaLunes) { s.obl = 'lun'; s.cap = 1; }
+            }
+        }
         if (esUltima && ultimaSimultanea) {
             const t = per.lunes + 6 * DIA + 17 * H;
             if (t <= +ventana.fin && !tl.enBloqueo(t)) slots.push({ t, valor: 99, cap: jor.partidos.length });
@@ -176,7 +194,7 @@ function planificarUnaVez(cfg, semilla) {
         const inst = [];
         for (const s of slots) {
             const cap = s.cap || capBase;
-            for (let c = 0; c < cap; c++) inst.push({ t: s.t, valor: s.valor, jit: prng.next() });
+            for (let c = 0; c < cap; c++) inst.push({ t: s.t, valor: s.valor, jit: prng.next(), obl: s.obl });
             if (!s.cap) for (let c = 0; c < Math.min(jor.partidos.length, 6); c++) inst.push({ t: s.t, valor: s.valor * 0.3, jit: prng.next(), desborde: true });
         }
         inst.sort((a, b) => b.valor - a.valor || a.jit - b.jit);
@@ -195,7 +213,8 @@ function planificarUnaVez(cfg, semilla) {
             inst.forEach((s, i) => { if (factible(p, s.t, horas)) a.push(i); if (factible(p, s.t, horasExt)) b.push(i); });
             adj72.push(a); adj48.push(b);
         });
-        const { instDe, reducido } = asignarOptimo(M, inst, adj72, adj48, prio, prng);
+        const fv = jor.partidos.map(p => ({ vie: viernes.get(String(p.local)) + viernes.get(String(p.visitante)), lun: lunes.get(String(p.local)) + lunes.get(String(p.visitante)) }));
+        const { instDe, reducido } = asignarOptimo(M, inst, adj72, adj48, prio, prng, fv);
         if (debug) debug({ jornada: jor.jornada, partidos: jor.partidos, prio, adj72, inst, instDe, orden, prime });
 
         const ocupadas = new Set(Array.from(instDe).filter(i => i >= 0));
@@ -207,6 +226,7 @@ function planificarUnaVez(cfg, semilla) {
             } else {                                            // peor caso: mejor franja aunque viole descanso
                 let mejor = null;
                 for (let j = 0; j < inst.length; j++) {
+                    if (inst[j].obl && ocupadas.has(j)) continue;                // nunca un 2º partido en la franja única de viernes/lunes
                     const hh = Math.min(...[p.local, p.visitante].map(e => tl.vecinosEnVentana(e, inst[j].t, horas).length ? 0 : 99));
                     const libre = ocupadas.has(j) ? 0 : 1;
                     const sc = hh * 10 + libre;
@@ -243,13 +263,15 @@ function planificarLiga(cfg) {
     const { equipos, anioInicio, timeline: tl, vueltas = 'auto', semilla = Date.now(), idPrefijo = 'liga', competicionId = null,
             maxIntersemanales = 12, semanasSinMid = [], ultimaSimultanea = true, intentos = 8,
             horas = REGLAS.descansoHoras, horasExt = REGLAS.descansoExtremoHoras,
-            plantillaFDS = PLANTILLA_FDS, plantillaMID = PLANTILLA_MID } = cfg;
+            plantillaFDS = PLANTILLA_FDS, plantillaMID = PLANTILLA_MID,
+            partidoViernes = true, lunesDesdeEquipos = 20 } = cfg;
     const ids = equipos.map(e => (typeof e === 'object' ? e.id : e));
     const rep = new Map(equipos.map(e => [String(typeof e === 'object' ? e.id : e), (typeof e === 'object' && e.reputacion) || 50]));
     const ventana = cfg.ventana || ventanaTemporada(anioInicio);
     const N = ids.length, m = N + (N % 2), porVuelta = m - 1;
 
-    const periodos = construirPeriodos(ventana, plantillaFDS, plantillaMID);
+    const usaLunes = N >= lunesDesdeEquipos;                       // ligas pequeñas: sin franja de lunes
+    const periodos = construirPeriodos(ventana, usaLunes ? plantillaFDS : plantillaFDS.filter(s => s.off < 7), plantillaMID);
     evaluarPeriodos(periodos, ids, tl, horas);
     const nFDS = periodos.filter(p => p.tipo === 'FDS' && p.usable).length;
     const nMID = periodos.filter(p => p.tipo === 'MID' && p.usable && !enRangos(p, semanasSinMid)).length;
@@ -262,7 +284,8 @@ function planificarLiga(cfg) {
 
     const prngSel = crearPRNG(semilla);
     const elegidos = seleccionarPeriodos(periodos, porVuelta * v, { maxInter: maxIntersemanales, sinMid: semanasSinMid, prng: prngSel });
-    const base = { ids, rep, tl, vueltas: v, elegidos, horas, horasExt, ultimaSimultanea, idPrefijo, competicionId, ventana, debug: cfg.debug };
+    const base = { ids, rep, tl, vueltas: v, elegidos, horas, horasExt, ultimaSimultanea, idPrefijo, competicionId, ventana, debug: cfg.debug,
+                   usaViernes: partidoViernes, usaLunes };
 
     // Varias semillas del round-robin/asignación; se conserva la de menor coste (transaccional sobre la línea temporal)
     const coste = r => r.informe.sinResolver * 1000 + r.informe.reducidos * 10 +

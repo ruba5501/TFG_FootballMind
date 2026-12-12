@@ -3,6 +3,7 @@
  * Datos de formato (declarativos). Sustituye a las listas por nombre y a los números mágicos de los archivos antiguos.
  * Lo marcado con [REVISAR] es una primera versión de referencia: ajústala con tus reglas reales.
  */
+const { fechaEnSemanaDeMes } = require('../core/reglas');
 const err = (code, msg) => Object.assign(new Error(msg), { code });
 
 // ---- Detección del formato de una Competicion (config.formato manda; si no, por tipo + nombre) ----
@@ -35,6 +36,24 @@ const FORMATOS_INTL = {
 // Semanas reservadas para las eliminatorias continentales (aún sin cruces): copas y MID de liga las evitan.
 const SEMANAS_KO_INTL = [26, 27, 30, 31, 34, 35, 37, 38, 41];
 
+// ---- Finales continentales: fechas EXACTAS en mayo ----
+// semana: 3 = semana del 3er sábado de mayo; 'ultima' = semana del último sábado de mayo (ver fechaEnSemanaDeMes).
+// Esta tabla manda sobre `ko[final].semanas` de FORMATOS_INTL (índices de semana aproximados).
+const MES_FINALES = 4;          // mayo (0-based)
+const HORA_FINAL_UTC = 19;      // 21:00 CEST
+const FINALES_INTL = {
+    uecl:         { semana: 3,        dia: 'mie' },
+    uel:          { semana: 'ultima', dia: 'mie' },
+    sudamericana: { semana: 'ultima', dia: 'mie' },
+    ucl:          { semana: 'ultima', dia: 'sab' },
+    libertadores: { semana: 'ultima', dia: 'sab' }
+};
+/** Instante (Date, UTC) de la final del formato en la temporada que empieza en `anioInicio`; null si no tiene. */
+function fechaFinalDe(formato, anioInicio) {
+    const f = FINALES_INTL[formato];
+    return f ? fechaEnSemanaDeMes(anioInicio + 1, MES_FINALES, f.semana, f.dia, HORA_FINAL_UTC) : null;
+}
+
 // ---- Copas nacionales [REVISAR por país] ----
 const COPA_DEFECTO = { cabezas: true, cabezasDesde: 16, localia: 'menor_categoria', finalNeutral: true, legsPorTamano: {} };
 const COPAS_POR_PAIS = {
@@ -60,4 +79,4 @@ function vueltasDe(comp, ligasIdx) {
 }
 const simulacionDe = (comp, ligasIdx) => (comp.config && comp.config.simulacion) || (ligasIdx.get(comp.nombre) || {}).simulacion || 'completa';
 
-module.exports = { detectarFormato, FORMATOS_INTL, SEMANAS_KO_INTL, specCopaDe, COPAS_POR_PAIS, indexarLigas, vueltasDe, simulacionDe };
+module.exports = { detectarFormato, FORMATOS_INTL, SEMANAS_KO_INTL, FINALES_INTL, fechaFinalDe, specCopaDe, COPAS_POR_PAIS, indexarLigas, vueltasDe, simulacionDe };
