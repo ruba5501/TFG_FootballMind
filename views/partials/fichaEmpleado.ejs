@@ -1,0 +1,31 @@
+<%
+  const titulo = k => k.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, c => c.toUpperCase());
+  const ficha = Object.entries(empleado.ficha || {});
+  let numeros = ficha.filter(([, x]) => typeof x === 'number');
+  if (!numeros.length) numeros = Object.entries(empleado.atributos || {}).filter(([, x]) => typeof x === 'number' && x > 0);
+  const textos = ficha.filter(([, x]) => typeof x === 'string' || Array.isArray(x));
+%>
+<div class="p-3">
+  <p class="small mb-3"><%= v.cargo %>, <%= v.edad %> años, <%= v.nacionalidad %>. Idiomas: <%= (empleado.idiomas || []).join(', ') || '—' %></p>
+  <div class="row">
+    <div class="col-md-6">
+      <% [...numeros, ['reputacion', v.reputacion]].forEach(([k, n]) => { if (n == null) return; %>
+        <div class="d-flex justify-content-between small"><span><%= titulo(k) %></span><span><%= n %></span></div>
+        <div class="progress mb-2" style="height:5px"><div class="progress-bar bg-<%= n >= 75 ? 'success' : n >= 50 ? 'warning' : 'danger' %>" style="--width:<%= n %>%;width:var(--width,0%)"></div></div>
+      <% }) %>
+    </div>
+    <dl class="col-md-6 row small align-content-start">
+      <% textos.forEach(([k, x]) => { %><dt class="col-6"><%= titulo(k) %></dt><dd class="col-6"><%= Array.isArray(x) ? x.join(', ') || '—' : x %></dd><% }) %>
+      <dt class="col-6">Licencia</dt><dd class="col-6"><%= v.licencia %></dd>
+      <dt class="col-6">Como jugador</dt><dd class="col-6"><%= empleado.carrera?.exJugador ? empleado.carrera.nivel : 'No jugó' %></dd>
+      <dt class="col-6">Salario</dt><dd class="col-6"><%= v.salarioTxt %></dd>
+      <dt class="col-6">Fin de contrato</dt><dd class="col-6"><%= v.finTxt %></dd>
+      <% if (propio) { %>
+        <dt class="col-6">Personalidad</dt><dd class="col-6"><%= empleado.personalidad?.etiqueta || '—' %></dd>
+        <% ['profesionalidad','ambicion','lealtad','temperamento','presion','adaptabilidad'].forEach(k => { %>
+          <dt class="col-6 fw-normal"><%= ({ambicion:'Ambición', presion:'Presión'})[k] || titulo(k) %></dt><dd class="col-6"><%= empleado.personalidad?.[k] ?? '—' %></dd>
+        <% }) %>
+      <% } %>
+    </dl>
+  </div>
+</div>

@@ -12,6 +12,7 @@ const Competicion = require('../models/competicion');
 const Negociacion = require('../models/negociacion');
 const { requireLogin } = require('../middleware/autenticacion');
 const { FORMACIONES } = require('../service/cargarFormaciones');
+const { prepararJugador } = require('../utils/vistaJugador');
 
 const ORDEN_POSICIONES = { 
     'POR': 1, 
@@ -266,19 +267,20 @@ clubRouter.post('/cantera/despedir/:jugadorId', requireLogin, async (req, res) =
 
 clubRouter.get('/plantilla', requireLogin, async (req, res) => {
     try {
-        const partidaId = req.session.partidaId;
-        const partida = await partidasDAO.obtenerPartidaPorId(partidaId);
+        const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
         const clubUsuario = await Club.findById(partida.clubSeleccionado).populate('plantilla');
-        
-        clubUsuario.plantilla.sort((a, b) => (ORDEN_POSICIONES[a.posicionPrincipal] || 99) - (ORDEN_POSICIONES[b.posicionPrincipal] || 99));
+
+        clubUsuario.plantilla.sort((a, b) =>
+            (ORDEN_POSICIONES[a.posicionPrincipal] || 99) - (ORDEN_POSICIONES[b.posicionPrincipal] || 99));
 
         res.render('plantilla', {
             partida,
             clubUsuario,
-            jugadores: clubUsuario.plantilla
+            jugadores: clubUsuario.plantilla.map(j => prepararJugador(j, partida.fechaActual))
         });
     } catch (err) {
-        res.status(500).send("Error al cargar la plantilla");
+        console.error('Error al cargar la plantilla:', err);
+        res.status(500).send('Error al cargar la plantilla');
     }
 });
 

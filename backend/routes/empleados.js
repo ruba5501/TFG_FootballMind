@@ -8,18 +8,39 @@ const Club = require('../models/club');
 const Competicion = require('../models/competicion');
 const Negociacion = require('../models/negociacion');
 const { requireLogin } = require('../middleware/autenticacion');
+const Jugador = require('../models/jugador');
+const { prepararEmpleado, CARGOS } = require('../utils/vistaEmpleado');
+
+// El empleado debe ser de la partida en sesión y, con soloMiClub, de tu club
+const comprobarEmpleado = (soloMiClub = false) => async (req, res, next) => {
+    try {
+        const { partidaId } = req.session;
+        const p = req.params;
+        const filtro = { _id: p.id || p.empleadoId || p.ojeadorId || req.body?.ojeadorId, partidaId };
+        if (partidaId && soloMiClub) {
+            filtro.clubActual = (await partidasDAO.obtenerPartidaPorId(partidaId)).clubSeleccionado;
+        }
+        if (!partidaId || !filtro._id || !(await Empleado.exists(filtro))) {
+            return res.status(404).json({ success: false, message: 'Empleado no encontrado' });
+        }
+        next();
+    } catch (err) {
+        res.status(500).json({ success: false, message: 'No se pudo comprobar el empleado' });
+    }
+};
 
 const grupos = {
     "Preparadores": ['preparadorFisico', 'preparadorTecnico', 'preparadorTactico', 'preparadorPorteros'],
     "Médicos y Salud": ['psicologo', 'medico', 'fisio'],
     "Ojeadores": ['ojeador'],
     "Cantera": ['ojeadorCantera', 'entrenadorCantera'],
-    "Equipo Técnico": ['entrenadorPrincipal', 'segundoEntrenador']
+    "Equipo Técnico": ['entrenadorPrincipal', 'segundoEntrenador'],
+    "Dirección": ['directorDeportivo', 'directorFinanciero', 'jefeOjeadores']
 };
 
-empleadoRouter.post('/empleados', async (req, res) => {
+empleadoRouter.post('/empleados', requireLogin, async (req, res) => {
   try {
-    const empleado = new Empleado(req.body);
+    const empleado = new Empleado({ ...req.body, partidaId: req.session.partidaId });
     const guardado = await empleado.save();
     res.json(guardado);
   } catch (err) {
@@ -27,7 +48,7 @@ empleadoRouter.post('/empleados', async (req, res) => {
   }
 });
 
-empleadoRouter.get('/buscarEmpleado/:id', async (req, res) => {
+empleadoRouter.get('/buscarEmpleado/:id', requireLogin, comprobarEmpleado(), async (req, res) => {
   try {
     const empleado = await Empleado.findById(req.params.id);
     if (!empleado) return res.status(404).json({ error: 'Empleado no encontrado' });
@@ -123,12 +144,14 @@ empleadoRouter.get('/empleados', requireLogin, async (req, res) => {
         res.type('html');
         return res.render('empleados', {
             partida,
-            empleados: empleadosConEstado,
+            empleados: empleadosConEstado.map(e => prepararEmpleado(e, partida.fechaActual)),
+            // El entrenador principal es el propio usuario: nunca es un puesto vacante
+            vacantes: Object.keys(CARGOS).filter(t => t !== 'entrenadorPrincipal' && !clubUsuario.empleados.some(e => e.tipo === t)).map(t => CARGOS[t]),
             grupos, 
             ligas: ligas,  
             clubes: clubes,
             listaObjetivos: listaConEstado,
-            errorFiltros: null
+            errorFiltros: req.query.error ? 'Revisa los rangos de edad y atributos' : null
         });
 
     } catch (err) {
@@ -179,18 +202,7 @@ empleadoRouter.get('/empleados/buscar', requireLogin, async (req, res) => {
 
         const ojeadores = clubUsuario.empleados.filter(emp => emp.tipo === 'ojeador');
 
-        // Función auxiliar local para evitar repetir el res.render en caso de error en los rangos
-        const renderizarConError = (mensajeError) => {
-            return res.render('empleados', {
-                partida,
-                clubUsuario,
-                ojeadores,
-                ligas,  
-                clubes,
-                listaObjetivos: clubUsuario.listaObjetivosEmpleados,
-                errorFiltros: mensajeError
-            });
-        };
+        const renderizarConError = () => res.redirect('/empleados?error=rango');
 
         // Construcción de la Query de MongoDB
         let mongoQuery = { 
@@ -215,7 +227,11 @@ empleadoRouter.get('/empleados/buscar', requireLogin, async (req, res) => {
         }
 
         if (filtros.cargo) mongoQuery.tipo = filtros.cargo;
-        if (filtros.estado) mongoQuery.estado = filtros.estado;
+        // "Con/Sin equipo" se refiere al club, no al estado de misión
+        if (filtros.estado === 'libre') mongoQuery.clubActual = null;
+        if (filtros.estado === 'transferible' && !filtros.clubId && !filtros.liga) {
+            mongoQuery.clubActual = { $nin: [null, partida.clubSeleccionado, filial?._id].filter(x => x !== undefined) };
+        }
         
         // Validación de Edad
         if (filtros.edadMin || filtros.edadMax) {
@@ -281,7 +297,7 @@ empleadoRouter.get('/empleados/buscar', requireLogin, async (req, res) => {
     }
 });
 
-empleadoRouter.get('/empleado/detalle/:empleadoId', requireLogin, async (req, res) => {
+empleadoRouter.get('/empleado/detalle/:empleadoId', requireLogin, comprobarEmpleado(), async (req, res) => {
     try {
         const empleado = await empleadosDAO.buscarEmpleadoPorId(req.params.empleadoId);   
         const club = await clubesDAO.buscarClubPorId(empleado.clubActual);
@@ -302,29 +318,36 @@ empleadoRouter.get('/empleado/detalle/:empleadoId', requireLogin, async (req, re
     }
 });
 
-empleadoRouter.get('/empleado/atributos/:id', async (req, res) => {
+empleadoRouter.get('/empleado/atributos/:id', requireLogin, comprobarEmpleado(), async (req, res) => {
     try {
         const empleado = await empleadosDAO.buscarEmpleadoPorId(req.params.id);        
-        res.render('partials/atributosEmpleado', { empleado: empleado });
+        const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+        const propio = String(empleado.clubActual?._id || empleado.clubActual) === String(partida.clubSeleccionado);
+        res.render('partials/fichaEmpleado', { empleado, propio, v: prepararEmpleado(empleado, partida.fechaActual), layout: false });
     } catch (error) {
         res.status(500).send("Error");
     }
 });
 
-empleadoRouter.post('/empleados/despedir/:id', async (req, res) => {
+empleadoRouter.post('/empleados/despedir/:id', requireLogin, comprobarEmpleado(true), async (req, res) => {
     await empleadosDAO.eliminarEmpleado(req.params.id);
     res.status(200).send('Empleado despedido');
 });
 
 // Ruta para mandar a misión
-empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, async (req, res) => {
+empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(true), async (req, res) => {
   try {
         const { ojeadorId, pais, meses } = req.body;
         const ojeador = await empleadosDAO.buscarEmpleadoPorId(ojeadorId);
         const club = await clubesDAO.buscarClubPorId(ojeador.clubActual);
         const partida = await partidasDAO.obtenerPartidaPorId(club.partidaId);
 
-        const costePorMes = 35000; 
+        const duracion = Number(meses);
+        if (!Number.isInteger(duracion) || duracion < 1 || duracion > 24 || ojeador.estado === 'enMision') {
+            return res.status(400).json({ success: false, message: 'Misión no válida' });
+        }
+
+        const costePorMes = 35000;
         const costeTotal = costePorMes * meses;
       
         if (club.presupuestoTraspasos < costeTotal) {
@@ -351,7 +374,7 @@ empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, async (req, res) =>
 
 
 // Ruta para ver el informe
-empleadoRouter.get('/ojeador/informe/:ojeadorId', requireLogin, async (req, res) => {
+empleadoRouter.get('/ojeador/informe/:ojeadorId', requireLogin, comprobarEmpleado(true), async (req, res) => {
     try {
         const ojeador = await Empleado.findById(req.params.ojeadorId);
         const jugadoresEncontrados = await Jugador.find({ 
@@ -368,7 +391,7 @@ empleadoRouter.get('/ojeador/informe/:ojeadorId', requireLogin, async (req, res)
 });
 
 // Ruta para cancelar misión
-empleadoRouter.post('/ojeador/cancelar', requireLogin, async (req, res) => {
+empleadoRouter.post('/ojeador/cancelar', requireLogin, comprobarEmpleado(true), async (req, res) => {
     try {
         const { ojeadorId } = req.body;
         await Empleado.findByIdAndUpdate(ojeadorId, { 

@@ -20,68 +20,50 @@
     </ul>
     <div class="tab-content">
         <div class="tab-pane fade show active" id="tab-listaEmpleados">
-            <div id="contenedorEmpleados" class="accordion" id="accordionEmpleados">
-                <% Object.entries(grupos).forEach(([titulo, tipos], index) => { %>
-                    <div class="accordion-item mb-3 border-0 shadow-sm">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button <%= index !== 0 ? 'collapsed' : '' %>" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<%= index %>">
-                                <strong class="text-uppercase"><%= titulo %></strong>
-                            </button>
-                        </h2>
-                        <div id="collapse<%= index %>" class="accordion-collapse collapse <%= index === 0 ? 'show' : '' %>" data-bs-parent="#accordionEmpleados">
-                            <div class="accordion-body bg-white">
-                                <div class="row">
-                                    <% empleados.filter(e => tipos.includes(e.tipo)).forEach(emp => { %>
-                                        <div class="col-md-4 col-lg-3">
-                                            <div class="card mb-3 border-start border-primary border-4">
-                                                <div class="card-body">
-                                                    <h6 class="fw-bold"><%= emp.nombre %></h6>
-                                                    <small class="text-muted"><%= emp.tipo %></small>
-                                                    <div class="mt-2">
-                                                        <button class="btn btn-outline-info btn-sm" 
-                                                            onclick="verAtributosEmpleado('<%= emp._id %>', { 
-                                                                nombre: '<%= emp.nombre %>', 
-                                                                nacionalidad: '<%= emp.nacionalidad %>',
-                                                                tipo: '<%= emp.tipo %>'
-                                                            })">
-                                                            Detalles
-                                                        </button>
-                                                        <% if (emp.negociacionActiva) { %>
-                                                            <button class="btn btn-warning btn-sm" onclick="NegociarContrato(
-                                                                '<%= emp._id %>', 
-                                                                '<%= emp.negociacionActiva.ofertaSueldo || null %>', 
-                                                                '<%= emp.negociacionActiva.contraofertaSueldo || null %>',
-                                                                '<%= emp.negociacionActiva.contraofertaAños || null %>',
-                                                                '<%= emp.negociacionActiva.contraofertaRol %>',
-                                                                '<%= emp.negociacionActiva.contraofertaPrima || null %>',
-                                                                '<%= emp.negociacionActiva.ofertaAnios || null %>',
-                                                                '<%= emp.negociacionActiva.rolPrometido %>',
-                                                                '<%= emp.negociacionActiva.clausulaRescision || null %>',
-                                                                '<%= emp.negociacionActiva.PrimaContrato || null %>'
-                                                            )">
-                                                                <i class="bi bi-pen-fill me-1"></i> Ver Negociación
-                                                            </button>
-                                                        <% } else { %>
-                                                            <button class="btn btn-outline-info btn-sm" onclick="NegociarContrato('<%= emp._id %>')">
-                                                                Renovar
-                                                            </button>
-                                                        <% } %>
-                                                        <button class="btn btn-outline-danger btn-sm" onclick="confirmarDespido('<%= emp._id %>')">
-                                                            Despedir
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    <% }) %>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                <% }) %>
-            </div>
-        </div>
-        <div class="tab-pane fade" id="tab-buscadorEmpleados">
+  <p class="small mb-2"><%= empleados.length %> empleados.
+    <% if (vacantes.length) { %><span class="text-danger">Puestos sin cubrir: <%= vacantes.join(', ') %>.</span><% } %>
+  </p>
+  <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+    <input id="eNombre" type="search" class="form-control form-control-sm w-auto" placeholder="Buscar empleado" aria-label="Buscar empleado">
+    <select id="eGrupo" class="form-select form-select-sm w-auto" aria-label="Departamento">
+      <option value="">Todos los departamentos</option><% Object.keys(grupos).forEach(g => { %><option><%= g %></option><% }) %>
+    </select>
+    <label class="small"><input id="eExpira" type="checkbox" class="form-check-input me-1">Contrato ≤ 1 año</label>
+  </div>
+  <div class="table-responsive">
+    <table id="tablaEmpleados" class="table table-dark table-hover table-sm align-middle small text-nowrap">
+      <thead><tr>
+        <% [['nombre','Nombre'],['cargo','Cargo'],['edad','Edad'],['calidad','Calidad'],['reputacion','Reputación'],['licencia','Licencia'],['salario','Salario'],['fin','Fin contrato']].forEach(([k, t]) => { %>
+          <th><button type="button" class="btn btn-link btn-sm text-white p-0" data-orden="<%= k %>"><%= t %></button></th>
+        <% }) %>
+        <th>Acciones</th>
+      </tr></thead>
+      <tbody>
+      <% empleados.forEach(e => { const grupo = Object.keys(grupos).find(g => grupos[g].includes(e.tipo)) || ''; %>
+        <tr data-grupo="<%= grupo %>" data-nombre="<%= e.nombre %>" data-cargo="<%= e.cargo %>" data-edad="<%= e.edad %>" data-calidad="<%= e.calidad %>"
+            data-reputacion="<%= e.reputacion %>" data-licencia="<%= e.licencia %>" data-salario="<%= e.salario %>" data-fin="<%= e.dias %>">
+          <td><%= e.nombre %><% if (e.mision) { %><div class="text-info"><i class="bi bi-airplane me-1"></i><%= e.mision %></div><% } %></td>
+          <td><%= e.cargo %></td>
+          <td><%= e.edad %></td>
+          <td><% if (e.calidad != null) { %><span class="badge text-bg-<%= e.calidad >= 75 ? 'success' : e.calidad >= 50 ? 'warning' : 'danger' %>"><%= e.calidad %></span><% } else { %>—<% } %></td>
+          <td><%= e.reputacion ?? '—' %></td>
+          <td><%= e.licencia %></td>
+          <td><%= e.salarioTxt %></td>
+          <td class="<%= e.dias != null && e.dias <= 365 ? 'text-warning fw-bold' : '' %>"><%= e.finTxt %></td>
+          <td>
+            <button type="button" class="btn btn-outline-info btn-sm" data-ficha="<%= e.id %>" data-nombre="<%= e.nombre %>" data-nacionalidad="<%= e.nacionalidad %>" data-tipo="<%= e.tipo %>">Ficha</button>
+            <button type="button" class="btn btn-sm <%= e.negociando ? 'btn-warning' : 'btn-outline-light' %>" data-negociar="<%= e.id %>" data-args="<%= JSON.stringify(e.negociacion) %>"><%= e.negociando ? 'Ver negociación' : 'Renovar' %></button>
+            <% if (e.mision) { %><button type="button" class="btn btn-outline-secondary btn-sm" data-cancelar="<%= e.id %>">Cancelar misión</button><% } %>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmarDespido('<%= e.id %>')">Despedir</button>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <p id="eVacio" class="text-muted text-center <%= empleados.length ? 'd-none' : '' %>">No hay empleados que mostrar. Ficha personal desde el buscador.</p>
+  </div>
+</div>
+<div class="tab-pane fade" id="tab-buscadorEmpleados">
             <div class="card shadow-sm mb-4">
                 <div class="card-body bg-dark text-white rounded">
                     <form action="/empleados/buscar" method="GET" class="row g-3" novalidate>
@@ -131,7 +113,7 @@
                                 <option value="fisio">fisio</option>
                                 <option value="ojeador">ojeador</option>
                                 <option value="ojeadorCantera">ojeador Cantera</option>
-                                <option value="entrenador">entrenador</option>
+                                <option value="entrenadorPrincipal">entrenador</option>
                                 <option value="segundoEntrenador">segundo Entrenador</option>
                                 <option value="entrenadorCantera">entrenador Cantera</option>
                             </select>
@@ -207,15 +189,15 @@
                                 <div class="col-md-2">
                                     <label class="small">nivelRecuperacion (Min - Max)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" name="nivRecuMin" class="form-control" placeholder="0">
-                                        <input type="number" name="nivRecuMax" class="form-control" placeholder="99">
+                                        <input type="number" name="nivRecMin" class="form-control" placeholder="0">
+                                        <input type="number" name="nivRecMax" class="form-control" placeholder="99">
                                     </div>
                                 </div>
                                 <div class="col-md-2">
                                     <label class="small">nivelPrevencionLesiones (Min - Max)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" name="nivPreLesMin" class="form-control" placeholder="0">
-                                        <input type="number" name="nivPreLesMax" class="form-control" placeholder="99">
+                                        <input type="number" name="nivPrevLesMin" class="form-control" placeholder="0">
+                                        <input type="number" name="nivPrevLesMax" class="form-control" placeholder="99">
                                     </div>
                                 </div>
                                 <div class="col-md-2">
@@ -235,29 +217,29 @@
                                 <div class="col-md-2">
                                     <label class="small">motivacion (Min - Max)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" name="motMin" class="form-control" placeholder="0">
-                                        <input type="number" name="motMax" class="form-control" placeholder="99">
+                                        <input type="number" name="nivMotMin" class="form-control" placeholder="0">
+                                        <input type="number" name="nivMotMax" class="form-control" placeholder="99">
                                     </div>
                                 </div>
                                 <div class="col-md-2">
-                                    <label class="small">RedesarrolloJovenesgate (Min - Max)</label>
+                                    <label class="small">desarrolloJovenes (Min - Max)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" name="desJovMin" class="form-control" placeholder="0">
-                                        <input type="number" name="desJovMax" class="form-control" placeholder="99">
+                                        <input type="number" name="nivDesJovMin" class="form-control" placeholder="0">
+                                        <input type="number" name="nivDesJovMax" class="form-control" placeholder="99">
                                     </div>
                                 </div>
                                 <div class="col-md-2">
                                     <label class="small">reputacion (Min - Max)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" name="repuMin" class="form-control" placeholder="0">
-                                        <input type="number" name="repuMax" class="form-control" placeholder="99">
+                                        <input type="number" name="nivRepMin" class="form-control" placeholder="0">
+                                        <input type="number" name="nivRepMax" class="form-control" placeholder="99">
                                     </div>
                                 </div>
                                 <div class="col-md-2">
                                     <label class="small">experiencia (Min - Max)</label>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" name="expeMin" class="form-control" placeholder="0">
-                                        <input type="number" name="expeMax" class="form-control" placeholder="99">
+                                        <input type="number" name="nivExpMin" class="form-control" placeholder="0">
+                                        <input type="number" name="nivExpMax" class="form-control" placeholder="99">
                                     </div>
                                 </div>
                             </div>
@@ -312,7 +294,7 @@
 
                                 <div class="d-grid gap-2">
                                     <div class="btn-group w-100">
-                                        <button class="btn btn-sm btn-outline-info" onclick="verAtributosEmpleado('<%= empleado._id %>')">
+                                        <button class="btn btn-sm btn-outline-info" onclick="verAtributosEmpleado('<%= empleado._id %>', this.dataset)" data-nombre="<%= empleado.nombre %>" data-nacionalidad="<%= empleado.nacionalidad %>" data-tipo="<%= empleado.tipo %>">
                                             <i class="bi bi-bar-chart-fill me-1"></i> Atributos
                                         </button>
                                         
@@ -356,3 +338,4 @@
 
 <script src="/js/plantilla.js"></script>
 <script src="/js/buscadorTraspasos.js"></script>
+<script src="/js/empleados-tabla.js"></script>

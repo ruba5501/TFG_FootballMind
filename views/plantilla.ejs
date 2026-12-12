@@ -1,64 +1,116 @@
 <%- include('partials/head', {title: 'Plantilla'}) %>
 <%- include('partials/navbar') %>
+<%
+  const color = n => n >= 75 ? 'success' : n >= 50 ? 'warning' : 'danger';
+  const prom = k => jugadores.length ? Math.round(jugadores.reduce((a, j) => a + (j[k] || 0), 0) / jugadores.length * 10) / 10 : 0;
+  const cuenta = t => jugadores.filter(j => j.alertas.some(a => a.tipo === t)).length;
+  const masa = jugadores.reduce((a, j) => a + (j.salario || 0), 0);
+%>
+<style>
+  #tablaPlantilla th, #tablaPlantilla td { white-space: nowrap; }
+  #tablaPlantilla th button { all: unset; cursor: pointer; }
+  #tablaPlantilla th button:focus-visible { outline: 2px solid #0dcaf0; }
+  #tablaPlantilla th[aria-sort=ascending] button::after { content: ' ▲'; }
+  #tablaPlantilla th[aria-sort=descending] button::after { content: ' ▼'; }
+  #tablaPlantilla thead th { position: sticky; top: 0; z-index: 1; }
+  #tablaPlantilla tbody tr { cursor: pointer; }
+  [data-vista=general] [data-col]:not([data-col~=general]),
+  [data-vista=atributos] [data-col]:not([data-col~=atributos]),
+  [data-vista=contratos] [data-col]:not([data-col~=contratos]) { display: none; }
+  .barra { width: 56px; height: 5px; }
+</style>
 
 <div class="container-fluid mt-3">
-    <div class="row">
-        <div class="col-md-7 border-end" style="height: 85vh; overflow-y: auto;">
-            <h4 class="mb-2">Plantilla: <%= clubUsuario.nombre %>
-            <img src="/img/escudos/<%= clubUsuario.escudo %>"
-                    alt="<%= clubUsuario.escudo %>" 
-                    class="ms-1 shadow-sm" 
-                    style="height: 50px; width: auto; vertical-align: middle; border-radius: 2px;"
-                > 
-            </h4>
-            <table class="table table-dark table-hover align-middle shadow-sm border">
-                <thead>
-                    <tr class="small text-muted text-uppercase border">
-                        <th>Dorsal</th>
-                        <th>Jugador</th>
-                        <th>Pos</th>
-                        <th>Edad</th>
-                        <th>Rol</th>
-                        <th>Satisfacción</th>
-                        <th>Moral</th>
-                        <th>Lesión</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% jugadores.forEach(j => { %>
-                        <tr style="cursor: pointer;" onclick="verDetalleJugador('<%= j._id %>')">
-                            <td class="fw-bold text-info"><%= j.dorsal %></td>
-                            <td><div><%= j.nombre %></div></td>
-                            <td><span class="badge bg-secondary"><%= j.posicionPrincipal %></span></td>
-                            <td><%= j.edad %> años</td>
-                            <td><%= j.rolEquipo %></td>
-                            <td>
-                                <i class="bi bi-emoji-smile text-<%= j.estado.satisfaccion > 70 ? 'success' : 'warning' %>"></i>
-                            </td>
-                            <td>
-                                <i class="bi bi-emoji-smile text-<%= j.estado.moral > 70 ? 'success' : 'warning' %>"></i>
-                            </td>
-                            <td>
-                                <% if(j.estado.lesion) { %><i class="bi bi-plus-circle-fill text-danger ms-1"></i><% } %>
-                            </td>
-                        </tr>
-                    <% }) %>
-                </tbody>
-            </table>
-        </div>
+  <div class="row">
+    <div class="col-xl-8 d-flex flex-column" style="height:85vh">
+      <h4 class="mb-1">
+        <img src="/img/escudos/<%= clubUsuario.escudo %>" alt="" height="40" class="me-2"><%= clubUsuario.nombre %>
+      </h4>
+      <p class="small text-muted mb-2">
+        <%= jugadores.length %> jugadores, media <%= prom('valoracion') %>, edad <%= prom('edad') %>,
+        masa salarial <%= new Intl.NumberFormat('es-ES', {notation:'compact', maximumFractionDigits:1}).format(masa) %> € al año
+      </p>
 
-        <div class="col-md-5 bg-light" id="panelDetalleJugador" style="height: 85vh; overflow-y: auto;">
-            <div class="text-center mt-5">
-                <i class="bi bi-person-bounding-box display-1 text-muted"></i>
-                <p>Selecciona un jugador para ver sus atributos y estadísticas</p>
-            </div>
-        </div>
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <% [['baja','Bajas'],['contrato','Contrato ≤ 1 año'],['forma','Forma baja'],['moral','Moral baja'],['riesgo','Riesgo de lesión']].forEach(([t, txt]) => { %>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-alerta="<%= t %>" aria-pressed="false">
+            <%= txt %> <span class="badge <%= cuenta(t) ? 'bg-danger' : 'bg-secondary' %>"><%= cuenta(t) %></span>
+          </button>
+        <% }) %>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-md"><input id="fNombre" type="search" class="form-control form-control-sm" placeholder="Buscar jugador" aria-label="Buscar jugador"></div>
+        <div class="col-6 col-md-2"><select id="fLinea" class="form-select form-select-sm" aria-label="Posición">
+          <option value="">Posición</option><option value="POR">Porteros</option><option value="DEF">Defensas</option><option value="MED">Medios</option><option value="DEL">Delanteros</option>
+        </select></div>
+        <div class="col-6 col-md-2"><select id="fRol" class="form-select form-select-sm" aria-label="Rol">
+          <option value="">Rol</option><% ['clave','importante','suplente','reserva','promesa'].forEach(r => { %><option><%= r %></option><% }) %>
+        </select></div>
+        <div class="col-6 col-md-2"><select id="fEdad" class="form-select form-select-sm" aria-label="Edad">
+          <option value="">Edad</option><option value="0-22">Sub-23</option><option value="23-29">23 a 29</option><option value="30-99">30 o más</option>
+        </select></div>
+        <div class="col-6 col-md-2"><input id="fMedia" type="number" min="0" max="100" class="form-control form-control-sm" placeholder="Media mín." aria-label="Media mínima"></div>
+      </div>
+
+      <div class="btn-group btn-group-sm mb-2 align-self-start" role="group" aria-label="Vista">
+        <% [['general','General'],['atributos','Atributos'],['contratos','Contratos y economía']].forEach(([v, txt], i) => { %>
+          <button type="button" class="btn btn-outline-primary <%= i ? '' : 'active' %>" data-ver="<%= v %>"><%= txt %></button>
+        <% }) %>
+      </div>
+
+      <div class="overflow-auto flex-grow-1">
+        <table id="tablaPlantilla" data-vista="general" class="table table-dark table-hover table-sm align-middle small">
+          <thead><tr>
+            <% [['dorsal','Nº',''],['pos','Pos',''],['nombre','Jugador',''],['edad','Edad',''],['media','Med / Pot',''],
+                ['forma','Forma','general'],['moral','Moral','general'],['rol','Rol','general'],
+                ['tec','Téc','atributos'],['tiro','Tiro','atributos'],['pase','Pase','atributos'],['def','Def','atributos'],['fis','Fís','atributos'],['men','Men','atributos'],['por','Por','atributos'],
+                ['salario','Salario','general contratos'],['fin','Fin contrato','general contratos'],['valor','Valor','general contratos'],
+                ['clausula','Cláusula','contratos'],['satisfaccion','Satisf.','contratos'],['mercado','Mercado','contratos']].forEach(([k, txt, col]) => { %>
+              <th <% if (col) { %>data-col="<%= col %>"<% } %>><button type="button" data-orden="<%= k %>"><%= txt %></button></th>
+            <% }) %>
+          </tr></thead>
+          <tbody>
+          <% jugadores.forEach(j => { const g = Object.values(j.grupos); %>
+            <tr tabindex="0" onclick="verDetalleJugador('<%= j.id %>')"
+                data-dorsal="<%= j.dorsal %>" data-pos="<%= j.ordenPos %>" data-nombre="<%= j.nombre %>" data-edad="<%= j.edad %>"
+                data-media="<%= j.valoracion %>" data-forma="<%= j.forma %>" data-moral="<%= j.moral %>" data-rol="<%= j.rol %>"
+                data-tec="<%= g[0] %>" data-tiro="<%= g[1] %>" data-pase="<%= g[2] %>" data-def="<%= g[3] %>" data-fis="<%= g[4] %>" data-men="<%= g[5] %>" data-por="<%= g[6] %>"
+                data-salario="<%= j.salario %>" data-fin="<%= j.dias %>" data-valor="<%= j.valor %>" data-satisfaccion="<%= j.satisfaccion %>"
+                data-mercado="<%= j.mercado %>" data-clausula="<%= j.clausula %>" data-linea="<%= j.linea %>" data-alertas="<%= j.alertas.map(a => a.tipo).join(' ') %>">
+              <td class="fw-bold text-info"><%= j.dorsal ?? '—' %></td>
+              <td><span class="badge bg-secondary"><%= j.pos %></span></td>
+              <td><%= j.nombre %>
+                <% j.alertas.forEach(a => { %><i class="bi <%= a.icono %> text-<%= a.color %> ms-1" title="<%= a.texto %>" aria-label="<%= a.texto %>"></i><% }) %>
+              </td>
+              <td><%= j.edad ?? '—' %></td>
+              <td><span class="badge text-bg-<%= color(j.valoracion) %>"><%= j.valoracion %></span> <span class="text-white-50"><%= j.potencial %></span></td>
+              <% [j.forma, j.moral].forEach(n => { %>
+                <td data-col="general"><%= n %><div class="progress barra"><div class="progress-bar bg-<%= color(n) %>" style="--width: <%= n %>%; width: var(--width, 0%);"></div></div></td>
+              <% }) %>
+              <td data-col="general" class="text-capitalize"><%= j.rol %></td>
+              <% g.forEach(n => { %><td data-col="atributos" class="<%= n == null ? '' : 'text-' + color(n) %>"><%= n ?? '—' %></td><% }) %>
+              <td data-col="general contratos"><%= j.salarioTxt %></td>
+              <td data-col="general contratos" class="<%= j.dias != null && j.dias <= 365 ? 'text-warning fw-bold' : '' %>"><%= j.finTxt %></td>
+              <td data-col="general contratos"><%= j.valorTxt %></td>
+              <td data-col="contratos"><%= j.clausulaTxt %></td>
+              <td data-col="contratos" class="text-<%= color(j.satisfaccion) %>"><%= j.satisfaccion %></td>
+              <td data-col="contratos"><%= j.mercado %></td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
+        <p id="sinResultados" class="text-center text-muted d-none">Ningún jugador cumple los filtros. Quita alguno para ver más.</p>
+      </div>
     </div>
+
+    <div class="col-xl-4 bg-light" id="panelDetalleJugador" style="height:85vh; overflow-y:auto">
+      <p class="text-center text-muted mt-5"><i class="bi bi-person-bounding-box display-1 d-block"></i>Selecciona un jugador para ver su ficha</p>
+    </div>
+  </div>
 </div>
 
 <%- include('partials/modalDorsal') %>
-<script>
-    // Guardamos el ID del club en una variable global de JS
-    const CLUB_ID_ACTUAL = '<%= clubUsuario._id %>';
-</script>
+<script>const CLUB_ID_ACTUAL = '<%= clubUsuario._id %>';</script>
 <script src="/js/plantilla.js"></script>
+<script src="/js/plantilla-tabla.js"></script>

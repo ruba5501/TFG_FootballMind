@@ -5,16 +5,10 @@
             <span class="badge bg-primary fs-5">Media: <%= jugador.valoracion %></span>
             <span class="badge bg-primary fs-5">Potencial: <%= jugador.potencial %></span>
         </div>
-        <p class="text-muted pt-3">
-                <%= jugador.posicionPrincipal %> | 
-                <%= jugador.nacionalidad %> 
-                <img src="/img/banderas/<%= jugador.nacionalidad %>.png"
-                    alt="<%= jugador.nacionalidad %>" 
-                    class="ms-1 shadow-sm" 
-                    style="height: 14px; width: auto; vertical-align: middle; border-radius: 2px;"
-                > 
-                | <%= jugador.edad %> años | <%= jugador.altura %>cm | <%= jugador.peso %>kg</p>
+        <p class="mt-2 mb-2"><%= v.pos %>, <%= v.rol %></p>
     </div>
+
+    <%- include('perfilJugador', { v }) %>
 
     <ul class="nav nav-tabs mb-3" id="canteranoTabs">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#can-atributos">Atributos</button></li>

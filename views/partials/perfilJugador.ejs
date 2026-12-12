@@ -1,0 +1,32 @@
+<% v.alertas.forEach(a => { %>
+  <div class="alert alert-<%= a.color %> py-1 px-2 mb-1 small"><i class="bi <%= a.icono %> me-1"></i><%= a.texto %></div>
+<% }) %>
+<p class="small mt-2 mb-2">
+  <% if (v.bandera) { %><img src="<%= v.bandera %>" alt="" height="14" class="me-1"><% } %><%= v.nacionalidad %>,
+  <%= v.edad ?? '—' %> años (<%= v.nacimiento %>), <%= v.altura || '—' %> cm, <%= v.peso || '—' %> kg
+</p>
+<% [['Forma', v.forma], ['Moral', v.moral], ['Satisfacción', v.satisfaccion], ['Rendimiento', v.rendimiento]].forEach(([t, n]) => { if (n == null) return; %>
+  <div class="d-flex align-items-center small gap-2"><span style="width:90px"><%= t %></span>
+    <div class="progress flex-grow-1" style="height:6px"><div class="progress-bar bg-<%= n >= 75 ? 'success' : n >= 50 ? 'warning' : 'danger' %>" style="--width:<%= n %>%;width:var(--width,0%)"></div></div>
+    <span><%= n %></span></div>
+<% }) %>
+<dl class="row small mt-2 mb-2">
+  <dt class="col-5">Estilo</dt><dd class="col-7 text-capitalize"><%= v.perfil %></dd>
+  <dt class="col-5">Posiciones</dt><dd class="col-7">
+    <% if (v.familiaridad.length) { v.familiaridad.forEach(([p, n]) => { %><span class="badge <%= n >= 18 ? 'bg-success' : n >= 14 ? 'bg-primary' : 'bg-secondary' %> me-1"><%= p %> <%= n %>/20</span><% }) } else { %><%= [v.pos, ...v.secundarias].join(', ') %><% } %>
+  </dd>
+  <dt class="col-5">Pierna buena</dt><dd class="col-7"><%= v.pierna %> (mala <%= v.piernaMala %>/5)</dd>
+  <dt class="col-5">Versatilidad</dt><dd class="col-7"><%= v.versatilidad %>/5</dd>
+  <dt class="col-5">Idiomas</dt><dd class="col-7"><%= v.idiomas.join(', ') || '—' %></dd>
+  <% if (v.oculto) { const o = v.oculto; %>
+    <dt class="col-5">Personalidad</dt><dd class="col-7"><%= o.personalidad.etiqueta || '—' %></dd>
+    <% ['profesionalidad','ambicion','lealtad','temperamento','presion','adaptabilidad'].forEach(k => { %>
+      <dt class="col-5 fw-normal text-capitalize"><%= ({ambicion:'ambición', presion:'presión'})[k] || k %></dt><dd class="col-7"><%= o.personalidad[k] ?? '—' %></dd>
+    <% }) %>
+    <dt class="col-5">Consistencia</dt><dd class="col-7"><%= o.consistencia %></dd>
+    <dt class="col-5">Lesiones</dt><dd class="col-7">Propensión <%= o.propension.toLowerCase() %>, recuperación <%= o.recuperacion.toLowerCase() %>, <%= o.lesionesPrevias %> previas</dd>
+    <dt class="col-5">Progresión</dt><dd class="col-7"><%= o.ritmo %>, pico a los <%= o.edadPico ?? '—' %>, declive a los <%= o.edadDeclive ?? '—' %></dd>
+  <% } else { %>
+    <dt class="col-5">Personalidad</dt><dd class="col-7 text-muted">Sin ojear</dd>
+  <% } %>
+</dl>

@@ -5,20 +5,14 @@
             <span class="badge bg-primary fs-5">Media: <%= jugador.valoracion %></span>
             <span class="badge bg-primary fs-5">Potencial: <%= jugador.potencial %></span>
         </div>
-        <p class="text-muted pt-3">
-                <%= jugador.posicionPrincipal %> | 
-                <%= jugador.nacionalidad %> 
-                <img src="/img/banderas/<%= jugador.nacionalidad %>.png"
-                    alt="<%= jugador.nacionalidad %>" 
-                    class="ms-1 shadow-sm" 
-                    style="height: 14px; width: auto; vertical-align: middle; border-radius: 2px;"
-                > 
-                | <%= jugador.edad %> años | <%= jugador.altura %>cm | <%= jugador.peso %>kg</p>
+        <p class="mt-2 mb-2"><%= v.pos %>, <%= v.rol %></p>
     </div>
+
+    <%- include('perfilJugador', { v }) %>
 
     <ul class="nav nav-tabs mb-3" id="jugadorTabs" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-atributos">Atributos</button></li>
-        <% if (jugador.clubActual._id.toString() === clubSeleccionado._id.toString()) { %>
+        <% if (esPropio) { %>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-mercado">Contrato y Mercado</button></li>
         <% }else{ %>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-fichar">Ojear</button></li>
@@ -33,10 +27,10 @@
 
         <div class="tab-pane fade" id="tab-mercado">
             <div class="card p-3 mb-3 bg-dark text-white">
-                <p><strong>Salario:</strong> <%= (jugador.salario / 12).toLocaleString() %> €/mes (<%= jugador.salario.toLocaleString() %>)</p>
-                <p><strong>Valor:</strong> <%= jugador.valorMercado.toLocaleString() %> €</p>
+                <p><strong>Salario:</strong> <%= Math.round((jugador.salario || 0) / 12).toLocaleString('es-ES') %> €/mes (<%= (jugador.salario || 0).toLocaleString('es-ES') %> €/año<%= '' %>)</p>
+                <p><strong>Valor:</strong> <%= (jugador.valorMercado || 0).toLocaleString('es-ES') %> €</p>
                 <p><strong>Cláusula:</strong> 
-                    <% if (jugador.mercado.clausulaRescision == 0) { %>
+                    <% if (!jugador.mercado?.clausulaRescision) { %>
                         No tiene.
                     <% }else{ %>
                         <%= jugador.mercado.clausulaRescision.toLocaleString() %> €
@@ -46,11 +40,11 @@
                 <div class="d-grid gap-2">
                     <% if (jugador.estadoClub != "cedido") { %>
                         <button class="btn btn-outline-warning" onclick="accionJugador('<%= jugador._id %>', 'transferible')">
-                            <i class="bi bi- megaphone-fill me-1"></i>
+                            <i class="bi bi-megaphone-fill me-1"></i>
                             <%= jugador.mercado.transferible ? 'Quitar de Transferibles' : 'Transferibles' %>
                         </button>
                         <button class="btn btn-outline-info" onclick="accionJugador('<%= jugador._id %>', 'cedible')">
-                            <i class="bi bi- person- badge-fill me-1"></i>
+                            <i class="bi bi-person-badge-fill me-1"></i>
                             <%= jugador.mercado.cedible ? 'Quitar de Cedibles' : 'Cedibles' %>
                         </button>
                         <% if (jugador.negociacionActiva) { %>
@@ -76,17 +70,17 @@
                     <% } else { %>
                         <p><strong>El jugador esta cedido en tu club esta temporada</strong></p>
                     <% } %>
-                    <button class="btn btn-info text-white" onclick="abrirModalDorsal('<%= jugador._id %>')"></i>Cambiar Dorsal</button>
+                    <button class="btn btn-info text-white" onclick="abrirModalDorsal('<%= jugador._id %>')">Cambiar Dorsal</button>
                 </div>
             </div>
         </div>
 
         <div class="tab-pane fade" id="tab-fichar">
             <div class="card p-3 mb-3 border-info">
-                <p><strong>Salario:</strong> <%= (jugador.salario / 12).toLocaleString() %> €/mes (<%= jugador.salario.toLocaleString() %>)</p>
-                <p><strong>Valor:</strong> <%= jugador.valorMercado.toLocaleString() %> €</p>
+                <p><strong>Salario:</strong> <%= Math.round((jugador.salario || 0) / 12).toLocaleString('es-ES') %> €/mes (<%= (jugador.salario || 0).toLocaleString('es-ES') %> €/año<%= '' %>)</p>
+                <p><strong>Valor:</strong> <%= (jugador.valorMercado || 0).toLocaleString('es-ES') %> €</p>
                 <p><strong>Cláusula:</strong> 
-                    <% if (jugador.mercado.clausulaRescision == 0) { %>
+                    <% if (!jugador.mercado?.clausulaRescision) { %>
                         No tiene.
                     <% }else{ %>
                         <%= jugador.mercado.clausulaRescision.toLocaleString() %> €
@@ -138,7 +132,7 @@
                                     <td class="text-center"><%= stat.minutos %></td>
                                     <td class="text-center">
                                         <span class="badge <%= stat.notaMedia >= 7 ? 'bg-success' : 'bg-secondary' %>">
-                                            <%= stat.notaMedia.toFixed(2) %>
+                                            <%= (stat.notaMedia || 0).toFixed(2) %>
                                         </span>
                                     </td>
                                 </tr>

@@ -6,27 +6,49 @@ const partidasDAO = require('../daos/partidasDAO');
 const Jugador = require('../models/jugador');
 const Negociacion = require('../models/negociacion');
 const { requireLogin } = require('../middleware/autenticacion');
+const { prepararJugador } = require('../utils/vistaJugador');
 
-jugadoresRouter.post('/jugadores', async (req, res) => {
+// El jugador debe ser de la partida en sesión y, con soloMiClub, de tu club
+const comprobarJugador = (soloMiClub = false) => async (req, res, next) => {
+    try {
+        const { partidaId } = req.session;
+        const filtro = { _id: req.params.id || req.params.jugadorId, partidaId };
+        if (partidaId && soloMiClub) {
+            const partida = await partidasDAO.obtenerPartidaPorId(partidaId);
+            filtro.clubActual = partida.clubSeleccionado;
+        }
+        if (!partidaId || !(await Jugador.exists(filtro))) {
+            return res.status(404).json({ success: false, error: 'Jugador no encontrado' });
+        }
+        next();
+    } catch (err) {
+        res.status(500).json({ success: false, error: 'No se pudo comprobar el jugador' });
+    }
+};
+
+jugadoresRouter.post('/jugadores', requireLogin, async (req, res) => {
   try {
-    const jugador = await jugadoresDAO.crearJugador(req.body);
+    const jugador = await jugadoresDAO.crearJugador({ ...req.body, partidaId: req.session.partidaId });
     res.json(jugador);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-jugadoresRouter.get('/buscarJugador/:id', async (req, res) => {
+jugadoresRouter.get('/buscarJugador/:id', requireLogin, comprobarJugador(), async (req, res) => {
   const jugador = await jugadoresDAO.buscarJugadorPorId(req.params.id);
   res.json(jugador);
 });
 
-jugadoresRouter.get('/jugador/detalle/:jugadorId', requireLogin, async (req, res) => {
+jugadoresRouter.get('/jugador/detalle/:jugadorId', requireLogin, comprobarJugador(), async (req, res) => {
     try {
         const jugador = await Jugador.findById(req.params.jugadorId).populate('statsTemporada.competicionId');
-        const club = await clubesDAO.buscarClubPorId(jugador.clubActual);
+        if (!jugador) return res.status(404).send('Jugador no encontrado');
         const partida = await partidasDAO.obtenerPartidaPorId(jugador.partidaId);
-        const clubSeleccionado = await clubesDAO.buscarClubPorId(partida.clubSeleccionado);
+        const [club, clubSeleccionado] = await Promise.all([
+            jugador.clubActual ? clubesDAO.buscarClubPorId(jugador.clubActual) : null,
+            clubesDAO.buscarClubPorId(partida.clubSeleccionado)
+        ]);
         const negociacionActiva = await Negociacion.findOne({
             objetivoId: jugador._id,
             clubEmisor: partida.clubSeleccionado,
@@ -38,28 +60,20 @@ jugadoresRouter.get('/jugador/detalle/:jugadorId', requireLogin, async (req, res
         const estaEnListaObjetivos = clubSeleccionado.listaObjetivos.some(objId => 
             objId.equals(jugador._id)
         );        
-        if(club.esFilial){
-            res.render('partials/detalleCanterano', { 
-                jugador: jugadorConEstado,
-                clubSeleccionado,
-                layout: false 
-            });
-        }
-        else{
-            res.render('partials/detalleJugador', { 
-                jugador: jugadorConEstado,
-                layout: false,
-                club,
-                clubSeleccionado,
-                estaEnListaObjetivos
-            });
-        }
+        const esPropio = String(jugador.clubActual) === String(clubSeleccionado._id);
+        const esCanterano = Boolean(club?.esFilial);
+        const v = prepararJugador(jugador, partida.fechaActual, { propio: esPropio || esCanterano });
+
+        res.render(esCanterano ? 'partials/detalleCanterano' : 'partials/detalleJugador', {
+            jugador: jugadorConEstado, v, club, clubSeleccionado,
+            esPropio, estaEnListaObjetivos, layout: false
+        });
     } catch (err) {
         res.status(500).send("Error al obtener detalles");
     }
 });
 
-jugadoresRouter.get('/jugador/atributos/:id', async (req, res) => {
+jugadoresRouter.get('/jugador/atributos/:id', requireLogin, comprobarJugador(), async (req, res) => {
     try {
         const jugador = await Jugador.findById(req.params.id);
         res.render('partials/atributosJugador', { jugador: jugador });
@@ -69,10 +83,12 @@ jugadoresRouter.get('/jugador/atributos/:id', async (req, res) => {
 })
 
 // Cambiar estado (Transferible / Cedible)
-jugadoresRouter.post('/jugador/cambiar-estado/:id', requireLogin, async (req, res) => {
+jugadoresRouter.post('/jugador/cambiar-estado/:id', requireLogin, comprobarJugador(true), async (req, res) => {
     try {
         const { tipo } = req.body; 
         const jugador = await Jugador.findById(req.params.id);
+
+        if (!jugador) return res.status(404).json({ success: false, error: 'Jugador no encontrado' });
 
         if (tipo === 'transferible') {
             jugador.mercado.transferible = !jugador.mercado.transferible;
@@ -91,10 +107,13 @@ jugadoresRouter.post('/jugador/cambiar-estado/:id', requireLogin, async (req, re
 });
 
 // Cambiar Dorsal
-jugadoresRouter.post('/jugador/cambiar-dorsal/:id', requireLogin, async (req, res) => {
+jugadoresRouter.post('/jugador/cambiar-dorsal/:id', requireLogin, comprobarJugador(true), async (req, res) => {
     try {
         const { dorsal } = req.body;
         const nuevoDorsal = parseInt(dorsal);
+        if (!Number.isInteger(nuevoDorsal) || nuevoDorsal < 1 || nuevoDorsal > 99) {
+            return res.status(400).json({ success: false, error: 'El dorsal debe estar entre 1 y 99' });
+        }
         const jugadorEditado = await Jugador.findById(req.params.id);
 
         if (!jugadorEditado) return res.status(404).json({ error: "Jugador no encontrado" });
