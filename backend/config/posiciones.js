@@ -2,10 +2,18 @@
 /**
  * FUENTE ÚNICA DE VERDAD del rating de un jugador.
  *  - RELEVANCIA[pos][grupo][i] ∈ [0,1]: cuánto importa cada atributo en cada posición.
- *  - calcularOverall(pos, atributos): media ponderada (peso = relevancia³). Es la "valoracion".
- *  - calibrar(...): ajusta atributos hasta que el overall coincida con un objetivo.
- * Tu motor de partidos puede (y debería) reutilizar calcularOverall para evaluar jugadores fuera de posición.
+ *  - calcularOverall(pos, atributos, perfil?): media ponderada (peso = relevancia³). Es la "valoracion".
+ *    Con `perfil`, la relevancia se ajusta por la jerarquía del arquetipo (AFINIDAD.OVR en balance.js).
+ *  - SISTEMA DE AFINIDAD: cada atributo es FIRMA, REFUERZO/NÚCLEO, FUNCIONAL o DEBILIDAD y vive en un rango relativo a la
+ *    media objetivo T. El calibrado al CA mueve un único desplazamiento sin sacar a nadie de su rango.
+ *  - objetivoBase / calibrar: API ANTIGUA (sin zonas). Se conserva por compatibilidad con herramientas.
+ *
+ * TOPES:
+ *  - Técnicos / mentales / portero: ≤ 94 con T ≤ 90 y ≤ 96 con T ≥ 91 (topeTecnico / techoAbsoluto).
+ *  - Físicos: ≤ 99, con curva de escasez.
  */
+const AFIN = require('./balance').AFINIDAD;
+
 const GRUPOS = {
   habilidad: ['regate', 'controlBalon', 'desmarques'],
   tiro: ['definicion', 'potenciaTiro', 'tiroLejano', 'lanzamientoFaltas', 'lanzamientoPenaltis', 'remateCabeza'],
@@ -73,48 +81,240 @@ const ATRIBUTOS = [];
 for (const [g, ns] of Object.entries(GRUPOS)) ns.forEach((n, i) => ATRIBUTOS.push({ g, n, i, key: `${g}.${n}` }));
 
 const peso = (r) => r * r * r;   // el overall lo deciden sobre todo los atributos clave (r alto)
+const acotar = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
 
-function calcularOverall(pos, atributos) {
-  const rel = RELEVANCIA[pos];
+// ───────────────────────── OVERALL (ponderado por posición y, opcionalmente, por perfil) ─────────────────────────
+const _pesosPerfil = new Map();
+
+/** Busca el arquetipo `perfil` (id u objeto) dentro de los de `pos`. null si no pertenece a esa posición. */
+function arquetipoDe(pos, perfil) {
+  if (!perfil) return null;
+  const { ARQUETIPOS } = require('./arquetipos');   // require perezoso: arquetipos.js requiere este módulo
+  const id = typeof perfil === 'string' ? perfil : perfil.id;
+  return (ARQUETIPOS[pos] || []).find((a) => a.id === id) || null;
+}
+
+/** Relevancia efectiva de un atributo para (posición, nivel que le da el perfil). Los mentales no cambian. */
+function relevanciaEfectiva(pos, g, i, nivel) {
+  const r = RELEVANCIA[pos][g][i];
+  const O = AFIN.OVR;
+  if (!nivel || g === 'mental' || !O.PONDERAR_PERFIL) return r;
+  let e = r;
+  if (nivel === 'firma') e = Math.max(r, O.FIRMA_MIN);
+  else if (nivel === 'refuerzo') e = Math.max(r, O.REFUERZO_MIN);
+  else if (nivel === 'rebajado') e = Math.min(r, O.REBAJADO_MAX);
+  else if (nivel === 'debil') e = Math.min(r, O.DEBIL_MAX);
+  if (pos === 'POR' && g !== 'portero' && e > r) e = Math.max(r, Math.min(e, O.POR_CAMPO_MAX));
+  return e;
+}
+
+/** Pesos (r³) en el orden de ATRIBUTOS. Cacheados por posición + perfil. */
+function pesosOverall(pos, perfil = null) {
+  const arq = AFIN.OVR.PONDERAR_PERFIL ? arquetipoDe(pos, perfil) : null;
+  const clave = `${pos}|${arq ? arq.id : ''}`;
+  let w = _pesosPerfil.get(clave);
+  if (!w) {
+    w = ATRIBUTOS.map(({ g, i, key }) => peso(relevanciaEfectiva(pos, g, i, arq && arq.niveles[key])));
+    _pesosPerfil.set(clave, w);
+  }
+  return w;
+}
+
+/**
+ * Sin `perfil` se comporta como siempre (solo posición). Con `perfil` (jugador.perfil) pondera lo que el rol le pide.
+ * Si el perfil no pertenece a `pos` (posición secundaria distinta), se usa solo la posición.
+ */
+function calcularOverall(pos, atributos, perfil = null) {
+  const w = pesosOverall(pos, perfil);
   let num = 0, den = 0;
-  for (const { g, n, i } of ATRIBUTOS) {
-    const w = peso(rel[g][i]);
-    if (w <= 0) continue;
-    num += w * atributos[g][n]; den += w;
+  for (let k = 0; k < ATRIBUTOS.length; k++) {
+    if (w[k] <= 0) continue;
+    const { g, n } = ATRIBUTOS[k];
+    num += w[k] * atributos[g][n]; den += w[k];
   }
   return num / den;
 }
 
+/** Valoración de un jugador guardado, respetando el modelo con el que se generó (partidas antiguas: solo posición). */
+function overallDeJugador(jugador, pos = jugador.posicionPrincipal) {
+  return calcularOverall(pos, jugador.atributos, jugador.modeloAtributos >= 2 ? jugador.perfil : null);
+}
+
+// ───────────────────────── TOPES Y CURVAS DE ESCASEZ ─────────────────────────
+const TOPES = { tecnico: AFIN.TECHO.ABSOLUTO, fisico: 99 };
+
+/** Techo absoluto de un atributo técnico para un jugador de media T (incluida la experiencia). */
+const techoAbsoluto = (T) => (T >= AFIN.TECHO.CA_ELITE ? AFIN.TECHO.ABSOLUTO : AFIN.TECHO.NORMAL);
+
+/** Techo "natural" de un atributo técnico/mental/portero para un jugador de media T. T=85 → 91; T=90 → 94; T≥91 → 96. */
+function topeTecnico(T) {
+  return Math.min(techoAbsoluto(T), T + AFIN.TECHO.SOBRE_T);
+}
+
+/** Compresión suave por encima de (techo-5): sigue creciendo pero con rendimientos decrecientes y nunca supera el techo. */
+function comprimirTecnico(v, T) {
+  const top = topeTecnico(T), knee = top - 5, h = top - knee;
+  if (v <= knee) return v;
+  return knee + h * (1 - Math.exp(-(v - knee) / h));
+}
+
+/** Escasez física: lineal hasta KNEE; después cada punto vale PEND; por encima de SUAVE, asintótica hacia 99. */
+function comprimirFisico(v) {
+  const { KNEE, PEND, SUAVE } = AFIN.ESCASEZ_FISICA;
+  if (v <= KNEE) return v;
+  const w = KNEE + (v - KNEE) * PEND;
+  if (w <= SUAVE) return w;
+  const h = TOPES.fisico - SUAVE;
+  return SUAVE + h * (1 - Math.exp(-(w - SUAVE) / h));
+}
+
+// ═════════════════════ SISTEMA DE AFINIDAD: FIRMA / NÚCLEO / FUNCIONAL / DEBILIDAD ═════════════════════
+
 /**
- * Ajusta los atributos NO mentales (los mentales vienen de la personalidad) hasta que
- * calcularOverall(pos) ≈ objetivo. Los atributos más relevantes absorben más del ajuste.
+ * Nivel de un atributo para (posición + perfil).
+ *  - nivel: lo que dice el perfil ('firma' | 'refuerzo' | 'rebajado' | 'debil' | null).
+ *  - mod: ajuste fino en puntos (arquetipo.ajustes), desplaza el valor dentro de la zona.
+ *  - completo: las debilidades pasan a ser "suaves".
+ * Devuelve { tier, u } con tier ∈ firma|refuerzo|nucleo|funcional|debil|suave y u ∈ [0,1] = posición dentro de la zona.
  */
-function calibrar(pos, atributos, objetivo, { maxAttr = 99, iteraciones = 10 } = {}) {
-  const rel = RELEVANCIA[pos];
-  const FACTOR_FISICO = 0.25;
-  const f = (g) => (g === 'fisico' ? FACTOR_FISICO : 1);
-  const techoNoFisico = objetivo >= 90 ? maxAttr : Math.min(maxAttr, Math.max(85, Math.round(objetivo + 7)));
+function clasificarAfinidad(pos, g, i, mod = 0, completo = false, nivel = null) {
+  const U = AFIN.UMBRAL;
+  const r = RELEVANCIA[pos][g][i];
+  let tier = r >= U.NUCLEO ? 'nucleo' : r >= U.FUNCIONAL ? 'funcional' : 'debil';
+  if (nivel === 'firma' || nivel === 'refuerzo' || nivel === 'debil') tier = nivel;
+  else if (nivel === 'rebajado' && tier === 'nucleo') tier = 'funcional';
+  const Z_ = AFIN.POSICION_EN_ZONA;
+  const enZona = (z, rel) => z.base + z.pend * acotar(rel, 0, 1);
+  let u = Z_.medio;
+  if (tier === 'nucleo') u = enZona(Z_.nucleo, (r - U.NUCLEO) / (1 - U.NUCLEO));
+  else if (tier === 'funcional' && nivel !== 'rebajado') u = enZona(Z_.funcional, (r - U.FUNCIONAL) / (U.NUCLEO - U.FUNCIONAL));
+  else if (tier === 'debil') u = enZona(Z_.debil, r / U.FUNCIONAL);
+  if (completo && tier === 'debil') tier = 'suave';
+  return { tier, u: acotar(u + mod / AFIN.DIV_MOD, 0, 1) };
+}
 
-  let W = 0, N = 0;
-  for (const { g, i } of ATRIBUTOS) {
-    const r = rel[g][i];
-    W += peso(r);
-    if (g !== 'mental') N += peso(r) * (0.35 + r) * f(g);
-  }
-  const norma = N / W;
-
-  for (let k = 0; k < iteraciones; k++) {
-    const d = objetivo - calcularOverall(pos, atributos);
-    if (Math.abs(d) < 0.2) break;
-    for (const { g, n, i } of ATRIBUTOS) {
-      if (g === 'mental') continue;
-      const r = rel[g][i];
-      if (peso(r) <= 0) continue;
-      const tope = g === 'fisico' ? maxAttr : (r >= 0.85 && objetivo >= 90 ? maxAttr : techoNoFisico);
-      atributos[g][n] = Math.min(tope, Math.max(1, atributos[g][n] + (d * (0.35 + r) * f(g)) / norma));
+/** Rangos absolutos [min,max] de cada nivel para una media T y un grupo de atributos. */
+function rangosAfinidad(pos, g, T) {
+  const tabla = g === 'fisico' ? AFIN.RANGOS.FISICO : pos !== 'POR' ? AFIN.RANGOS.TECNICO : g === 'portero' ? AFIN.RANGOS.PORTERO : AFIN.RANGOS.POR_CAMPO;
+  const salida = {};
+  for (const [nivel, cfg] of Object.entries(tabla)) {
+    let [a, b] = cfg.f ? cfg.f.map((f) => f * T) : cfg.d.map((d) => T + d);
+    if (g !== 'fisico') {
+      // El techo natural comprime la zona alta: la firma sigue por encima del resto aunque T esté cerca de 96.
+      b = Math.min(b, topeTecnico(T));
+      a = Math.min(a, b - 2);
     }
+    salida[nivel] = [Math.max(AFIN.SUELO, a), Math.max(AFIN.SUELO + 1, b)];
   }
+  return salida;
+}
+
+/** Valor central y límites entre los que puede moverse el atributo (ruido / calibrado / edad). */
+function valorAfinidad({ tier, u }, rg) {
+  const [min, max] = rg[tier];
+  return { tier, centro: lerp(min, max, u), min, max };
+}
+
+/**
+ * Calibra los atributos NO mentales hasta que calcularOverall(pos, perfil) ≈ objetivo, sin sacar ninguno de su zona.
+ * items: [{g, n, i, raw, min, max, sens, techo}] — `min/max` ya desplazados por la edad.
+ * Bisección sobre UN desplazamiento s. Como cada atributo está enjaulado, subir o bajar la media nunca rompe la jerarquía:
+ * Si las zonas no dan para llegar se abre RESCATE_MAX el techo de los `rescatable`; si ni así, se acepta el déficit.
+ */
+function calibrarAfinidad(pos, atributos, items, objetivo, T = objetivo, perfil = null) {
+  const pesos = pesosOverall(pos, perfil);
+  const porClave = new Map(ATRIBUTOS.map((a, k) => [a.key, pesos[k]]));
+  let fijoN = 0, fijoD = 0;
+  ATRIBUTOS.forEach(({ g, n }, k) => {
+    if (g === 'mental' && pesos[k] > 0) { fijoN += pesos[k] * atributos[g][n]; fijoD += pesos[k]; }
+  });
+  const w = items.map((it) => porClave.get(`${it.g}.${it.n}`));
+  let extra = 0;                             // holgura de rescate (solo si las zonas no alcanzan el objetivo)
+  const obs = (it, s) => {
+    const v = acotar(it.raw + s * it.sens, it.min, it.rescatable ? it.max + extra : it.max);
+    return it.g === 'fisico' ? acotar(comprimirFisico(v), 1, TOPES.fisico) : acotar(v, 1, it.techo ?? topeTecnico(T));
+  };
+  const overall = (s) => {
+    let num = fijoN, den = fijoD;
+    for (let k = 0; k < items.length; k++) if (w[k] > 0) { num += w[k] * obs(items[k], s); den += w[k]; }
+    return num / den;
+  };
+  let lo = -80, hi = 80, s;
+  if (overall(lo) > objetivo) s = lo;
+  else if (overall(hi) < objetivo) {
+    s = hi;
+    let a = 0, b = AFIN.RESCATE_MAX;
+    for (let k = 0; k < 20; k++) { extra = (a + b) / 2; if (overall(s) < objetivo) a = extra; else b = extra; }
+    extra = b;
+  } else {
+    for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (overall(mid) < objetivo) lo = mid; else hi = mid; }
+    s = (lo + hi) / 2;
+  }
+  for (const it of items) atributos[it.g][it.n] = obs(it, s);
   return atributos;
 }
 
-module.exports = { GRUPOS, CLUSTER, RELEVANCIA, POSICIONES, LADO, AFINIDADES, ATRIBUTOS, calcularOverall, calibrar };
+// ───────────────────────── API ANTIGUA (compatibilidad) ─────────────────────────
+// valor_k = T + AMP(T)·kg·(r_k − c): los atributos clave quedan ~T+5, los irrelevantes ~T−25, y la media ponderada = T.
+const AMP = (T) => 0.26 * T + 5;
+const KG_FISICO = 0.55;              // lo físico se separa menos de T que lo técnico
+const _centro = {};
+function centroRelevancia(pos) {
+  if (_centro[pos] !== undefined) return _centro[pos];
+  const rel = RELEVANCIA[pos];
+  let a = 0, b = 0;
+  for (const { g, i } of ATRIBUTOS) {
+    if (g === 'mental') continue;
+    const r = rel[g][i], w = peso(r) * (g === 'fisico' ? KG_FISICO : 1);
+    a += w * r; b += w;
+  }
+  return (_centro[pos] = a / b);
+}
+
+/** (Antiguo) Valor de partida de un atributo no mental para una media T. El generador de jugadores ya usa valorAfinidad. */
+function objetivoBase(pos, g, i, T) {
+  const r = RELEVANCIA[pos][g][i];
+  const k = g === 'fisico' ? KG_FISICO : 1;
+  const v = T + AMP(T) * k * (r - centroRelevancia(pos));
+  if (pos === 'POR' && g !== 'portero' && g !== 'fisico' && r < 0.2) return Math.max(8, v * 0.6);
+  const suelo = g === 'fisico' ? 0.45 * T + 8 : 0.38 * T + 12;
+  return Math.max(v, suelo);
+}
+
+/** (Antiguo) Calibrado por desplazamiento único, sin zonas de afinidad. Ver calibrarAfinidad para el sistema nuevo. */
+function calibrar(pos, atributos, objetivo, { maxAttr = TOPES.fisico, suave = false, T = objetivo } = {}) {
+  const rel = RELEVANCIA[pos];
+  let fijoN = 0, fijoD = 0;
+  const items = [];
+  for (const { g, n, i } of ATRIBUTOS) {
+    const r = rel[g][i], w = peso(r);
+    if (w <= 0) continue;
+    if (g === 'mental') { fijoN += w * atributos[g][n]; fijoD += w; continue; }
+    items.push({ g, n, w, raw: atributos[g][n], u: (0.6 + 0.4 * r) * (g === 'fisico' ? 0.25 : 1) });
+  }
+  const tope = (g) => (g === 'fisico' ? Math.min(maxAttr, TOPES.fisico) : Math.min(maxAttr, TOPES.tecnico));
+  const obs = (it, s) => {
+    let v = it.raw + s * it.u;
+    if (suave) v = it.g === 'fisico' ? comprimirFisico(v) : comprimirTecnico(v, T);
+    return acotar(v, 1, tope(it.g));
+  };
+  const overall = (s) => {
+    let num = fijoN, den = fijoD;
+    for (const it of items) { num += it.w * obs(it, s); den += it.w; }
+    return num / den;
+  };
+  let lo = -90, hi = 90;
+  if (overall(lo) > objetivo) hi = lo;
+  else if (overall(hi) < objetivo) lo = hi;
+  else for (let k = 0; k < 34; k++) { const mid = (lo + hi) / 2; if (overall(mid) < objetivo) lo = mid; else hi = mid; }
+  const s = (lo + hi) / 2;
+  for (const it of items) atributos[it.g][it.n] = obs(it, s);
+  return atributos;
+}
+
+module.exports = {
+  GRUPOS, CLUSTER, RELEVANCIA, POSICIONES, LADO, AFINIDADES, ATRIBUTOS, TOPES,
+  calcularOverall, overallDeJugador, pesosOverall, relevanciaEfectiva, arquetipoDe, techoAbsoluto, calibrar, objetivoBase, topeTecnico, comprimirTecnico, comprimirFisico,
+  clasificarAfinidad, rangosAfinidad, valorAfinidad, calibrarAfinidad
+};

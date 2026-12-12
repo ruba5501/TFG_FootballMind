@@ -1,6 +1,6 @@
 INFORME DE BALANCE
 ==================
-semilla: fm-web-2026-v1 | clubes: 513 (505 no filiales, 8 filiales)
+semilla: fm-web-2026-v1 | clubes: 513 (505 no filiales, 8 filiales) + 497 canteras virtuales
 
 RESUMEN POR LIGA (M€ por temporada)
 esp-1    n= 20  rep 70-92 (media 79)  pop media 80  ingresos media   264.3M  salarios media   174.2M  fichajes max    91.0M min    11.5M

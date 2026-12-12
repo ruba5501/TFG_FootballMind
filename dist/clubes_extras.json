@@ -10237,5 +10237,7502 @@
     "statsTemporada": [],
     "listaObjetivos": [],
     "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-brujas-kv-cantera",
+    "nombre": "Club Brujas KV Cantera",
+    "ciudad": "Brugge",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Jan Breydelstadion",
+    "esFilial": true,
+    "clubMatriz": "Club Brujas KV",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 60,
+    "popularidad": 58,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "galatasaray-cantera",
+    "nombre": "Galatasaray Cantera",
+    "ciudad": "İstanbul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Ali Sami Yen Spor Kompleksi RAMS Park",
+    "esFilial": true,
+    "clubMatriz": "Galatasaray",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 64,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "sk-slavia-praga-cantera",
+    "nombre": "SK Slavia Praga Cantera",
+    "ciudad": "Praha",
+    "pais": "República Checa",
+    "federacion": "República Checa",
+    "estadio": "Fortuna Arena",
+    "esFilial": true,
+    "clubMatriz": "SK Slavia Praga",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 57,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "celtic-fc-cantera",
+    "nombre": "Celtic FC Cantera",
+    "ciudad": "Glasgow",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Celtic Park",
+    "esFilial": true,
+    "clubMatriz": "Celtic FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 56,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "bsc-young-boys-cantera",
+    "nombre": "BSC Young Boys Cantera",
+    "ciudad": "Bern",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stadion Wankdorf",
+    "esFilial": true,
+    "clubMatriz": "BSC Young Boys",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 51,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "shakhtar-donetsk-cantera",
+    "nombre": "Shakhtar Donetsk Cantera",
+    "ciudad": "Shchaslyve village",
+    "pais": "Ucrania",
+    "federacion": "Ucrania",
+    "estadio": "Arena Lviv",
+    "esFilial": true,
+    "clubMatriz": "Shakhtar Donetsk",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 54,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "red-bull-salzburgo-cantera",
+    "nombre": "Red Bull Salzburgo Cantera",
+    "ciudad": "Wals-Siezenheim",
+    "pais": "Austria",
+    "federacion": "Austria",
+    "estadio": "Red Bull Arena Salzburg",
+    "esFilial": true,
+    "clubMatriz": "Red Bull Salzburgo",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 55,
+    "popularidad": 55,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "estrella-roja-de-belgrado-cantera",
+    "nombre": "Estrella Roja de Belgrado Cantera",
+    "ciudad": "Belgrade",
+    "pais": "Serbia",
+    "federacion": "Serbia",
+    "estadio": "Rajko Mitić",
+    "esFilial": true,
+    "clubMatriz": "Estrella Roja de Belgrado",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 57,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "gnk-dinamo-zagreb-cantera",
+    "nombre": "GNK Dinamo Zagreb Cantera",
+    "ciudad": "Zagreb",
+    "pais": "Croacia",
+    "federacion": "Croacia",
+    "estadio": "Maksimir",
+    "esFilial": true,
+    "clubMatriz": "GNK Dinamo Zagreb",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 57,
+    "popularidad": 59,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "olympiacos-el-pireo-cantera",
+    "nombre": "Olympiacos El Pireo Cantera",
+    "ciudad": "Piraeus",
+    "pais": "Grecia",
+    "federacion": "Grecia",
+    "estadio": "Stadio Georgios Karaiskakis",
+    "esFilial": true,
+    "clubMatriz": "Olympiacos El Pireo",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 56,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "rsc-anderlecht-cantera",
+    "nombre": "RSC Anderlecht Cantera",
+    "ciudad": "Anderlecht",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Lotto Park",
+    "esFilial": true,
+    "clubMatriz": "RSC Anderlecht",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fenerbahce-cantera",
+    "nombre": "Fenerbahce Cantera",
+    "ciudad": "İstanbul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Chobani Stadyumu FB Şükrü Saracoğlu Spor Kompleksi",
+    "esFilial": true,
+    "clubMatriz": "Fenerbahce",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "TIKI-TAKA"
+    },
+    "reputacion": 62,
+    "popularidad": 56,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "sk-sturm-graz-cantera",
+    "nombre": "SK Sturm Graz Cantera",
+    "ciudad": "Graz",
+    "pais": "Austria",
+    "federacion": "Austria",
+    "estadio": "Merkur Arena",
+    "esFilial": true,
+    "clubMatriz": "SK Sturm Graz",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 57,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "rangers-fc-cantera",
+    "nombre": "Rangers FC Cantera",
+    "ciudad": "Glasgow",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Ibrox Stadium",
+    "esFilial": true,
+    "clubMatriz": "Rangers FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 63,
+    "popularidad": 58,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-viktoria-plzen-cantera",
+    "nombre": "FC Viktoria Plzen Cantera",
+    "ciudad": "Pilsen",
+    "pais": "República Checa",
+    "federacion": "República Checa",
+    "estadio": "Doosan Aréna",
+    "esFilial": true,
+    "clubMatriz": "FC Viktoria Plzen",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 55,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "paok-de-salonica-fc-cantera",
+    "nombre": "PAOK de Salónica FC Cantera",
+    "ciudad": "Thessaloniki",
+    "pais": "Grecia",
+    "federacion": "Grecia",
+    "estadio": "Toumba Stadium",
+    "esFilial": true,
+    "clubMatriz": "PAOK de Salónica FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 53,
+    "popularidad": 55,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fcsb-cantera",
+    "nombre": "FCSB Cantera",
+    "ciudad": "Bucharest",
+    "pais": "Rumania",
+    "federacion": "Rumania",
+    "estadio": "Arena Națională",
+    "esFilial": true,
+    "clubMatriz": "FCSB",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 63,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-midtjylland-cantera",
+    "nombre": "FC Midtjylland Cantera",
+    "ciudad": "Herning",
+    "pais": "Dinamarca",
+    "federacion": "Dinamarca",
+    "estadio": "MCH Arena",
+    "esFilial": true,
+    "clubMatriz": "FC Midtjylland",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 49,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fk-bod-glimt-cantera",
+    "nombre": "FK Bodø/Glimt Cantera",
+    "ciudad": "Bodø",
+    "pais": "Noruega",
+    "federacion": "Noruega",
+    "estadio": "Aspmyra Stadion",
+    "esFilial": true,
+    "clubMatriz": "FK Bodø/Glimt",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 58,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ferencvaros-tc-cantera",
+    "nombre": "Ferencváros TC Cantera",
+    "ciudad": "Budapest",
+    "pais": "Hungría",
+    "federacion": "Hungría",
+    "estadio": "Groupama Aréna",
+    "esFilial": true,
+    "clubMatriz": "Ferencváros TC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 54,
+    "popularidad": 55,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "maccabi-tel-aviv-cantera",
+    "nombre": "Maccabi Tel Aviv Cantera",
+    "ciudad": "Tel-Aviv",
+    "pais": "Israel",
+    "federacion": "Israel",
+    "estadio": "Bloomfield",
+    "esFilial": true,
+    "clubMatriz": "Maccabi Tel Aviv",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 66,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 5,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ludogorets-razgrad-cantera",
+    "nombre": "Ludogorets Razgrad Cantera",
+    "ciudad": "Razgrad",
+    "pais": "Bulgaria",
+    "federacion": "Bulgaria",
+    "estadio": "Huvepharma Arena",
+    "esFilial": true,
+    "clubMatriz": "Ludogorets Razgrad",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 51,
+    "popularidad": 55,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "malmoe-ff-cantera",
+    "nombre": "Malmoe FF Cantera",
+    "ciudad": "Malmö",
+    "pais": "Suecia",
+    "federacion": "Suecia",
+    "estadio": "Eleda Stadion",
+    "esFilial": true,
+    "clubMatriz": "Malmoe FF",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 62,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "qarabag-fk-cantera",
+    "nombre": "Qarabağ FK Cantera",
+    "ciudad": "Agdam",
+    "pais": "Azerbaiyán",
+    "federacion": "Azerbaiyán",
+    "estadio": "Azersun Arena",
+    "esFilial": true,
+    "clubMatriz": "Qarabağ FK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 55,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-sheriff-tiraspol-cantera",
+    "nombre": "FC Sheriff Tiraspol Cantera",
+    "ciudad": "Tiraspol",
+    "pais": "Moldavia",
+    "federacion": "Moldavia",
+    "estadio": "Sheriff Main Arena",
+    "esFilial": true,
+    "clubMatriz": "FC Sheriff Tiraspol",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 56,
+    "popularidad": 55,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "servette-fc-cantera",
+    "nombre": "Servette FC Cantera",
+    "ciudad": "Carouge",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stade de Genève",
+    "esFilial": true,
+    "clubMatriz": "Servette FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 48,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-basilea-cantera",
+    "nombre": "FC Basilea Cantera",
+    "ciudad": "Basel",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "St. Jakob-Park",
+    "esFilial": true,
+    "clubMatriz": "FC Basilea",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 54,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ac-sparta-praga-cantera",
+    "nombre": "AC Sparta Praga Cantera",
+    "ciudad": "Praha",
+    "pais": "República Checa",
+    "federacion": "República Checa",
+    "estadio": "epet Arena",
+    "esFilial": true,
+    "clubMatriz": "AC Sparta Praga",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 64,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "molde-fk-cantera",
+    "nombre": "Molde FK Cantera",
+    "ciudad": "Molde",
+    "pais": "Noruega",
+    "federacion": "Noruega",
+    "estadio": "Aker Stadion",
+    "esFilial": true,
+    "clubMatriz": "Molde FK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "TIKI-TAKA"
+    },
+    "reputacion": 56,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "krc-genk-cantera",
+    "nombre": "KRC Genk Cantera",
+    "ciudad": "Genk",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Cegeka Arena",
+    "esFilial": true,
+    "clubMatriz": "KRC Genk",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 55,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "legia-de-varsovia-cantera",
+    "nombre": "Legia de Varsovia Cantera",
+    "ciudad": "Warszawa",
+    "pais": "Polonia",
+    "federacion": "Polonia",
+    "estadio": "Stadion Miejski im. Marszałka Józefa Piłsudskiego",
+    "esFilial": true,
+    "clubMatriz": "Legia de Varsovia",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 53,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "lask-cantera",
+    "nombre": "LASK Cantera",
+    "ciudad": "Pasching",
+    "pais": "Austria",
+    "federacion": "Austria",
+    "estadio": "Raiffeisen Arena",
+    "esFilial": true,
+    "clubMatriz": "LASK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 56,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "omonia-nicosia-cantera",
+    "nombre": "Omonia Nicosia Cantera",
+    "ciudad": "Nicosia",
+    "pais": "Chipre",
+    "federacion": "Chipre",
+    "estadio": "GSP Stadium",
+    "esFilial": true,
+    "clubMatriz": "Omonia Nicosia",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 51,
+    "popularidad": 49,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "slovan-bratislava-cantera",
+    "nombre": "Slovan Bratislava Cantera",
+    "ciudad": "Bratislava",
+    "pais": "Eslovaquia",
+    "federacion": "Eslovaquia",
+    "estadio": "NFS - Tehelné Pole",
+    "esFilial": true,
+    "clubMatriz": "Slovan Bratislava",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 52,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "lech-poznan-cantera",
+    "nombre": "Lech Poznan Cantera",
+    "ciudad": "Poznań",
+    "pais": "Polonia",
+    "federacion": "Polonia",
+    "estadio": "Enea Poznań",
+    "esFilial": true,
+    "clubMatriz": "Lech Poznan",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 53,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kuopion-palloseura-cantera",
+    "nombre": "Kuopion Palloseura Cantera",
+    "ciudad": "Kuopio",
+    "pais": "Finlandia",
+    "federacion": "Finlandia",
+    "estadio": "Väre Areena",
+    "esFilial": true,
+    "clubMatriz": "Kuopion Palloseura",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 55,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "hsk-zrinjski-mostar-cantera",
+    "nombre": "HSK Zrinjski Mostar Cantera",
+    "ciudad": "Mostar",
+    "pais": "Bosnia y Herzegovina",
+    "federacion": "Bosnia y Herzegovina",
+    "estadio": "Bijeli Brijeg",
+    "esFilial": true,
+    "clubMatriz": "HSK Zrinjski Mostar",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 55,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "shamrock-rovers-cantera",
+    "nombre": "Shamrock Rovers Cantera",
+    "ciudad": "Dublin",
+    "pais": "Irlanda",
+    "federacion": "Irlanda",
+    "estadio": "Tallaght Stadium",
+    "esFilial": true,
+    "clubMatriz": "Shamrock Rovers",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 60,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "aberdeen-fc-cantera",
+    "nombre": "Aberdeen FC Cantera",
+    "ciudad": "Aberdeen",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Pittodrie Stadium",
+    "esFilial": true,
+    "clubMatriz": "Aberdeen FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 56,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-noah-yerevan-cantera",
+    "nombre": "FC Noah Yerevan Cantera",
+    "ciudad": "Yerevan",
+    "pais": "Armenia",
+    "federacion": "Armenia",
+    "estadio": "Abovyan City Stadium",
+    "esFilial": true,
+    "clubMatriz": "FC Noah Yerevan",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 59,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "lincoln-red-imps-fc-cantera",
+    "nombre": "Lincoln Red Imps FC Cantera",
+    "ciudad": "Gibraltar",
+    "pais": "Gibraltar",
+    "federacion": "Gibraltar",
+    "estadio": "Victoria Stadium",
+    "esFilial": true,
+    "clubMatriz": "Lincoln Red Imps FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 53,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "hnk-rijeka-cantera",
+    "nombre": "HNK Rijeka Cantera",
+    "ciudad": "Rijeka",
+    "pais": "Croacia",
+    "federacion": "Croacia",
+    "estadio": "Stadion Rujevica",
+    "esFilial": true,
+    "clubMatriz": "HNK Rijeka",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 53,
+    "popularidad": 49,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "nk-celje-cantera",
+    "nombre": "NK Celje Cantera",
+    "ciudad": "Celje",
+    "pais": "Eslovenia",
+    "federacion": "Eslovenia",
+    "estadio": "Stadion Z'dežele",
+    "esFilial": true,
+    "clubMatriz": "NK Celje",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 59,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "aek-larnaca-cantera",
+    "nombre": "AEK Larnaca Cantera",
+    "ciudad": "Larnaca",
+    "pais": "Chipre",
+    "federacion": "Chipre",
+    "estadio": "AEK Arena - Georgios Karapatakis",
+    "esFilial": true,
+    "clubMatriz": "AEK Larnaca",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 56,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "jagiellonia-bia-ystok-cantera",
+    "nombre": "Jagiellonia Białystok Cantera",
+    "ciudad": "Białystok",
+    "pais": "Polonia",
+    "federacion": "Polonia",
+    "estadio": "Chorten Arena",
+    "esFilial": true,
+    "clubMatriz": "Jagiellonia Białystok",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 50,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "bk-hacken-cantera",
+    "nombre": "BK Häcken Cantera",
+    "ciudad": "Göteborg",
+    "pais": "Suecia",
+    "federacion": "Suecia",
+    "estadio": "Bravida Arena",
+    "esFilial": true,
+    "clubMatriz": "BK Häcken",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 51,
+    "popularidad": 49,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-pyunik-yerevan-cantera",
+    "nombre": "FC Pyunik Yerevan Cantera",
+    "ciudad": "Yerevan",
+    "pais": "Armenia",
+    "federacion": "Armenia",
+    "estadio": "Junior Sport Stadium",
+    "esFilial": true,
+    "clubMatriz": "FC Pyunik Yerevan",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 48,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fk-zalgiris-vilnius-cantera",
+    "nombre": "FK Zalgiris Vilnius Cantera",
+    "ciudad": "Vilnius",
+    "pais": "Lituania",
+    "federacion": "Lituania",
+    "estadio": "FK Žalgiris namų stadionas",
+    "esFilial": true,
+    "clubMatriz": "FK Zalgiris Vilnius",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 60,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-astana-cantera",
+    "nombre": "FC Astana Cantera",
+    "ciudad": "Nur-Sultan ",
+    "pais": "Kazajistán",
+    "federacion": "Kazajistán",
+    "estadio": "Astana Arena",
+    "esFilial": true,
+    "clubMatriz": "FC Astana",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 60,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kairat-almaty-cantera",
+    "nombre": "Kairat Almaty Cantera",
+    "ciudad": "Almaty",
+    "pais": "Kazajistán",
+    "federacion": "Kazajistán",
+    "estadio": "Almaty Ortalyk Stadion",
+    "esFilial": true,
+    "clubMatriz": "Kairat Almaty",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 59,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "nk-olimpija-ljubljana-cantera",
+    "nombre": "NK Olimpija Ljubljana Cantera",
+    "ciudad": "Ljubljana",
+    "pais": "Eslovenia",
+    "federacion": "Eslovenia",
+    "estadio": "Stadion Stožice",
+    "esFilial": true,
+    "clubMatriz": "NK Olimpija Ljubljana",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 49,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cfr-cluj-cantera",
+    "nombre": "CFR Cluj Cantera",
+    "ciudad": "Cluj-Napoca",
+    "pais": "Rumania",
+    "federacion": "Rumania",
+    "estadio": "Dr. Constantin Rădulescu",
+    "esFilial": true,
+    "clubMatriz": "CFR Cluj",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 63,
+    "popularidad": 49,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cska-sofia-cantera",
+    "nombre": "CSKA Sofia Cantera",
+    "ciudad": "Sofia",
+    "pais": "Bulgaria",
+    "federacion": "Bulgaria",
+    "estadio": "Vasil Levski",
+    "esFilial": true,
+    "clubMatriz": "CSKA Sofia",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 48,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "djurgardens-if-cantera",
+    "nombre": "Djurgårdens IF Cantera",
+    "ciudad": "Stockholm",
+    "pais": "Suecia",
+    "federacion": "Suecia",
+    "estadio": "3Arena",
+    "esFilial": true,
+    "clubMatriz": "Djurgårdens IF",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 48,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "riga-fc-cantera",
+    "nombre": "Riga FC Cantera",
+    "ciudad": "Riga",
+    "pais": "Letonia",
+    "federacion": "Letonia",
+    "estadio": "Skonto",
+    "esFilial": true,
+    "clubMatriz": "Riga FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "TIKI-TAKA"
+    },
+    "reputacion": 63,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ue-santa-coloma-cantera",
+    "nombre": "UE Santa Coloma Cantera",
+    "ciudad": "Andorra la Vella",
+    "pais": "Andorra",
+    "federacion": "Andorra",
+    "estadio": "Estadi Comunal",
+    "esFilial": true,
+    "clubMatriz": "UE Santa Coloma",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 48,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "the-new-saints-cantera",
+    "nombre": "The New Saints Cantera",
+    "ciudad": "Whittington",
+    "pais": "Gales",
+    "federacion": "Gales",
+    "estadio": "Park Hall",
+    "esFilial": true,
+    "clubMatriz": "The New Saints",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 50,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-drita-cantera",
+    "nombre": "FC Drita Cantera",
+    "ciudad": "Gjilan",
+    "pais": "Kosovo",
+    "federacion": "Kosovo",
+    "estadio": "Stadiumi me bari sintetik",
+    "esFilial": true,
+    "clubMatriz": "FC Drita",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "TIKI-TAKA"
+    },
+    "reputacion": 53,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-ballkani-cantera",
+    "nombre": "FC Ballkani Cantera",
+    "ciudad": "Suhareka",
+    "pais": "Kosovo",
+    "federacion": "Kosovo",
+    "estadio": "Stadiumi i qytetit të Suharekës",
+    "esFilial": true,
+    "clubMatriz": "FC Ballkani",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 54,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "vikingur-reykjavik-cantera",
+    "nombre": "Víkingur Reykjavík Cantera",
+    "ciudad": "Reykjavík",
+    "pais": "Islandia",
+    "federacion": "Islandia",
+    "estadio": "Víkingsvöllur",
+    "esFilial": true,
+    "clubMatriz": "Víkingur Reykjavík",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 52,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ki-klaksvik-cantera",
+    "nombre": "KÍ Klaksvík Cantera",
+    "ciudad": "Klaksvík",
+    "pais": "Islas Feroe",
+    "federacion": "Islas Feroe",
+    "estadio": "Við Djúpumýrar",
+    "esFilial": true,
+    "clubMatriz": "KÍ Klaksvík",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 54,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ca-penarol-cantera",
+    "nombre": "CA Peñarol Cantera",
+    "ciudad": "Montevideo",
+    "pais": "Uruguay",
+    "federacion": "Uruguay",
+    "estadio": "Campeón del Siglo",
+    "esFilial": true,
+    "clubMatriz": "CA Peñarol",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "TIKI-TAKA"
+    },
+    "reputacion": 59,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-nacional-cantera",
+    "nombre": "Club Nacional Cantera",
+    "ciudad": "Montevideo",
+    "pais": "Uruguay",
+    "federacion": "Uruguay",
+    "estadio": "Gran Parque Central",
+    "esFilial": true,
+    "clubMatriz": "Club Nacional",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "TIKI-TAKA"
+    },
+    "reputacion": 58,
+    "popularidad": 52,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "defensor-sporting-club-cantera",
+    "nombre": "Defensor Sporting Club Cantera",
+    "ciudad": "Montevideo",
+    "pais": "Uruguay",
+    "federacion": "Uruguay",
+    "estadio": "Estadio Luis Franzini",
+    "esFilial": true,
+    "clubMatriz": "Defensor Sporting Club",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 52,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "atletico-nacional-cantera",
+    "nombre": "Atlético Nacional Cantera",
+    "ciudad": "Medellín",
+    "pais": "Colombia",
+    "federacion": "Colombia",
+    "estadio": "Estadio Atanasio Girardot",
+    "esFilial": true,
+    "clubMatriz": "Atlético Nacional",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 54,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "millonarios-fc-cantera",
+    "nombre": "Millonarios FC Cantera",
+    "ciudad": "Bogotá",
+    "pais": "Colombia",
+    "federacion": "Colombia",
+    "estadio": "Estadio Nemesio Camacho",
+    "esFilial": true,
+    "clubMatriz": "Millonarios FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 53,
+    "popularidad": 56,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "junior-de-barranquilla-cantera",
+    "nombre": "Junior de Barranquilla Cantera",
+    "ciudad": "Barranquilla",
+    "pais": "Colombia",
+    "federacion": "Colombia",
+    "estadio": "Metropolitano Roberto Meléndez",
+    "esFilial": true,
+    "clubMatriz": "Junior de Barranquilla",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 54,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "csd-colo-colo-cantera",
+    "nombre": "CSD Colo-Colo Cantera",
+    "ciudad": "Santiago de Chile",
+    "pais": "Chile",
+    "federacion": "Chile",
+    "estadio": "Monumental David Arellano",
+    "esFilial": true,
+    "clubMatriz": "CSD Colo-Colo",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 56,
+    "popularidad": 59,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "universidad-de-chile-cantera",
+    "nombre": "Universidad de Chile Cantera",
+    "ciudad": "Santiago de Chile",
+    "pais": "Chile",
+    "federacion": "Chile",
+    "estadio": "Nacional Julio Martínez Prádanos",
+    "esFilial": true,
+    "clubMatriz": "Universidad de Chile",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 57,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cd-universidad-catolica-cantera",
+    "nombre": "CD Universidad Católica Cantera",
+    "ciudad": "Santiago de Chile",
+    "pais": "Chile",
+    "federacion": "Chile",
+    "estadio": "Claro Arena - San Carlos de Apoquindo",
+    "esFilial": true,
+    "clubMatriz": "CD Universidad Católica",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 58,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "independiente-del-valle-cantera",
+    "nombre": "Independiente del Valle Cantera",
+    "ciudad": "Sangolquí",
+    "pais": "Ecuador",
+    "federacion": "Ecuador",
+    "estadio": "Estadio Banco Guayaquil",
+    "esFilial": true,
+    "clubMatriz": "Independiente del Valle",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 53,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ldu-quito-cantera",
+    "nombre": "LDU Quito Cantera",
+    "ciudad": "Quito",
+    "pais": "Ecuador",
+    "federacion": "Ecuador",
+    "estadio": "Rodrigo Paz Delgado",
+    "esFilial": true,
+    "clubMatriz": "LDU Quito",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 52,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "barcelona-sc-guayaquil-cantera",
+    "nombre": "Barcelona SC Guayaquil Cantera",
+    "ciudad": "Guayaquil",
+    "pais": "Ecuador",
+    "federacion": "Ecuador",
+    "estadio": "Monumental Banco Pichincha",
+    "esFilial": true,
+    "clubMatriz": "Barcelona SC Guayaquil",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 59,
+    "popularidad": 52,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-cerro-porteno-cantera",
+    "nombre": "Club Cerro Porteño Cantera",
+    "ciudad": "Asunción",
+    "pais": "Paraguay",
+    "federacion": "Paraguay",
+    "estadio": "Estadio General Pablo Rojas",
+    "esFilial": true,
+    "clubMatriz": "Club Cerro Porteño",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 58,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-libertad-asuncion-cantera",
+    "nombre": "Club Libertad Asunción Cantera",
+    "ciudad": "Asunción",
+    "pais": "Paraguay",
+    "federacion": "Paraguay",
+    "estadio": "Estadio La Huerta",
+    "esFilial": true,
+    "clubMatriz": "Club Libertad Asunción",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 58,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-olimpia-asuncion-cantera",
+    "nombre": "Club Olimpia Asunción Cantera",
+    "ciudad": "Asunción",
+    "pais": "Paraguay",
+    "federacion": "Paraguay",
+    "estadio": "Estadio Ueno Osvaldo Dominguez Dibb",
+    "esFilial": true,
+    "clubMatriz": "Club Olimpia Asunción",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 57,
+    "popularidad": 54,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "universitario-de-deportes-cantera",
+    "nombre": "Universitario de Deportes Cantera",
+    "ciudad": "Lima",
+    "pais": "Perú",
+    "federacion": "Perú",
+    "estadio": "Estadio Monumental de Lima",
+    "esFilial": true,
+    "clubMatriz": "Universitario de Deportes",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 48,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-alianza-lima-cantera",
+    "nombre": "Club Alianza Lima Cantera",
+    "ciudad": "Lima",
+    "pais": "Perú",
+    "federacion": "Perú",
+    "estadio": "Estadio Alejandro Villanueva",
+    "esFilial": true,
+    "clubMatriz": "Club Alianza Lima",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "bolivar-la-paz-cantera",
+    "nombre": "Bolívar La Paz Cantera",
+    "ciudad": "La Paz",
+    "pais": "Bolivia",
+    "federacion": "Bolivia",
+    "estadio": "Estadio Hernando Siles",
+    "esFilial": true,
+    "clubMatriz": "Bolívar La Paz",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 51,
+    "popularidad": 52,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "the-strongest-la-paz-cantera",
+    "nombre": "The Strongest La Paz Cantera",
+    "ciudad": "La Paz",
+    "pais": "Bolivia",
+    "federacion": "Bolivia",
+    "estadio": "Estadio Hernando Siles",
+    "esFilial": true,
+    "clubMatriz": "The Strongest La Paz",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 48,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "independiente-santa-fe-cantera",
+    "nombre": "Independiente Santa Fe Cantera",
+    "ciudad": "Bogotá",
+    "pais": "Colombia",
+    "federacion": "Colombia",
+    "estadio": "Estadio Nemesio Camacho",
+    "esFilial": true,
+    "clubMatriz": "Independiente Santa Fe",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 53,
+    "popularidad": 43,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cd-america-de-cali-cantera",
+    "nombre": "CD América de Cali Cantera",
+    "ciudad": "Cali",
+    "pais": "Colombia",
+    "federacion": "Colombia",
+    "estadio": "Estadio Olímpico Pascual Guerrero",
+    "esFilial": true,
+    "clubMatriz": "CD América de Cali",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 58,
+    "popularidad": 52,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "deportes-tolima-cantera",
+    "nombre": "Deportes Tolima Cantera",
+    "ciudad": "Ibagué",
+    "pais": "Colombia",
+    "federacion": "Colombia",
+    "estadio": "Estadio Manuel Murillo Toro",
+    "esFilial": true,
+    "clubMatriz": "Deportes Tolima",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cs-emelec-cantera",
+    "nombre": "CS Emelec Cantera",
+    "ciudad": "Guayaquil",
+    "pais": "Ecuador",
+    "federacion": "Ecuador",
+    "estadio": "Estadio George Capwell",
+    "esFilial": true,
+    "clubMatriz": "CS Emelec",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 58,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cd-universidad-catolica-del-ecuador-cantera",
+    "nombre": "CD Universidad Católica del Ecuador Cantera",
+    "ciudad": "Quito",
+    "pais": "Ecuador",
+    "federacion": "Ecuador",
+    "estadio": "Olímpico Atahualpa",
+    "esFilial": true,
+    "clubMatriz": "CD Universidad Católica del Ecuador",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 55,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "orense-sc-cantera",
+    "nombre": "Orense SC Cantera",
+    "ciudad": "Quito",
+    "pais": "Ecuador",
+    "federacion": "Ecuador",
+    "estadio": "Estadio 9 de Mayo",
+    "esFilial": true,
+    "clubMatriz": "Orense SC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 52,
+    "popularidad": 43,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cd-palestino-cantera",
+    "nombre": "CD Palestino Cantera",
+    "ciudad": "Santiago",
+    "pais": "Chile",
+    "federacion": "Chile",
+    "estadio": "Municipal de La Cisterna",
+    "esFilial": true,
+    "clubMatriz": "CD Palestino",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 52,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "coquimbo-unido-cantera",
+    "nombre": "Coquimbo Unido Cantera",
+    "ciudad": "Coquimbo",
+    "pais": "Chile",
+    "federacion": "Chile",
+    "estadio": "Francisco Sánchez Rumoroso",
+    "esFilial": true,
+    "clubMatriz": "Coquimbo Unido",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 54,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cd-everton-cantera",
+    "nombre": "CD Everton Cantera",
+    "ciudad": "Viña del Mar",
+    "pais": "Chile",
+    "federacion": "Chile",
+    "estadio": "Sausalito",
+    "esFilial": true,
+    "clubMatriz": "CD Everton",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 52,
+    "popularidad": 44,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-guarani-cantera",
+    "nombre": "Club Guaraní Cantera",
+    "ciudad": "Asunción",
+    "pais": "Paraguay",
+    "federacion": "Paraguay",
+    "estadio": "Estadio Rogelio Livieres",
+    "esFilial": true,
+    "clubMatriz": "Club Guaraní",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 56,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-nacional-asuncion-cantera",
+    "nombre": "Club Nacional Asunción Cantera",
+    "ciudad": "Asunción",
+    "pais": "Paraguay",
+    "federacion": "Paraguay",
+    "estadio": "Estadio Arsenio Erico",
+    "esFilial": true,
+    "clubMatriz": "Club Nacional Asunción",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 51,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "sportivo-luqueno-cantera",
+    "nombre": "Sportivo Luqueño Cantera",
+    "ciudad": "Luque",
+    "pais": "Paraguay",
+    "federacion": "Paraguay",
+    "estadio": "Estadio Feliciano Cáceres",
+    "esFilial": true,
+    "clubMatriz": "Sportivo Luqueño",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 56,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-sporting-cristal-cantera",
+    "nombre": "Club Sporting Cristal Cantera",
+    "ciudad": "Lima",
+    "pais": "Perú",
+    "federacion": "Perú",
+    "estadio": "Estadio Alberto Gallardo",
+    "esFilial": true,
+    "clubMatriz": "Club Sporting Cristal",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 44,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fbc-melgar-cantera",
+    "nombre": "FBC Melgar Cantera",
+    "ciudad": "Arequipa",
+    "pais": "Perú",
+    "federacion": "Perú",
+    "estadio": "Estadio Monumental de la UNSA",
+    "esFilial": true,
+    "clubMatriz": "FBC Melgar",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 49,
+    "popularidad": 43,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-cienciano-cantera",
+    "nombre": "Club Cienciano Cantera",
+    "ciudad": "Cusco",
+    "pais": "Perú",
+    "federacion": "Perú",
+    "estadio": "Estadio Garcilaso de la Vega",
+    "esFilial": true,
+    "clubMatriz": "Club Cienciano",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 51,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "liverpool-fc-montevideo-cantera",
+    "nombre": "Liverpool FC Montevideo Cantera",
+    "ciudad": "Montevideo",
+    "pais": "Uruguay",
+    "federacion": "Uruguay",
+    "estadio": "Estadio Belvedere",
+    "esFilial": true,
+    "clubMatriz": "Liverpool FC Montevideo",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "ca-boston-river-cantera",
+    "nombre": "CA Boston River Cantera",
+    "ciudad": "Montevideo",
+    "pais": "Uruguay",
+    "federacion": "Uruguay",
+    "estadio": "Estadio Campeones Olímpicos de Florida",
+    "esFilial": true,
+    "clubMatriz": "CA Boston River",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 49,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "club-always-ready-cantera",
+    "nombre": "Club Always Ready Cantera",
+    "ciudad": "El Alto",
+    "pais": "Bolivia",
+    "federacion": "Bolivia",
+    "estadio": "Estadio Municipal El Alto",
+    "esFilial": true,
+    "clubMatriz": "Club Always Ready",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "blooming-santa-cruz-cantera",
+    "nombre": "Blooming Santa Cruz Cantera",
+    "ciudad": "Santa Cruz de la Sierra",
+    "pais": "Bolivia",
+    "federacion": "Bolivia",
+    "estadio": "Estadio Ramón Tahuichi Aguilera",
+    "esFilial": true,
+    "clubMatriz": "Blooming Santa Cruz",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 51,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "deportivo-tachira-cantera",
+    "nombre": "Deportivo Táchira Cantera",
+    "ciudad": "San Cristóbal",
+    "pais": "Venezuela",
+    "federacion": "Venezuela",
+    "estadio": "Estadio Polideportivo de Pueblo Nuevo",
+    "esFilial": true,
+    "clubMatriz": "Deportivo Táchira",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 52,
+    "popularidad": 39,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "heart-of-midlothian-fc-cantera",
+    "nombre": "Heart of Midlothian FC Cantera",
+    "ciudad": "Edimburgo",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Tynecastle Park",
+    "esFilial": true,
+    "clubMatriz": "Heart of Midlothian FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 57,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "hibernian-fc-cantera",
+    "nombre": "Hibernian FC Cantera",
+    "ciudad": "Edimburgo",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Easter Road",
+    "esFilial": true,
+    "clubMatriz": "Hibernian FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 56,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "dundee-united-fc-cantera",
+    "nombre": "Dundee United FC Cantera",
+    "ciudad": "Dundee",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Tannadice Park",
+    "esFilial": true,
+    "clubMatriz": "Dundee United FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 55,
+    "popularidad": 43,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "motherwell-fc-cantera",
+    "nombre": "Motherwell FC Cantera",
+    "ciudad": "Motherwell",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Fir Park",
+    "esFilial": true,
+    "clubMatriz": "Motherwell FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 57,
+    "popularidad": 42,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kilmarnock-fc-cantera",
+    "nombre": "Kilmarnock FC Cantera",
+    "ciudad": "Kilmarnock",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Rugby Park",
+    "esFilial": true,
+    "clubMatriz": "Kilmarnock FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 54,
+    "popularidad": 40,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "dundee-fc-cantera",
+    "nombre": "Dundee FC Cantera",
+    "ciudad": "Dundee",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Dens Park",
+    "esFilial": true,
+    "clubMatriz": "Dundee FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 51,
+    "popularidad": 40,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "st-mirren-fc-cantera",
+    "nombre": "St Mirren FC Cantera",
+    "ciudad": "Paisley",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "SMiSA Stadium",
+    "esFilial": true,
+    "clubMatriz": "St Mirren FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 52,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "falkirk-fc-cantera",
+    "nombre": "Falkirk FC Cantera",
+    "ciudad": "Falkirk",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Falkirk Stadium",
+    "esFilial": true,
+    "clubMatriz": "Falkirk FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "livingston-fc-cantera",
+    "nombre": "Livingston FC Cantera",
+    "ciudad": "Livingston",
+    "pais": "Escocia",
+    "federacion": "Escocia",
+    "estadio": "Almondvale Stadium",
+    "esFilial": true,
+    "clubMatriz": "Livingston FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 52,
+    "popularidad": 34,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "royale-union-saint-gilloise-cantera",
+    "nombre": "Royale Union Saint-Gilloise Cantera",
+    "ciudad": "Bruselas",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Stade Joseph Marien",
+    "esFilial": true,
+    "clubMatriz": "Royale Union Saint-Gilloise",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 58,
+    "popularidad": 57,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 4,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "royal-antwerp-fc-cantera",
+    "nombre": "Royal Antwerp FC Cantera",
+    "ciudad": "Amberes",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Bosuilstadion",
+    "esFilial": true,
+    "clubMatriz": "Royal Antwerp FC",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 50,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kaa-gante-cantera",
+    "nombre": "KAA Gante Cantera",
+    "ciudad": "Gante",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Planet Group Arena",
+    "esFilial": true,
+    "clubMatriz": "KAA Gante",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 48,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "standard-de-lieja-cantera",
+    "nombre": "Standard de Lieja Cantera",
+    "ciudad": "Lieja",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Stade Maurice Dufrasne",
+    "esFilial": true,
+    "clubMatriz": "Standard de Lieja",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 51,
+    "popularidad": 50,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "cercle-brugge-ksv-cantera",
+    "nombre": "Cercle Brugge KSV Cantera",
+    "ciudad": "Brujas",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Jan Breydelstadion",
+    "esFilial": true,
+    "clubMatriz": "Cercle Brugge KSV",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 49,
+    "popularidad": 52,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kv-malinas-cantera",
+    "nombre": "KV Malinas Cantera",
+    "ciudad": "Malinas",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "AFAS Stadion",
+    "esFilial": true,
+    "clubMatriz": "KV Malinas",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 59,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kvc-westerlo-cantera",
+    "nombre": "KVC Westerlo Cantera",
+    "ciudad": "Westerlo",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Het Kuipje",
+    "esFilial": true,
+    "clubMatriz": "KVC Westerlo",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 53,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "oh-lovaina-cantera",
+    "nombre": "OH Lovaina Cantera",
+    "ciudad": "Lovaina",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Den Dreef",
+    "esFilial": true,
+    "clubMatriz": "OH Lovaina",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "AUTOBÚS"
+    },
+    "reputacion": 53,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "sporting-de-charleroi-cantera",
+    "nombre": "Sporting de Charleroi Cantera",
+    "ciudad": "Charleroi",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Stade du Pays de Charleroi",
+    "esFilial": true,
+    "clubMatriz": "Sporting de Charleroi",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 52,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "sint-truidense-vv-cantera",
+    "nombre": "Sint-Truidense VV Cantera",
+    "ciudad": "Sint-Truiden",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Stayen",
+    "esFilial": true,
+    "clubMatriz": "Sint-Truidense VV",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 51,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "sv-zulte-waregem-cantera",
+    "nombre": "SV Zulte Waregem Cantera",
+    "ciudad": "Waregem",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Regenboogstadion",
+    "esFilial": true,
+    "clubMatriz": "SV Zulte Waregem",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 57,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fcv-dender-eh-cantera",
+    "nombre": "FCV Dender EH Cantera",
+    "ciudad": "Denderleeuw",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Florent Malbrancq Stadion",
+    "esFilial": true,
+    "clubMatriz": "FCV Dender EH",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 51,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "raal-la-louviere-cantera",
+    "nombre": "RAAL La Louvière Cantera",
+    "ciudad": "La Louvière",
+    "pais": "Bélgica",
+    "federacion": "Bélgica",
+    "estadio": "Stade du Tivoli",
+    "esFilial": true,
+    "clubMatriz": "RAAL La Louvière",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "AUTOBÚS"
+    },
+    "reputacion": 48,
+    "popularidad": 40,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "besiktas-jk-cantera",
+    "nombre": "Beşiktaş JK Cantera",
+    "ciudad": "Estambul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Beşiktaş Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Beşiktaş JK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 61,
+    "popularidad": 51,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 4,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "trabzonspor-cantera",
+    "nombre": "Trabzonspor Cantera",
+    "ciudad": "Trabzon",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Papara Park",
+    "esFilial": true,
+    "clubMatriz": "Trabzonspor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 52,
+    "popularidad": 52,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "istanbul-basaksehir-fk-cantera",
+    "nombre": "İstanbul Başakşehir FK Cantera",
+    "ciudad": "Estambul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Başakşehir Fatih Terim Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "İstanbul Başakşehir FK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 52,
+    "popularidad": 53,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "samsunspor-cantera",
+    "nombre": "Samsunspor Cantera",
+    "ciudad": "Samsun",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Samsun Yeni 19 Mayıs Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Samsunspor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 56,
+    "popularidad": 49,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "goztepe-sk-cantera",
+    "nombre": "Göztepe SK Cantera",
+    "ciudad": "Esmirna",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Gürsel Aksel Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Göztepe SK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 57,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "konyaspor-cantera",
+    "nombre": "Konyaspor Cantera",
+    "ciudad": "Konya",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Konya Büyükşehir Belediye Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Konyaspor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 48,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "antalyaspor-cantera",
+    "nombre": "Antalyaspor Cantera",
+    "ciudad": "Antalya",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Corendon Airlines Park",
+    "esFilial": true,
+    "clubMatriz": "Antalyaspor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 50,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kas-mpasa-sk-cantera",
+    "nombre": "Kasımpaşa SK Cantera",
+    "ciudad": "Estambul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Recep Tayyip Erdoğan Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Kasımpaşa SK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 48,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "alanyaspor-cantera",
+    "nombre": "Alanyaspor Cantera",
+    "ciudad": "Alanya",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Bahçeşehir Okulları Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Alanyaspor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 56,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "caykur-rizespor-cantera",
+    "nombre": "Çaykur Rizespor Cantera",
+    "ciudad": "Rize",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Çaykur Didi Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Çaykur Rizespor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 51,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kayserispor-cantera",
+    "nombre": "Kayserispor Cantera",
+    "ciudad": "Kayseri",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "RHG Enertürk Enerji Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Kayserispor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "JUEGO POR BANDAS"
+    },
+    "reputacion": 52,
+    "popularidad": 43,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "gaziantep-fk-cantera",
+    "nombre": "Gaziantep FK Cantera",
+    "ciudad": "Gaziantep",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Gaziantep Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Gaziantep FK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "AUTOBÚS"
+    },
+    "reputacion": 50,
+    "popularidad": 40,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "eyupspor-cantera",
+    "nombre": "Eyüpspor Cantera",
+    "ciudad": "Estambul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Alibeyköy Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Eyüpspor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 57,
+    "popularidad": 39,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "kocaelispor-cantera",
+    "nombre": "Kocaelispor Cantera",
+    "ciudad": "Kocaeli",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Kocaeli Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Kocaelispor",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 54,
+    "popularidad": 41,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "genclerbirligi-sk-cantera",
+    "nombre": "Gençlerbirliği SK Cantera",
+    "ciudad": "Ankara",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Eryaman Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Gençlerbirliği SK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 50,
+    "popularidad": 37,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fatih-karagumruk-sk-cantera",
+    "nombre": "Fatih Karagümrük SK Cantera",
+    "ciudad": "Estambul",
+    "pais": "Turquía",
+    "federacion": "Turquía",
+    "estadio": "Vefa Stadyumu",
+    "esFilial": true,
+    "clubMatriz": "Fatih Karagümrük SK",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 58,
+    "popularidad": 47,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-lugano-cantera",
+    "nombre": "FC Lugano Cantera",
+    "ciudad": "Lugano",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stadio Cornaredo",
+    "esFilial": true,
+    "clubMatriz": "FC Lugano",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "CONTRAATAQUE"
+    },
+    "reputacion": 48,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 1,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-zurich-cantera",
+    "nombre": "FC Zúrich Cantera",
+    "ciudad": "Zúrich",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stadion Letzigrund",
+    "esFilial": true,
+    "clubMatriz": "FC Zúrich",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "3-5-2",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 57,
+    "popularidad": 48,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 3,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-st-gallen-cantera",
+    "nombre": "FC St. Gallen Cantera",
+    "ciudad": "San Galo",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "kybunpark",
+    "esFilial": true,
+    "clubMatriz": "FC St. Gallen",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "PONER CENTROS"
+    },
+    "reputacion": 50,
+    "popularidad": 45,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-lucerna-cantera",
+    "nombre": "FC Lucerna Cantera",
+    "ciudad": "Lucerna",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Swissporarena",
+    "esFilial": true,
+    "clubMatriz": "FC Lucerna",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 55,
+    "popularidad": 46,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 3,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-lausanne-sport-cantera",
+    "nombre": "FC Lausanne-Sport Cantera",
+    "ciudad": "Lausana",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stade de la Tuilière",
+    "esFilial": true,
+    "clubMatriz": "FC Lausanne-Sport",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 49,
+    "popularidad": 40,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "grasshopper-club-zurich-cantera",
+    "nombre": "Grasshopper Club Zúrich Cantera",
+    "ciudad": "Zúrich",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stadion Letzigrund",
+    "esFilial": true,
+    "clubMatriz": "Grasshopper Club Zúrich",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "5-3-2",
+      "estiloJuego": "AUTOBÚS"
+    },
+    "reputacion": 52,
+    "popularidad": 42,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 2,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-sion-cantera",
+    "nombre": "FC Sion Cantera",
+    "ciudad": "Sion",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stade de Tourbillon",
+    "esFilial": true,
+    "clubMatriz": "FC Sion",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-3-3",
+      "estiloJuego": "PRESIÓN ALTA"
+    },
+    "reputacion": 50,
+    "popularidad": 39,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-thun-cantera",
+    "nombre": "FC Thun Cantera",
+    "ciudad": "Thun",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stockhorn Arena",
+    "esFilial": true,
+    "clubMatriz": "FC Thun",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-2-3-1",
+      "estiloJuego": "BALÓN LARGO"
+    },
+    "reputacion": 48,
+    "popularidad": 39,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 4
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
+  },
+  {
+    "id": "fc-winterthur-cantera",
+    "nombre": "FC Winterthur Cantera",
+    "ciudad": "Winterthur",
+    "pais": "Suiza",
+    "federacion": "Suiza",
+    "estadio": "Stadion Schützenwiese",
+    "esFilial": true,
+    "clubMatriz": "FC Winterthur",
+    "esCanteraVirtual": true,
+    "ligaId": null,
+    "rangoLiga": null,
+    "competiciones": [],
+    "escudo": null,
+    "tactica": {
+      "formacion": "4-4-2",
+      "estiloJuego": "ESTÁNDAR"
+    },
+    "reputacion": 48,
+    "popularidad": 40,
+    "propiedad": "socios",
+    "presupuestoTraspasos": 0,
+    "presupuestoSalarios": 0,
+    "deuda": 0,
+    "ingresos": {
+      "entradas": 0,
+      "television": 0,
+      "merchandising": 0,
+      "patrocinio": 0
+    },
+    "aficion": {
+      "ocupacionMedia": 0,
+      "asistenciaMedia": 0,
+      "abonados": 0,
+      "socios": 0
+    },
+    "infraestructuras": {
+      "entrenamiento": 2,
+      "cantera": 1,
+      "estadio": 3
+    },
+    "filosofiaFichajes": "cantera",
+    "expectativas": {
+      "posicionEsperada": null,
+      "paciencia": 90
+    },
+    "rivalidades": [],
+    "statsTemporada": [],
+    "listaObjetivos": [],
+    "listaObjetivosEmpleados": []
   }
 ]

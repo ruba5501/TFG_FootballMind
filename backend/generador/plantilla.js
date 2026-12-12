@@ -22,7 +22,7 @@ const normalizarCantera = (v) => {
   return clamp(v > 10 ? v / 100 : v / 10, 0, 1); // por si algún día cambia a 0-10 / 0-100
 };
 
-function planificarSlots(rng, posicionesFormacion) {
+function planificarSlots(rng, posicionesFormacion, tam = null) {
   const P = B.PLANTILLA;
   const titulares = posicionesFormacion.map((pos) => (rng.chance(P.PROB_POSICION_FLEXIBLE) && MAPA_FLEXIBLE[pos] ? rng.pick(MAPA_FLEXIBLE[pos]) : pos));
   const slots = titulares.map((pos) => ({ pos, titular: true }));
@@ -32,7 +32,7 @@ function planificarSlots(rng, posicionesFormacion) {
   for (let i = 0; i < 3; i++) add(rng.pick(pool('DEF')));
   for (let i = 0; i < 3; i++) add(rng.pick(pool('MED')));
   for (let i = 0; i < 2; i++) add(rng.pick(pool('ATA')));
-  const objetivo = rng.int(P.TAM_MIN, P.TAM_MAX);
+  const objetivo = tam ? rng.int(tam[0], tam[1]) : rng.int(P.TAM_MIN, P.TAM_MAX);
   while (slots.length < objetivo) add(rng.pick(pool(rng.weighted({ DEF: 0.35, MED: 0.4, ATA: 0.25 }))));
   return slots;
 }
@@ -88,7 +88,8 @@ function rolPorRank(rank, esFilial) {
 }
 
 function prepararSlots(rng, club, posicionesFormacion, repMatriz, esFilial, F) {
-  const slots = planificarSlots(rng, posicionesFormacion);
+  // Las canteras virtuales (no compiten) son más pequeñas que un filial que juega una liga
+  const slots = planificarSlots(rng, posicionesFormacion, club.esCanteraVirtual ? B.PLANTILLA.TAM_CANTERA : null);
   if (!esFilial) {
     repartirCalidades(rng, slots, muestrearCalidades(rng, club.reputacion, slots.length, F.estrellaBonus));
     slots.sort((a, b) => b.ca - a.ca);
@@ -119,7 +120,7 @@ function ajustarMasaSalarial(rng, jugadores, presupuesto) {
 }
 
 /**
- * @param club {pais, federacion, reputacion, infraestructuras, filosofiaFichajes, presupuestoSalarios}
+ * @param club {pais, federacion, reputacion, infraestructuras, filosofiaFichajes, presupuestoSalarios, esCanteraVirtual}
  * @returns Jugadores (sin _id/partidaId/clubActual) ordenados de mejor a peor por CA. La propiedad `escalaSalarial` indica el reescalado aplicado.
  */
 function generarPlantillaClub(ctx, { club, posicionesFormacion, repMatriz = club.reputacion, esFilial = false }) {

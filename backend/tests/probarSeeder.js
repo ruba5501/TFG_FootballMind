@@ -64,7 +64,8 @@ const silencio = async (fn) => { const l = console.log, w = console.warn, e = co
         const res = await silencio(() => cargarClubes(PID, estadios, competiciones, 'P1', { dir, deps }));
         assert.strictEqual(res.length, TOTAL);
         assert.strictEqual(db.llamadasInsert, Math.ceil(TOTAL / 1000), 'una inserción por lote de 1000 y ninguna 2ª pasada de actualización');
-        assert.strictEqual(db.llamadasInsert, 1, `el dataset (${TOTAL} clubes) debería caber en una sola inserción; si crece por encima de 1000 es normal que sean varias`);
+        // Con las canteras virtuales el dataset puede superar 1000 clubes: entonces varias inserciones son lo esperado (ya comprobado arriba)
+        if (TOTAL <= 1000) assert.strictEqual(db.llamadasInsert, 1, `el dataset (${TOTAL} clubes) debería caber en una sola inserción`);
         assert(db.clubes.every((c) => String(c.partidaId) === String(PID)));
     });
 
@@ -82,6 +83,27 @@ const silencio = async (fn) => { const l = console.log, w = console.warn, e = co
         assert(rm.rivalidades.length > 0 && rm.rivalidades.every((r) => r.club instanceof Types.ObjectId));
         assert(rm.statsTemporada.length === rm.competiciones.length && rm.statsTemporada.length > 0);
         assert(db.clubes.every((c) => c.id === undefined), 'no debe quedar un campo "id" que choque con el virtual de Mongoose');
+    });
+
+    await prueba('canteras: todo club no filial tiene cantera (filial real o virtual) y las virtuales no compiten', async () => {
+        const dir = prepararDir(); const { estadios, competiciones, db, deps } = entorno();
+        await silencio(() => cargarClubes(pid(), estadios, competiciones, 'P', { dir, deps }));
+        const filialesDe = new Map();
+        db.clubes.filter((c) => c.esFilial).forEach((f) => {
+            assert(f.clubMatriz, `${f.nombre}: la filial/cantera no tiene matriz resuelta`);
+            const k = String(f.clubMatriz); filialesDe.set(k, [...(filialesDe.get(k) || []), f]);
+        });
+        const sinCantera = [], duplicadas = [];
+        for (const m of db.clubes.filter((c) => !c.esFilial)) {
+            const fs_ = filialesDe.get(String(m._id)) || [];
+            if (!fs_.length) sinCantera.push(m.nombre);
+            if (fs_.some((f) => f.esCanteraVirtual) && fs_.length > 1) duplicadas.push(m.nombre);   // virtual SOLO si no hay filial real
+        }
+        assert.strictEqual(sinCantera.length, 0, 'clubes sin cantera: ' + sinCantera.slice(0, 5).join(', '));
+        assert.strictEqual(duplicadas.length, 0, 'clubes con cantera virtual Y filial real: ' + duplicadas.slice(0, 5).join(', '));
+        const virtuales = db.clubes.filter((c) => c.esCanteraVirtual);
+        assert(virtuales.length > 0, 'esperaba al menos una cantera virtual');
+        assert(virtuales.every((c) => c.esFilial && !c.ligaId && !c.liga && c.competiciones.length === 0 && c.statsTemporada.length === 0), 'las canteras virtuales no deben tener liga ni competiciones');
     });
 
     await prueba('vinculación con competiciones: 1 operación por competición, sin duplicar', async () => {

@@ -11,10 +11,15 @@
  *  5. `valoracion` = calcularOverall(atributos): una sola fuente de verdad. El CA objetivo se alcanza calibrando.
  *  6. `potencial` = CA + margen según edad (curva HEADROOM_MEDIO) con dispersión log-normal, jóvenes prometedores,
  *     casos estancados y "wonderkids". Todo jugador joven tiene margen de mejora.
+ *  7. IDENTIDAD POR JERARQUÍA: cada atributo es FIRMA (T+2..T+6), REFUERZO/NÚCLEO (T−10..T+1), FUNCIONAL (T−22..T−8) o
+ *     DEBILIDAD (0.30T..0.62T, con cola hasta 0.24T) según RELEVANCIA[posición] + perfil. El calibrado al CA no saca a
+ *     ningún atributo de su zona. Un pequeño % de jugadores son "completos" (debilidades suaves).
+ *  8. TODOS los atributos se guardan como enteros.
  */
 const { clamp, interp } = require('../lib/rngSemillaJugEmp');
 const B = require('../config/balance');
-const { GRUPOS, CLUSTER, RELEVANCIA, AFINIDADES, ATRIBUTOS, calcularOverall, calibrar } = require('../config/posiciones');
+const { GRUPOS, CLUSTER, RELEVANCIA, AFINIDADES, ATRIBUTOS, TOPES, calcularOverall, comprimirTecnico,
+  topeTecnico, techoAbsoluto, clasificarAfinidad, rangosAfinidad, valorAfinidad, calibrarAfinidad } = require('../config/posiciones');
 const { ARQUETIPOS, ALTURA_BASE } = require('../config/arquetipos');
 const { EDAD_PICO_BASE, RITMOS, HEADROOM_MEDIO, desplazamientoEdad } = require('../config/curvas');
 const { PAISES } = require('../config/paises');
@@ -23,6 +28,9 @@ const eco = require('./economia');
 
 const POS_AGRESIVIDAD = { DFC: 8, MCD: 10, LD: 2, LI: 2, MC: 2, POR: -10, MCO: -8, MD: -4, MI: -4, ED: -6, EI: -6, SD: -2 };
 const POS_LIDERAZGO = { DFC: 4, POR: 4, MC: 3, MCD: 3 };
+
+const AF = B.AFINIDAD;
+const MENTAL_MAX = Math.min(TOPES.tecnico, (B.LIMITES && B.LIMITES.MENTAL_MAX) || TOPES.tecnico);
 
 function generarCuerpo(rng, pos, arquetipo, nacionalidad) {
   const [mu, sd] = ALTURA_BASE[pos];
@@ -42,11 +50,31 @@ function generarMental(rng, { pos, T, edad, p }) {
     motivacion: 10 + 0.35 * p.ambicion + 0.3 * p.profesionalidad + 0.2 * T + n(7),
     composturaBajoPresion: 10 + 0.45 * p.presion + 0.3 * T + 0.5 * clamp(edad - 22, 0, 8) + n(7)
   };
-  return v; // sin redondear/clampear aún (se aplican los mods del arquetipo después)
+  return v; // sin redondear/clampear aún (se aplican los mods del arquetipo y los topes en generarAtributos)
 }
 
-function generarAtributos(rng, { pos, T, edad, arquetipo, altura, mental, esFilial = false }) {
-  const rel = RELEVANCIA[pos], esPor = pos === 'POR';
+/**
+ * ¿Es un jugador "completo" (Valverde / Bellingham / Alaba)? Excepción valiosa:
+ *  - perfiles *_COMPLETO: con probabilidad PERFIL_PROB a partir de PERFIL_MIN_CA;
+ *  - el resto, con una probabilidad pequeña que crece con el CA (0 en media baja).
+ * Los porteros no aplican (su identidad ya es "portero").
+ */
+function decidirCompleto(rng, { pos, ca, arquetipo }) {
+  if (pos === 'POR') return false;
+  const C = AF.COMPLETO;
+  if (/_COMPLETO$/.test(arquetipo.id)) return ca >= C.PERFIL_MIN_CA && rng.chance(C.PERFIL_PROB);
+  return rng.chance(interp(ca, C.PROB_ALEATORIA));
+}
+
+/** Devuelve a [min,max] un valor que se sale, rebotando: evita que el ruido amontone valores en los bordes de la zona. */
+function reflejar(v, min, max) {
+  if (v > max) v = 2 * max - v;
+  else if (v < min) v = 2 * min - v;
+  return clamp(v, min, max);
+}
+
+function generarAtributos(rng, { pos, T, edad, arquetipo, altura, mental, esFilial = false, completo = false }) {
+  const esPor = pos === 'POR';
   const z = () => rng.gauss(0, 1);
   const hz = (altura - 181) / 6.5;
 
@@ -67,52 +95,62 @@ function generarAtributos(rng, { pos, T, edad, arquetipo, altura, mental, esFili
   for (const g of Object.keys(GRUPOS)) attrs[g] = {};
 
   const chispaFisica = new Set(['velocidad', 'aceleracion', 'agilidad', 'salto']);
+  const niveles = (arquetipo && arquetipo.niveles) || {};
+  const ajustes = (arquetipo && arquetipo.ajustes) || {};
+  const rangos = {};                       // rangos por grupo (solo dependen de pos, grupo y T)
+  const items = [];                        // atributos no mentales que entran en el calibrado al CA
 
   for (const { g, n, i, key } of ATRIBUTOS) {
-    const r = rel[g][i];
-    const mod = (arquetipo && arquetipo.mods && arquetipo.mods[key]) || 0;
-    if (g === 'mental') { attrs.mental[n] = mental[n] + mod; continue; }
+    const mod = ajustes[key] || 0;
+    const nivel = niveles[key] || null;
+
+    // Mentales: salen de la personalidad (+ mod del arquetipo). Siempre enteros.
+    if (g === 'mental') {
+      let v = mental[n] + mod;
+      if (nivel === 'firma') v = Math.max(v, T + AF.MENTAL_FIRMA_MIN + Math.abs(rng.gauss(0, AF.MENTAL_FIRMA_SD)));
+      attrs.mental[n] = Math.round(clamp(comprimirTecnico(v, T), 8, MENTAL_MAX));
+      continue;
+    }
     if (g === 'portero' && !esPor) { attrs.portero[n] = rng.int(4, 16); continue; }
 
-    let base = T * (1.04 - (g === 'fisico' ? 0.62 : 0.78) * Math.pow(1 - r, 1.15));
-    if (esPor && g !== 'portero' && g !== 'fisico' && r < 0.2) base *= 0.6;
+    // 1) ¿Qué es este atributo para ESTE jugador? (posición + perfil → nivel)
+    const clase = clasificarAfinidad(pos, g, i, mod, completo, nivel);
+    const rg = rangos[g] || (rangos[g] = rangosAfinidad(pos, g, T));
+    const info = valorAfinidad(clase, rg);
+    const fis = g === 'fisico';
 
-    const ruido = g === 'fisico'
-      ? B.CUERPO.SD_FISICO * zFis[n]
-      : B.CUERPO.SD_TECNICO * (0.6 * zc[CLUSTER[key]] + 0.8 * z());
+    // Cola de debilidades extremas (p. ej. un central negado para el tiro)
+    if (!fis && info.tier === 'debil' && pos !== 'POR' && rng.chance(AF.COLA.PROB)) {
+      info.centro = T * rng.range(...AF.COLA.F);
+      info.min = Math.max(AF.SUELO, T * AF.COLA.F[0]);
+    }
+
+    // 2) Ruido: técnicos con factor de clúster + individual (sd según nivel); físicos con factores latentes correlacionados.
+    const ruido = fis ? AF.RUIDO.FISICO * zFis[n] : AF.RUIDO[info.tier] * (0.6 * zc[CLUSTER[key]] + 0.8 * z());
+    const holgura = fis ? AF.HOLGURA_FISICO : 0;
+    const min = info.min - holgura, max = info.max + holgura;
+    const base = fis ? clamp(info.centro + ruido, min, max) : reflejar(info.centro + ruido, min, max);
 
     // Chispa física temprana en jóvenes/filial: se intuye el rasgo físico sin disparar stats adultos de golpe
     let chispa = 0;
-    if (g === 'fisico' && (esFilial || edad <= 18) && chispaFisica.has(n) && (mod > 0 || rng.chance(0.22))) {
+    if (fis && (esFilial || edad <= 18) && chispaFisica.has(n) && (nivel === 'firma' || nivel === 'refuerzo' || rng.chance(0.22))) {
       chispa = rng.range(2.5, 5.5);
     }
 
-    attrs[g][n] = base + ruido + desplazamientoEdad(key, edad, esPor) + mod + chispa;
+    // 3) La edad cambia la COMPOSICIÓN: desplaza el valor y los DOS límites de su zona.
+    const dEdad = desplazamientoEdad(key, edad, esPor);
+    items.push({ g, n, i, raw: base + dEdad + chispa, min: min + dEdad, max: max + dEdad + chispa, sens: AF.SENS[info.tier],
+      rescatable: info.tier === 'nucleo' || info.tier === 'refuerzo' || info.tier === 'funcional',
+      techo: Math.min(techoAbsoluto(T), topeTecnico(T) + Math.max(0, dEdad)) });
   }
 
-  for (const k of Object.keys(attrs.mental)) {
-    attrs.mental[k] = clamp(attrs.mental[k], 8, B.LIMITES.MENTAL_MAX);
-  }
+  // Calibrado al CA dentro de las zonas.
+  calibrarAfinidad(pos, attrs, items, T, T, arquetipo);
 
-  calibrar(pos, attrs, T, { maxAttr: B.LIMITES.ATTR_MAX });
-
-  for (const { g, n, key } of ATRIBUTOS) {
-    if (g === 'mental') continue;
-    let val = attrs[g][n];
-    const mod = (arquetipo && arquetipo.mods && arquetipo.mods[key]) || 0;
-
-    if (g === 'fisico') {
-      // Picos físicos altos: más probables si el arquetipo potencia el atributo; raros si no hay apoyo
-      if (val >= 94 && mod <= 0 && !rng.chance(0.15)) {
-        val = rng.range(87, 93.5);
-      }
-    } else if (val >= 96) {
-      // Atributos no físicos de 96+: casi reservados a superestrellas
-      const esSuperestrella = T >= 90 && rng.chance(0.2);
-      if (!esSuperestrella) val = rng.range(91, 95.4);
-    }
-
-    attrs[g][n] = Math.round(clamp(val, 1, B.LIMITES.ATTR_MAX));
+  // Cierre: todo entero y dentro de topes duros.
+  for (const { g, n } of ATRIBUTOS) {
+    const tope = g === 'fisico' ? TOPES.fisico : TOPES.tecnico;
+    attrs[g][n] = Math.round(clamp(attrs[g][n], g === 'mental' ? 8 : 1, tope));
   }
 
   return attrs;
@@ -144,15 +182,17 @@ function generarPiernas(rng, pos, ca) {
   return { piernaBuena: zurdo ? 'izquierda' : 'derecha', piernaMala: mala };
 }
 
-function generarSecundarias(rng, pos, attrs, ca, p) {
+function generarSecundarias(rng, pos, attrs, p) {
+  const S = B.SECUNDARIAS;
+  const referencia = calcularOverall(pos, attrs);                // sin perfil: se compara posición contra posición
   const familiaridad = { [pos]: 20 };
   const sec = [];
   if (pos !== 'POR') {
     for (const c of rng.shuffle(AFINIDADES[pos])) {
-      if (sec.length >= 3) break;
-      const perdida = ca - calcularOverall(c, attrs);            // lo que pierde jugando ahí
-      if (perdida > 7) continue;                                  // sus atributos no encajan: no es una posición real para él
-      if (!rng.chance(clamp(0.62 - 0.05 * perdida, 0.1, 0.8))) continue;
+      if (sec.length >= S.MAX) break;
+      const perdida = referencia - calcularOverall(c, attrs);    // lo que pierde jugando ahí
+      if (perdida > S.PERDIDA_MAX) continue;                                  // sus atributos no encajan: no es una posición real para él
+      if (!rng.chance(clamp(S.PROB_BASE - S.PROB_PEND * perdida, S.PROB_MIN, S.PROB_MAX))) continue;
       sec.push(c);
       familiaridad[c] = Math.round(clamp(20 - perdida * 1.8 - rng.range(0, 4), 8, 18));
     }
@@ -189,11 +229,12 @@ function generarJugador(ctx, p) {
   const persona = generarPersona(ctx, { tipo: 'jugador', paisClub: club.pais, federacion: club.federacion, reputacion: repClub, calidad: ca, edad, esFilial });
   const cuerpo = generarCuerpo(rng, pos, arquetipo, persona.nacionalidad);
   const mental = generarMental(rng, { pos, T: ca, edad, p: persona.personalidad });
-  const atributos = generarAtributos(rng, { pos, T: ca, edad, arquetipo, altura: cuerpo.altura, mental });
-  const valoracion = Math.round(calcularOverall(pos, atributos));
+  const completo = decidirCompleto(rng, { pos, ca, arquetipo });
+  const atributos = generarAtributos(rng, { pos, T: ca, edad, arquetipo, altura: cuerpo.altura, mental, esFilial, completo });
+  const valoracion = Math.round(calcularOverall(pos, atributos, arquetipo.id));
   const { potencial, desarrollo } = generarDesarrollo(rng, { pos, edad, ca: valoracion, repClub, esFilial, normCantera, potencialMult });
   const piernas = generarPiernas(rng, pos, valoracion);
-  const sec = generarSecundarias(rng, pos, atributos, valoracion, persona.personalidad);
+  const sec = generarSecundarias(rng, pos, atributos, persona.personalidad);
 
   const consistencia = Math.round(clamp(rng.gauss(55, 14) + 0.35 * (persona.personalidad.profesionalidad - 55) + 0.2 * (atributos.mental.concentracion - 55), 10, 95));
   const lesiones = {
@@ -225,6 +266,8 @@ function generarJugador(ctx, p) {
     posicionesSecundarias: sec.posicionesSecundarias,
     familiaridadPosiciones: sec.familiaridadPosiciones,
     perfil: arquetipo.id,
+    modeloAtributos: 2,             // la valoracion pondera por perfil (ver overallDeJugador)
+    completo,                       // true = talento "completo" (debilidades suaves); excepción rara y valiosa
     rolEquipo,
     piernaBuena: piernas.piernaBuena,
     piernaMala: piernas.piernaMala,
@@ -293,4 +336,4 @@ function generarJugadorAgenteLibre(ctx, opciones = {}) {
   };
 }
 
-module.exports = { generarJugador, generarJugadorAgenteLibre, generarAtributos, generarMental, generarCuerpo };
+module.exports = { generarJugador, generarJugadorAgenteLibre, generarAtributos, generarMental, generarCuerpo, decidirCompleto };

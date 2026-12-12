@@ -36,7 +36,7 @@ async function generarJugadoresNuevaPartida(partidaId, listaClubes, nombrePartid
       const formacion = FORMACIONES[nombreFormacion] || FORMACIONES['4-4-2'];
 
       const generados = generarPlantillaClub(ctx, {
-        club: { pais: club.pais, federacion: club.federacion, reputacion: rep, infraestructuras: club.infraestructuras, filosofiaFichajes: club.filosofiaFichajes, presupuestoSalarios: club.presupuestoSalarios },
+        club: { pais: club.pais, federacion: club.federacion, reputacion: rep, infraestructuras: club.infraestructuras, filosofiaFichajes: club.filosofiaFichajes, presupuestoSalarios: club.presupuestoSalarios, esCanteraVirtual: !!club.esCanteraVirtual },
         posicionesFormacion: formacion.posiciones, repMatriz, esFilial: !!club.esFilial
       });
       if (generados.escalaSalarial) escalas.push(generados.escalaSalarial);

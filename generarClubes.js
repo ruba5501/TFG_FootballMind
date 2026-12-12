@@ -10,12 +10,14 @@
  *  - Determinista: misma semilla => mismo universo (ver generador/rng.js).
  *  - Todo parámetro ajustable está en balance.json; la lógica numérica en generador/modelos.js.
  *  - Falla en voz alta si falta un dato (nada de caer en silencio a un valor por defecto).
- *  - Ya NO crea una filial "B" para cada club: solo procesa las filiales que existen en los datos.
+ *  - Ya NO crea una filial "B" competitiva para cada club: solo procesa las filiales que existen en los datos.
+ *  - Los clubes que no tienen filial reciben una CANTERA VIRTUAL (esFilial + esCanteraVirtual): no compite, solo guarda canteranos.
  */
 const fs = require('fs');
 const path = require('path');
 const { crearAzar } = require('./backend/generador/rng');
 const M = require('./backend/generador/modelos');
+const { crearCanterasVirtuales } = require('./backend/generador/canterasVirtuales');
 
 const DIR = process.argv[2] || './datos_v2';
 const BALANCE = process.argv[3] || './balance.json';
@@ -242,11 +244,15 @@ for (const [nombre, ov] of Object.entries(B.overridesClub)) {
     todos[i] = M.fusionar(todos[i], ov);
 }
 
-// Salida respetando la separación original (principales / extras) y el orden de entrada
-const idsExtras = new Set(extras.map((c) => c.id));
+// Canteras virtuales: se crean tras los overrides para heredar la cantera/reputación FINAL del club matriz
+const virtuales = crearCanterasVirtuales(todos, generarFilial);
+const idsPrincipales = new Set(clubes.map((c) => c.id));
+
+// Salida respetando la separación original (principales / extras) y el orden de entrada; cada cantera virtual
+// viaja en el mismo fichero que su matriz, al final, para que el cargador existente la procese sin cambios.
 const ordenar = (lista, fuente) => fuente.map((src) => lista.find((c) => c.id === src.id));
-const salidaClubes = ordenar(todos, clubes);
-const salidaExtras = ordenar(todos, extras);
+const salidaClubes = [...ordenar(todos, clubes), ...virtuales.filter((v) => idsPrincipales.has(v.matriz.id)).map((v) => v.cantera)];
+const salidaExtras = [...ordenar(todos, extras), ...virtuales.filter((v) => !idsPrincipales.has(v.matriz.id)).map((v) => v.cantera)];
 fs.writeFileSync(path.join(OUT, 'clubes.json'), JSON.stringify(salidaClubes, null, 2));
 fs.writeFileSync(path.join(OUT, 'clubes_extras.json'), JSON.stringify(salidaExtras, null, 2));
 
@@ -271,7 +277,7 @@ const filas = [...grupos.entries()].map(([g, cs]) => {
 const top = (liga) => (grupos.get(liga) || []).filter((c) => !c.esFilial).sort((a, b) => a.expectativas.posicionEsperada - b.expectativas.posicionEsperada).slice(0, 3)
     .map((c) => `${c.nombre}: ing ${fmtM(c.ingresos.entradas + c.ingresos.television + c.ingresos.merchandising + c.ingresos.patrocinio).trim()}M, sal ${fmtM(c.presupuestoSalarios).trim()}M, fich ${fmtM(c.presupuestoTraspasos).trim()}M, pop ${c.popularidad}, cant ${c.infraestructuras.cantera}, ${c.filosofiaFichajes}/${c.tactica.estiloJuego}`);
 const informe = [
-    'INFORME DE BALANCE', '==================', `semilla: ${B.semilla} | clubes: ${todos.length} (${noFiliales.length} no filiales, ${filiales.length} filiales)`,
+    'INFORME DE BALANCE', '==================', `semilla: ${B.semilla} | clubes: ${todos.length} (${noFiliales.length} no filiales, ${filiales.length} filiales) + ${virtuales.length} canteras virtuales`,
     '', 'RESUMEN POR LIGA (M€ por temporada)', ...filas,
     '', 'TOP 3 DE ALGUNAS LIGAS', ...['esp-1', 'eng-1', 'bra-1', 'esp-2'].flatMap((l) => [`[${l}]`, ...top(l).map((x) => '  ' + x)]),
     '', `AVISOS (${avisos.length})`, ...avisos.map((a) => ' ! ' + a),

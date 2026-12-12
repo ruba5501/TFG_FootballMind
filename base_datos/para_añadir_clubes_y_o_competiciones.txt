@@ -17,7 +17,18 @@ Regla importante:
 - No edites a mano los archivos de ./dist/ como fuente principal; son la
   salida generada. Haz los cambios en ./base_datos/ y regenera ./dist/.
 - Los cambios en ./dist/ aplican a PARTIDAS NUEVAS (las partidas ya creadas
-  conservan sus propios datos en base de datos).
+  conservan sus propios datos en base de datos; eso incluye que NO recibirán
+  las canteras virtuales de la sección 6).
+- ./dist/clubes.json y ./dist/clubes_extras.json incluyen, AL FINAL, las
+  canteras virtuales (un club "<id>-cantera" por cada club sin filial). Se
+  generan solas: no las añadas ni las edites en ./base_datos/.
+
+Dos archivos de balance distintos (no los confundas):
+  - ./base_datos/balance.json  -> economía, reputación, instalaciones y clubes
+                                  (lo lee generarClubes.js).
+  - backend/config/balance.js  -> generación de jugadores y plantillas: topes de
+                                  atributos, tamaño de plantillas y canteras
+                                  (PLANTILLA.TAM_CANTERA), edades, potencial...
 
 
 2. CÓMO AÑADIR CLUBES NUEVOS
@@ -37,6 +48,21 @@ Regla importante:
 3) Ejecuta los comandos de generar ./dist y pasar probarSeeder.js.
    generarClubes.js completará y equilibrará economía, reputación, afición,
    táctica y demás campos derivados.
+
+CANTERA DEL CLUB NUEVO
+- No tienes que crear nada: si el club no tiene una filial en los datos,
+  generarClubes.js le crea automáticamente una cantera virtual (ver sección 6).
+- Los nombres "<id>-cantera" (como id) y "<nombre> Cantera" (como nombre) están
+  RESERVADOS. Si ya existe un club con ese id o nombre, el generador falla.
+
+FILIAL QUE COMPITE EN UNA LIGA (ej. un "B" en segunda división)
+- Añádela como un club más (en clubes_sin_datos.json o clubes_extras.json) con:
+    "esFilial": true
+    "clubMatriz": nombre EXACTO del club matriz (tal como está en su "nombre")
+  además de su ligaId, estadio, competiciones y escudo como cualquier club.
+- Si un club ya tiene una filial real, NO se le crea cantera virtual (esa
+  filial hace de cantera). Si no, se le crea.
+- Las filiales no cuentan para el rangoLiga de la liga (ver sección 3).
 
 
 3. CÓMO AÑADIR UNA LIGA NUEVA COMPLETA
@@ -66,6 +92,11 @@ Para que la liga aparezca como completa al crear partida y funcione bien:
    - Incluye el nombre de la liga dentro de su array "competiciones".
    - Asegúrate de que cada club tenga su "estadio" en estadios.json y su
      "escudo" en ./public/img/.
+   - Los clubes NO filiales deben tener "rangoLiga" de 1 a N sin huecos ni
+     repetidos (N = nº de clubes no filiales de esa liga); si no, el
+     generador falla al validar.
+   - Las canteras virtuales tienen ligaId null: NO cuentan para el número de
+     clubes de la liga ni hay que añadirlas aquí.
 
 4) ./base_datos/balance.json:
    Revisa que existan reglas o rangos económicos adecuados para esa liga o su
@@ -82,6 +113,7 @@ Para que la liga aparezca como completa al crear partida y funcione bien:
    Añade el nombre EXACTO de esa competición dentro del array "competiciones"
    de cada club participante.
 3) Ejecuta los comandos de generar ./dist y pasar probarSeeder.js.
+   (Las canteras virtuales no participan en ninguna competición.)
 
 
 5. COMPROBACIONES RÁPIDAS ANTE PROBLEMAS
@@ -94,6 +126,43 @@ Para que la liga aparezca como completa al crear partida y funcione bien:
   el número de clubes con ese "ligaId" coincida con "equipos".
 - Avisos o valores NaN al generar: revisa balance.json y los campos numéricos
   de los clubes añadidos.
+- Error 'Filial X: matriz "Y" no encontrada': el "clubMatriz" de esa filial no
+  coincide EXACTAMENTE con el "nombre" de ningún club no filial.
+- Error 'Cantera virtual de "X": ya existe un club con id "X-cantera" o nombre
+  "X Cantera"': renombra el club que choca (esos nombres están reservados).
+- Canteranos con valores NaN o calidad rara: comprueba que balance.json tenga
+  instalaciones.reputacionFilialPorCantera con una entrada para cada nivel de
+  cantera (1 a 5).
+- probarSeeder.js protesta por clubes sin competiciones, sin escudo o sin liga:
+  las canteras virtuales (campo "esCanteraVirtual": true) no tienen ninguna de
+  las tres cosas a propósito. El validador debe ignorarlas.
+- Un club no tiene canteranos en una partida: las partidas creadas antes de
+  este cambio no los tienen; crea una partida nueva.
 - Scripts auxiliares puntuales: solo hacen falta si en el futuro necesitas
   transformar o importar datos en bruto desde otro formato; al terminar,
   vuelca el resultado a ./base_datos/ y regenera ./dist/.
+
+
+6. CANTERAS VIRTUALES (CÓMO FUNCIONAN)
+--------------------------------------------------------------------------------
+Todo club no filial recibe una cantera. Si en los datos tiene una filial real
+(esFilial + clubMatriz), esa es su cantera. Si no, generarClubes.js crea una
+"cantera virtual":
+  - Es un club con "esFilial": true y "esCanteraVirtual": true.
+  - id "<id del club>-cantera", nombre "<nombre del club> Cantera".
+  - Sin liga ni competiciones: no juega partidos, solo guarda canteranos.
+  - Usa el estadio del club matriz y no tiene público ni escudo propio.
+  - Su calidad sale de la cantera del club matriz (infraestructuras.cantera,
+    niveles 1-5) mediante instalaciones.reputacionFilialPorCantera.
+  - Se crea DESPUÉS de los overrides de balance.json, así que hereda el nivel
+    de cantera final del matriz (si lo fuerzas en overridesClub, la cantera
+    virtual lo respeta).
+  - Al empezar una partida se le generan entre 20 y 23 canteranos (parámetro
+    PLANTILLA.TAM_CANTERA en backend/config/balance.js), de unos 18 años.
+  - El primer equipo puede subirlos a la plantilla igual que a los de una
+    filial real.
+
+Para el código del juego:
+  - Las consultas que listan "todos los clubes" (calendarios, mercado,
+    rankings, IA...) deben excluirlas con { esCanteraVirtual: { $ne: true } }.
+  - La cantera de un club se localiza con { clubMatriz: <id del club>, esFilial: true }.

@@ -24,6 +24,8 @@ const clubSchema = new mongoose.Schema({
   
   esFilial: { type: Boolean, default: false },
   clubMatriz: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+  // Cantera "virtual": filial que NO compite en ninguna liga y solo guarda canteranos de su club matriz (ver canterasVirtuales.js)
+  esCanteraVirtual: { type: Boolean, default: false },
 
   presupuestoTraspasos: { type: Number, default: 0 },
   presupuestoSalarios: { type: Number, default: 0 },
@@ -132,7 +134,6 @@ const clubSchema = new mongoose.Schema({
 }
 );
 
-// NUEVO: un slug por partida, y consultas por liga/clasificación
 clubSchema.index({ partidaId: 1, slug: 1 }, { unique: true });
 clubSchema.index({ partidaId: 1, ligaId: 1, rangoLiga: 1 });
 
