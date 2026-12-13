@@ -84,7 +84,29 @@ const jugadorSchema = new mongoose.Schema({
   valoracion: { type: Number, min: 0, max: 100, default: 0 },
   potencial: { type: Number, min: 0, max: 100, default: 0 },
 
-  clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+  clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null }, // null = agente libre
+  agenteLibreDesde: { type: Date, default: null },
+  fechaUltimoFichaje: { type: Date, default: null },
+
+  // Cesión vigente (clubActual = cesionario, clubPropietario = dueño del contrato)
+  clubPropietario: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+  cesion: {
+    hasta: { type: Date, default: null },
+    porcentajeSueldo: { type: Number, min: 0, max: 100, default: null }, // lo que paga el cesionario
+    opcionCompra: { type: Number, default: 0 },
+    compraObligatoria: { type: Boolean, default: false },
+    sinAjusteSalarial: { type: Boolean, default: false } // cesiones anteriores a este motor
+  },
+
+  // Derechos de antiguos clubes sobre el jugador
+  derechosVenta: [{ _id: false, club: { type: mongoose.Schema.Types.ObjectId, ref: 'Club' }, porcentaje: Number }],
+  recompra: {
+    club: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+    precio: { type: Number, default: 0 },
+    hasta: { type: Date, default: null }
+  },
+
+  ambicion: { type: Number, min: 0, max: 100, default: 50 }, // peso del proyecto frente al dinero
   estadoClub: {
     type: String,
     enum: ['primerEquipo', 'cantera', 'cedido', 'libre'],
@@ -185,5 +207,8 @@ const jugadorSchema = new mongoose.Schema({
   timestamps: true,
   collection: 'jugadores' 
 });
+
+jugadorSchema.index({ partidaId: 1, clubActual: 1 });
+jugadorSchema.index({ partidaId: 1, finContrato: 1 });
 
 module.exports = mongoose.model('Jugador', jugadorSchema);

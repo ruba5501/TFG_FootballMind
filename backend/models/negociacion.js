@@ -16,7 +16,7 @@ const negociacionSchema = new mongoose.Schema({
 
     tipoOferta: { 
         type: String, 
-        enum: ['traspaso', 'cesion', 'renovacion'], 
+        enum: ['traspaso', 'cesion', 'renovacion', 'libre', 'precontrato'], 
         required: true 
     },
 
@@ -31,7 +31,7 @@ const negociacionSchema = new mongoose.Schema({
 
     estadoTraspaso: { 
         type: String, 
-        enum: ['no_iniciado', 'negociando', 'aceptado', 'rechazado', 'esperando_jugador'], 
+        enum: ['no_iniciado', 'negociando', 'aceptado', 'rechazado', 'esperando_jugador', 'acordado', 'cancelado'], 
         default: 'negociando' 
     },
 
@@ -60,6 +60,19 @@ const negociacionSchema = new mongoose.Schema({
     precioRecompra: { type: Number, default: null },        
     clausulaCompra: { type: Number, default: null },
 
+    // Condiciones avanzadas
+    cuotas: { type: Number, min: 1, max: 4, default: 1 },            // pagos anuales
+    variables: [{ _id: false, tipo: { type: String, enum: ['partidos', 'goles'] }, umbral: Number, importe: Number }],
+    porcentajeSueldo: { type: Number, min: 0, max: 100, default: null }, // cesiones
+    compraObligatoria: { type: Boolean, default: false },
+
+    // Control del flujo
+    fechaRespuesta: { type: Date, default: null },                   // cuándo contesta la CPU
+    fechaEjecucion: { type: Date, default: null },                   // acuerdos a futuro
+    techoPuja: { type: Number, default: null },                      // máximo que pagará el comprador CPU
+    leidaPorUsuario: { type: Boolean, default: false },
+    motivo: { type: String, default: '' },
+
     estadoContrato: { 
         type: String, 
         enum: ['no_iniciado', 'negociando', 'aceptado', 'rechazado'], 
@@ -83,15 +96,9 @@ const negociacionSchema = new mongoose.Schema({
 });
 
 // Índice compuesto para evitar que un club haga 2 ofertas activas por el mismo jugador
+negociacionSchema.index({ partidaId: 1, finalizada: 1, estadoTraspaso: 1 });
 negociacionSchema.index({ objetivoId: 1, clubEmisor: 1, finalizada: 1 }, { unique: true, partialFilterExpression: { finalizada: false } });
 
 const Negociacion = mongoose.model('Negociacion', negociacionSchema);
-
-(async () => {
-    try {
-        await Negociacion.collection.dropIndex("objetivoId_1_clubEmisor_1_finalizada_1");
-    } catch (e) {
-    }
-})();
 
 module.exports = Negociacion;

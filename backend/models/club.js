@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
 
 const clubSchema = new mongoose.Schema({
-  partidaId: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: 'Partida', 
-    required: true, 
-    index: true 
+  partidaId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Partida',
+    required: true,
+    index: true
   },
   nombre: { type: String, required: true, trim: true },
   ciudad: { type: String, required: true, trim: true },
@@ -14,14 +14,13 @@ const clubSchema = new mongoose.Schema({
   competiciones: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Competicion', required: true }],
   division: { type: Number, default: 1 },
 
-  // --- NUEVO: identidad y pirámide de ligas (ver datos_v2/ligas.json) ---
   // El JSON usa `id`, pero en Mongoose `id` es un virtual reservado: se guarda como `slug`.
   slug: { type: String, required: true, trim: true },                      // 'real-madrid', estable y único por partida
   federacion: { type: String, trim: true },                                // pirámide a la que pertenece (distinta de `pais` en Mónaco/Gales)
   ligaId: { type: String, default: null },                                 // clave de ligas.json ('esp-1'); null = sin liga doméstica aún
   liga: { type: mongoose.Schema.Types.ObjectId, ref: 'Competicion', default: null }, // su competición de liga en esta partida
   rangoLiga: { type: Number, min: 1, default: null },                      // 1 = mejor club de su liga (dato curado)
-  
+
   esFilial: { type: Boolean, default: false },
   clubMatriz: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
   // Cantera "virtual": filial que NO compite en ninguna liga y solo guarda canteranos de su club matriz (ver canterasVirtuales.js)
@@ -35,6 +34,23 @@ const clubSchema = new mongoose.Schema({
     enum: ['socios', 'sad', 'inversor', 'club-estado'],
     default: 'socios'
   },
+  // Obligaciones de mercado: las paga ESTE club
+  pagosPendientes: [{
+    _id: false,
+    fecha: Date,
+    importe: Number,
+    aClub: { type: mongoose.Schema.Types.ObjectId, ref: 'Club' },
+    concepto: String                                                       // 'plazo' | 'variable'
+  }],
+  variablesPendientes: [{
+    _id: false,
+    jugador: { type: mongoose.Schema.Types.ObjectId, ref: 'Jugador' },
+    aClub: { type: mongoose.Schema.Types.ObjectId, ref: 'Club' },
+    tipo: { type: String, enum: ['partidos', 'goles'] },
+    umbral: Number,
+    importe: Number,
+    fechaRevision: Date
+  }],
   ingresos: {
     entradas: { type: Number, default: 0 },
     television: { type: Number, default: 0 },
@@ -76,7 +92,7 @@ const clubSchema = new mongoose.Schema({
   escudo: { type: String, trim: true, default: null }, // URL
   popularidad: { type: Number, min: 0, max: 100, default: 0 },
   reputacion: { type: Number, min: 0, max: 100, default: 0 },
-  
+
   historialTitulos: [
     {
       competicion: { type: String, required: true },
@@ -99,10 +115,10 @@ const clubSchema = new mongoose.Schema({
   ],
   tactica: {
     formacion: { type: String, default: '4-3-3' },
-    estiloJuego: { 
-      type: String, 
-      enum: ['TIKI-TAKA', 'CONTRAATAQUE', 'AUTOBÚS', 'BALÓN LARGO', 'PRESIÓN ALTA', 'JUEGO POR BANDAS', 'PONER CENTROS', 'ESTÁNDAR'], 
-      default: 'ESTÁNDAR' 
+    estiloJuego: {
+      type: String,
+      enum: ['TIKI-TAKA', 'CONTRAATAQUE', 'AUTOBÚS', 'BALÓN LARGO', 'PRESIÓN ALTA', 'JUEGO POR BANDAS', 'PONER CENTROS', 'ESTÁNDAR'],
+      default: 'ESTÁNDAR'
     },
     mentalidad: {
       type: String,
@@ -129,10 +145,9 @@ const clubSchema = new mongoose.Schema({
   listaObjetivos: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Jugador' }],
   listaObjetivosEmpleados: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Empleado' }]
 
-}, { 
-    collection: 'clubes' 
-}
-);
+}, {
+  collection: 'clubes'
+});
 
 clubSchema.index({ partidaId: 1, slug: 1 }, { unique: true });
 clubSchema.index({ partidaId: 1, ligaId: 1, rangoLiga: 1 });
