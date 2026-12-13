@@ -8,7 +8,7 @@ const Club = require('../models/club');
 const Jugador = require('../models/jugador');
 const Empleado = require('../models/empleado');
 const Negociacion = require('../models/negociacion');
-const IAFichajesCPU = require('../services/IAFichajesCPU');
+const IAFichajesCPU = require('../service/IAFichajesCPU');
 const { requireLogin } = require('../middleware/autenticacion');
 
 const mercado = IAFichajesCPU.usuario;

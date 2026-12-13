@@ -68,5 +68,7 @@ const empleadoSchema = new mongoose.Schema({
   }
 });
 
+empleadoSchema.index({ partidaId: 1, clubActual: 1, tipo: 1 });
+
 module.exports = mongoose.model('Empleado', empleadoSchema);
 module.exports.TIPOS = TIPOS;

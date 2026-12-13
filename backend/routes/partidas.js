@@ -12,6 +12,11 @@ const Competicion = require('../models/competicion');
 const Club = require('../models/club');
 const Partida = require('../models/partida');
 const Partido = require('../models/partido'); 
+const PlanEntrenamiento = require('../models/planEntrenamiento');
+const Jugador = require('../models/jugador');
+const Empleado = require('../models/empleado');
+
+const SESIONES = require('../config/sesiones');
 
 const { simularPartidosPendientes } = require('./juego');
 
@@ -26,6 +31,8 @@ const { generarCalendarioTemporada } = require('../service/calendario/persistenc
 const { MongoStore } = require('../service/calendario/persistence/mongoStore');
 const { avanzarCompeticiones } = require('../service/calendario/orchestrator/motorDinamico');
 const { anioTemporada } = require('../service/calendario/orchestrator/seasonGenerator');
+const { procesarDia } = require('../service/avanceDiarioService');
+const { sugerir, soloDia, clave, DIA } = require('../service/calendarioEntreno');
 
 const ligasJson = require('../../base_datos/ligas.json');
 
@@ -444,11 +451,11 @@ async function avanzarMotor(partidaId, fecha) {
     return avanzarCompeticiones({ store, fecha, anio });
 }
 
+
 partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
     try {
         const partidaId = req.session.partidaId;
         const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
-        
         if (!partida) return res.redirect('/listarPartidas');
 
         // Simular los partidos que haya antes de ese dia si los hay
@@ -457,28 +464,26 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         // Comprobar si los partidos de HOY cerraron alguna ronda
         await avanzarMotor(partidaId, partida.fechaActual);
 
-        // Sumar 1 día a la fecha actual de la partida
+        // Desgaste, recuperación, lesiones, moral y entrenamiento del día
+        await procesarDia(partidaId, partida.fechaActual);
+
         const nuevaFecha = new Date(partida.fechaActual);
         nuevaFecha.setDate(nuevaFecha.getDate() + 1);
         partida.fechaActual = nuevaFecha;
-
-        // Guardamos el cambio en la base de datos (asegúrate de que tu modelo tenga save o haz un update)
         await Partida.findByIdAndUpdate(partidaId, { fechaActual: nuevaFecha });
 
-        //fichajes y renovaciones por parte de CPU
+        // fichajes y renovaciones por parte de CPU
         await IAFichajesCPU.procesarAccionesCPU(partidaId, nuevaFecha, partida.clubSeleccionado);
-        // Recargamos el menú de inicio
         res.redirect('/inicioJuego/' + partidaId);
-
     } catch (error) {
-        console.error("Error al avanzar fecha:", error);
-        res.status(500).send("Error interno al intentar avanzar el tiempo.");
+        console.error('Error al avanzar fecha:', error);
+        res.status(500).send('Error interno al intentar avanzar el tiempo.');
     }
 });
 
 function calcularDiferenciaDias(fechaInicio, fechaFin) {
-    const diffTime = Math.abs(fechaFin - fechaInicio);
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    // Sin Math.abs: un partido atrasado no debe hacer retroceder el calendario
+    return Math.max(0, Math.ceil((fechaFin - fechaInicio) / (1000 * 60 * 60 * 24)));
 }
 
 partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
@@ -488,8 +493,6 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
         if (!partida) return res.redirect('/listarPartidas');
 
         const clubUsuarioId = partida.clubSeleccionado._id;
-        
-        // Buscamos el próximo partido (sea cual sea la competición)
         const proximoPartido = await Partido.findOne({
             partidaId: partidaId,
             $or: [{ equipoLocal: clubUsuarioId }, { equipoVisitante: clubUsuarioId }],
@@ -499,37 +502,95 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
         if (proximoPartido) {
             const fechaInicio = new Date(partida.fechaActual);
             const fechaFin = new Date(proximoPartido.fecha);
-            
-            // Calculamos la diferencia real
             const diasSaltados = calcularDiferenciaDias(fechaInicio, fechaFin);
 
             for (let i = 0; i < diasSaltados; i++) {
-                let fechaSimulada = new Date(fechaInicio);
+                const fechaSimulada = new Date(fechaInicio);
                 fechaSimulada.setDate(fechaSimulada.getDate() + i);
 
-                //console.log(`\n--- INICIO SIMULACIÓN DÍA: ${fechaSimulada.toLocaleDateString()} ---`);
-
-                //console.time(" > Tiempo en Simular Partidos");
                 await simularPartidosPendientes(partidaId, fechaSimulada, clubUsuarioId);
-                //console.timeEnd(" > Tiempo en Simular Partidos");
-
-                //console.time(" > Tiempo en Motor Competiciones");
                 await avanzarMotor(partidaId, fechaSimulada);
-                //console.timeEnd(" > Tiempo en Motor Competiciones");
-
-                //console.time(" > Tiempo en Fichajes IA");
+                await procesarDia(partidaId, fechaSimulada);
                 await IAFichajesCPU.procesarAccionesCPU(partidaId, fechaSimulada, partida.clubSeleccionado);
-                //console.timeEnd(" > Tiempo en Fichajes IA");
             }
 
-            // Actualizamos la fecha de la partida al día del partido del usuario
-            await Partida.findByIdAndUpdate(partidaId, { fechaActual: fechaFin });
+            if (diasSaltados > 0) {
+                await Partida.findByIdAndUpdate(partidaId, { fechaActual: fechaFin });
+            }
         }
 
         res.redirect('/inicioJuego/' + partidaId);
     } catch (error) {
-        console.error("Error al avanzar hasta el partido:", error);
-        res.status(500).send("Error interno al intentar avanzar el tiempo.");
+        console.error('Error al avanzar hasta el partido:', error);
+        res.status(500).send('Error interno al intentar avanzar el tiempo.');
     }
 });
+
+// ----- Entrenamientos del club del usuario -----
+partidaRouter.get('/entrenamiento', requireLogin, async (req, res) => {
+    try {
+        const partidaId = req.session.partidaId;
+        const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
+        if (!partida) return res.redirect('/listarPartidas');
+        const clubId = partida.clubSeleccionado._id;
+        const hoy = soloDia(new Date(partida.fechaActual));
+
+        const plan = await PlanEntrenamiento.findOne({ partidaId, clubId }).lean() || { intensidad: 'media' };
+        const partidos = await Partido.find({
+            partidaId,
+            $or: [{ equipoLocal: clubId }, { equipoVisitante: clubId }],
+            fecha: { $gte: new Date(hoy.getTime() - 3 * DIA), $lt: new Date(hoy.getTime() + 17 * DIA) }
+        }).lean();
+        const fechas = partidos.map((p) => soloDia(new Date(p.fecha)));
+
+        const dias = Array.from({ length: 14 }, (_, i) => {
+            const fecha = new Date(hoy.getTime() + i * DIA);
+            return { fecha, clave: clave(fecha), elegida: plan.dias?.[clave(fecha)] || '', ...sugerir(fecha, fechas) };
+        });
+
+        res.render('entrenamiento', {
+            partida, user: req.session.user, plan, dias, SESIONES,
+            estilos: Empleado.schema.path('atributos.estiloJuego').enumValues,
+            mentalidades: Empleado.schema.path('atributos.mentalidad').enumValues,
+            guardado: req.query.guardado === '1'
+        });
+    } catch (error) {
+        console.error('Error al leer el entrenamiento:', error);
+        res.status(500).send('Error interno.');
+    }
+});
+
+// Requiere express.urlencoded({ extended: true })
+partidaRouter.post('/entrenamiento', requireLogin, async (req, res) => {
+    try {
+        const partidaId = req.session.partidaId;
+        const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
+        if (!partida) return res.redirect('/listarPartidas');
+        const clubId = partida.clubSeleccionado._id;
+        const { intensidad, estiloJuego, mentalidad, dias = {} } = req.body;
+
+        const $set = { intensidad, estiloJuego: estiloJuego || null, mentalidad: mentalidad || null };
+        const $unset = {};
+        for (const [fecha, sesion] of Object.entries(dias)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) continue;
+            if (SESIONES[sesion]) $set[`dias.${fecha}`] = sesion;
+            else $unset[`dias.${fecha}`] = 1;
+        }
+
+        const anterior = await PlanEntrenamiento.findOne({ partidaId, clubId }).lean();
+        const update = Object.keys($unset).length ? { $set, $unset } : { $set };
+        await PlanEntrenamiento.updateOne({ partidaId, clubId }, update, { upsert: true, runValidators: true });
+
+        // Cambiar de estilo obliga a reaprender
+        if (estiloJuego && anterior?.estiloJuego && anterior.estiloJuego !== estiloJuego) {
+            await Jugador.updateMany({ partidaId, clubActual: clubId }, { $mul: { 'estado.familiaridadTactica': 0.6 } });
+        }
+        res.redirect('/entrenamiento?guardado=1');
+    } catch (error) {
+        console.error('Error al guardar el entrenamiento:', error);
+        res.status(400).send('Plan de entrenamiento no válido.');
+    }
+});
+
+
 module.exports = partidaRouter;

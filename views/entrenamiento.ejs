@@ -1,0 +1,61 @@
+<%- include('partials/head', { title: 'Entrenamiento' }) %>
+<style>
+  .semana { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .5rem; }
+  .dia { border: 1px solid #dee2e6; border-top: 6px solid #adb5bd; border-radius: .4rem; padding: .6rem; background: #fff; }
+  .dia[data-carga="alta"] { border-top-color: #c0392b; }
+  .dia[data-carga="media"] { border-top-color: #e6a100; }
+  .dia[data-carga="baja"] { border-top-color: #2e8b57; }
+  .dia[data-carga="partido"] { border-color: #212529; border-top-width: 6px; }
+</style>
+<body class="bg-light">
+  <%- include('partials/navbar') %>
+  <main class="container py-4" id="vista-entrenamientos" data-sesiones="<%= JSON.stringify(SESIONES) %>">
+    <h1 class="h3">Entrenamientos</h1>
+    <p class="text-muted">Deja un día en automático o elige tú la sesión. El color indica la carga:
+      verde suave, amarillo media, rojo alta.</p>
+    <% if (guardado) { %><div class="alert alert-success">Plan guardado.</div><% } %>
+
+    <form method="POST" action="/entrenamiento">
+      <div class="row g-3 mb-4">
+        <% [['intensidad', 'Intensidad', ['baja', 'media', 'alta']], ['estiloJuego', 'Estilo de juego', estilos], ['mentalidad', 'Mentalidad', mentalidades]].forEach(([campo, texto, opciones]) => { %>
+          <div class="col-md-4">
+            <label class="form-label" for="<%= campo %>"><%= texto %></label>
+            <select class="form-select" id="<%= campo %>" name="<%= campo %>">
+              <% if (campo !== 'intensidad') { %><option value="">Sin definir</option><% } %>
+              <% opciones.forEach((o) => { %>
+                <option value="<%= o %>" <%= plan[campo] === o ? 'selected' : '' %>><%= o.replace(/_/g, ' ') %></option>
+              <% }) %>
+            </select>
+          </div>
+        <% }) %>
+      </div>
+
+      <% [dias.slice(0, 7), dias.slice(7)].forEach((semana, n) => { %>
+        <h2 class="h5"><%= n ? 'La semana siguiente' : 'Próximos 7 días' %></h2>
+        <div class="semana mb-4">
+          <% semana.forEach((d) => { %>
+            <div class="dia">
+              <div class="fw-semibold"><%= d.fecha.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) %></div>
+              <div class="small text-muted mb-2"><%= d.nota || '\u00a0' %></div>
+              <% if (d.sesion === 'partido') { %>
+                <div class="fw-bold" data-fijo="partido"><i class="bi bi-trophy me-1"></i>Partido</div>
+              <% } else { %>
+                <select class="form-select form-select-sm sesion" name="dias[<%= d.clave %>]" aria-label="Sesión del <%= d.clave %>">
+                  <option value="" data-sesion="<%= d.sesion %>">Auto: <%= SESIONES[d.sesion].nombre %></option>
+                  <% Object.entries(SESIONES).forEach(([id, s]) => { %>
+                    <option value="<%= id %>" data-sesion="<%= id %>" <%= d.elegida === id ? 'selected' : '' %>><%= s.nombre %></option>
+                  <% }) %>
+                </select>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% }) %>
+
+      <button type="submit" class="btn btn-dark">Guardar plan</button>
+    </form>
+  </main>
+
+  <script src="/js/entrenamientos.js"></script>
+</body>
+</html>

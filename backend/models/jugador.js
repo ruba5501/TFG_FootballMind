@@ -176,11 +176,27 @@ const jugadorSchema = new mongoose.Schema({
     moral: { type: Number, default: 100 },
     satisfaccion: { type: Number, default: 100 },
     lesion: { type: String, default: null },
+    diasBaja: { type: Number, min: 0, default: 0 },          // días reales que faltan
+    diasBajaEstimados: { type: Number, min: 0, default: 0 }, // parte médico (puede fallar)
+    energia: { type: Number, min: 0, max: 100, default: 100 },
+    familiaridadTactica: { type: Number, min: 0, max: 100, default: 50 },
+    adaptacion: { type: Number, min: 0, max: 100, default: 100 },
+    adaptacionFichaje: { type: Date, default: null },        // último fichaje ya procesado
     sanciones: [{
         competicionId: { type: String }, // 'LIGA', 'CHAMPIONS', 'COPA'
         partidosRestantes: { type: Number, default: 0 } // Cuántos partidos le quedan de castigo
     }],
     rendimiento: { type: Number, default: 80 }
+  },
+
+  // XP acumulada por área; cada 100 puntos = +1 en un atributo de esa área
+  entrenamiento: {
+    xp: {
+      fisico: { type: Number, default: 0 },
+      tecnico: { type: Number, default: 0 },
+      tactico: { type: Number, default: 0 },
+      portero: { type: Number, default: 0 }
+    }
   },
 
   mercado: {
