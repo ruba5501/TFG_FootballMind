@@ -14,13 +14,16 @@ const empleadoSchema = new mongoose.Schema({
   nacionalidad: { type: String, required: true, trim: true },
   bandera: { type: String, trim: true, default: null },
   idiomas: [{ type: String }],
-  estado: { type: String, enum: ['libre', 'enMision'], default: 'libre' },
+  estado: { type: String, enum: ['libre', 'enMision', 'jubilado'], default: 'libre' },
   paisDestino: { type: String, default: null },
   fechaRegreso: { type: Date, default: null },
   salario: { type: Number, default: 0 },
   finContrato: { type: Date, required: true },
   tipo: { type: String, enum: TIPOS, required: true },
   clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+  // Si el empleado es un exjugador reconvertido: el Jugador del que procede (estadoClub 'retirado')
+  jugadorOrigenId: { type: mongoose.Schema.Types.ObjectId, ref: 'Jugador', default: null },
+  fechaJubilacion: { type: Date, default: null },
 
   // ----- NUEVO MODELO -----
   reputacion: { type: Number, min: 0, max: 100, default: 50 },        // prestigio personal (≠ reputación del club)
@@ -69,6 +72,11 @@ const empleadoSchema = new mongoose.Schema({
 });
 
 empleadoSchema.index({ partidaId: 1, clubActual: 1, tipo: 1 });
+// Idempotencia: un Jugador solo puede reconvertirse una vez por partida
+empleadoSchema.index(
+  { partidaId: 1, jugadorOrigenId: 1 },
+  { unique: true, partialFilterExpression: { jugadorOrigenId: { $type: 'objectId' } } }
+);
 
 module.exports = mongoose.model('Empleado', empleadoSchema);
 module.exports.TIPOS = TIPOS;

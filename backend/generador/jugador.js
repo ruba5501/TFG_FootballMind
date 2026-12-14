@@ -226,7 +226,7 @@ function generarJugador(ctx, p) {
   const repClub = club.reputacion;
 
   const arquetipo = rng.weighted(ARQUETIPOS[pos], (a) => a.peso);
-  const persona = generarPersona(ctx, { tipo: 'jugador', paisClub: club.pais, federacion: club.federacion, reputacion: repClub, calidad: ca, edad, esFilial });
+  const persona = generarPersona(ctx, { tipo: 'jugador', paisClub: club.pais, federacion: club.federacion, reputacion: repClub, calidad: ca, edad, esFilial, nacionalidadForzada: p.nacionalidad || null });
   const cuerpo = generarCuerpo(rng, pos, arquetipo, persona.nacionalidad);
   const mental = generarMental(rng, { pos, T: ca, edad, p: persona.personalidad });
   const completo = decidirCompleto(rng, { pos, ca, arquetipo });
@@ -323,8 +323,10 @@ function generarJugadorAgenteLibre(ctx, opciones = {}) {
     edad,
     rolEquipo: edad <= 21 ? 'promesa' : 'suplente',
     club: { pais, reputacion: repClub },
-    esFilial: false,
-    normCantera: 0
+    esFilial: !!opciones.esFilial,
+    normCantera: opciones.normCantera ?? 0,
+    potencialMult: opciones.potencialMult ?? 1,
+    nacionalidad: opciones.nacionalidad || null     // si viene, la persona nace con esa nacionalidad (misiones de ojeo)
   });
 
   return {

@@ -114,9 +114,9 @@ function fechaNacimientoDesdeEdad(ctx, edad) {
   return f;
 }
 
-function generarPersona(ctx, { tipo, paisClub, federacion = null, reputacion, calidad, edad, esFilial = false }) {
+function generarPersona(ctx, { tipo, paisClub, federacion = null, reputacion, calidad, edad, esFilial = false, nacionalidadForzada = null }) {
   const pc = normalizarPais(paisClub);
-  const nacionalidad = elegirNacionalidad(ctx, { paisClub: pc, federacion, reputacion, calidad, tipo, esFilial });
+  const nacionalidad = nacionalidadForzada ? normalizarPais(nacionalidadForzada) : elegirNacionalidad(ctx, { paisClub: pc, federacion, reputacion, calidad, tipo, esFilial });
   const personalidad = generarPersonalidad(ctx.rng, edad, tipo);
   return {
     nombre: elegirNombre(ctx, nacionalidad, edad, federacion),
@@ -129,4 +129,4 @@ function generarPersona(ctx, { tipo, paisClub, federacion = null, reputacion, ca
   };
 }
 
-module.exports = { generarPersona, etiquetaPersonalidad, elegirNacionalidad };
+module.exports = { generarPersona, etiquetaPersonalidad, elegirNacionalidad, fechaNacimientoDesdeEdad };

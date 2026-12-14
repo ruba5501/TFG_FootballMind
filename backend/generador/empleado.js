@@ -93,21 +93,25 @@ function legacyAtributos(rng, tipo, f, { reputacion, experiencia, estiloClub, me
  * @param ctx {rng, fechaPartida, nombresUsados}
  * @param p {tipo, club:{pais,reputacion}, estiloClub, mentalidadClub, libre?: boolean}
  */
-function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidadClub = 'EQUILIBRADA', libre = false }) {
+function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidadClub = 'EQUILIBRADA', libre = false, identidad = null }) {
   const { rng } = ctx;
   const cfg = ROLES[tipo];
   const [mu, sd, emin, emax] = cfg.edad;
-  const edad = Math.round(clamp(rng.gauss(mu, sd), emin, emax));
+  // `identidad` (opcional, todo parcial): fija datos ya conocidos (p. ej. un exjugador reconvertido). Sin ella, comportamiento idéntico al anterior.
+  const id = identidad || {};
+  const edad = id.edad != null ? id.edad : Math.round(clamp(rng.gauss(mu, sd), emin, emax));
   const z = (edad - mu) / sd;
   const repClub = club.reputacion;
 
-  let reputacionPersonal = repClub * 0.88 + 4 + cfg.prestigio + rng.gauss(0, 11) + (z < -0.8 ? -5 : z > 0.8 ? 4 : 0);
+  let reputacionPersonal = id.reputacion != null ? id.reputacion : repClub * 0.88 + 4 + cfg.prestigio + rng.gauss(0, 11) + (z < -0.8 ? -5 : z > 0.8 ? 4 : 0);
   let Q = clamp(reputacionPersonal * 0.8 + 12 + rng.gauss(0, 5) + (z < -0.8 ? 2 : z > 0.8 ? -3 : 0), 15, 96);
 
-  const carrera = generarCarrera(rng, cfg, Q);
+  const carrera = id.carrera ? { exJugador: !!id.carrera.exJugador, nivel: id.carrera.nivel || 'ninguna', bonusReputacion: 0 } : generarCarrera(rng, cfg, Q);
   reputacionPersonal = Math.round(clamp(reputacionPersonal + carrera.bonusReputacion, 12, 97));
 
-  const persona = generarPersona(ctx, { tipo: 'empleado', paisClub: club.pais, federacion: club.federacion, reputacion: repClub, calidad: Q, edad });
+  const persona = id.nombre
+    ? { nombre: id.nombre, fechaNacimiento: id.fechaNacimiento, nacionalidad: id.nacionalidad, bandera: id.bandera, idiomas: id.idiomas, personalidad: id.personalidad }
+    : generarPersona(ctx, { tipo: 'empleado', paisClub: club.pais, federacion: club.federacion, reputacion: repClub, calidad: Q, edad });
   const { perfil, ficha, calidad } = generarFicha(rng, cfg, Q);
   const anosExp = Math.max(0, edad - rng.gauss(31, 3));
   const experiencia = Math.round(clamp(anosExp * 2.6 + rng.gauss(0, 5) + (reputacionPersonal - 60) * 0.15, 5, 98));
@@ -134,14 +138,14 @@ function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidad
   }
   if (tipo === 'segundoEntrenador' || tipo === 'entrenadorCantera') { estiloPref = rng.pick(ESTILOS); mentalidadPref = rng.pick(MENTALIDADES); }
 
-  const licencia = cfg.licencia ? generarLicencia(rng, Q, edad) : null;
+  const licencia = cfg.licencia ? (id.licencia || generarLicencia(rng, Q, edad)) : null;
   const anios = eco.aniosContratoStaff(rng);
   const salario = eco.salarioEmpleado({ tipo, calidad, reputacionPersonal, licencia, repClub, pais: club.pais });
 
   return {
     nombre: persona.nombre, edad, fechaNacimiento: persona.fechaNacimiento, nacionalidad: persona.nacionalidad,
     bandera: persona.bandera, idiomas: persona.idiomas, tipo,
-    personalidad: { ...persona.personalidad, etiqueta: etiquetaPersonalidad(persona.personalidad) },
+    personalidad: { ...persona.personalidad, etiqueta: persona.personalidad.etiqueta || etiquetaPersonalidad(persona.personalidad) },
     reputacion: reputacionPersonal, licencia, carrera: { exJugador: carrera.exJugador, nivel: carrera.nivel },
     ficha,
     atributos: legacyAtributos(rng, tipo, ficha, { reputacion: reputacionPersonal, experiencia, estiloPref, mentalidadPref, regionEspecialidad: ojeo.regionEspecialidad }),

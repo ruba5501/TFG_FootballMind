@@ -138,5 +138,128 @@ module.exports = {
     },
     TILT_STAFF: { TOP: 1.8, MEDIO_ALTO: 1, MEDIO: 0.5, RARO: 0.15 },
     PROB_INGLES: [[20, 0.2], [60, 0.4], [90, 0.7]], PROB_IDIOMA_CLUB_EXTRANJERO: 0.35
+  },
+
+  // =====================================================================================================
+  // CICLO VITAL DEL MUNDO: retiros, jubilaciones, reconversión, regens, agentes libres, ojeo (Fase 2)
+  // Convención de tablas por edad: [[edadDesde, valor], ...] ascendente; se aplica la última fila con edad >= edadDesde.
+  // Todas las probabilidades son anuales (una evaluación por cierre de temporada) salvo que se indique lo contrario.
+  // =====================================================================================================
+  // Cuándo corre el ciclo de plantillas (service/cicloTemporadaPlantillas.js). MES es 1-12.
+  CICLO: { MES: 7, DIA: 1 },
+
+  RETIROS: {
+    JUGADOR: {
+      EDAD_MIN: 32,                       // por debajo de esto nunca se retira (salvo decisión futura por lesión)
+      PORTERO_DESPLAZAMIENTO: 3,          // un portero se evalúa con (edad - 3): sus carreras duran más
+      PROB_POR_EDAD: [[32, 0.01], [33, 0.04], [35, 0.15], [37, 0.40], [39, 0.75], [41, 1]],
+      PROB_MAX: 0.97,                     // tope tras aplicar modificadores (salvo la fila de 41+, que es 1 forzado)
+      // Modificadores multiplicativos sobre la probabilidad base
+      MODS: {
+        SIN_CLUB: 1.8,                                            // agente libre al cierre de temporada
+        LESION_GRAVE: { DIAS_BAJA: 120, MULT: 1.8 },              // estado.diasBaja >= DIAS_BAJA
+        CAIDA_VALORACION: { PUNTOS: 10, MULT: 1.4 },               // (mejorValoracion ?? valoracion) - valoracion >= PUNTOS
+        AMBICION: { BAJA_MAX: 35, BAJA_MULT: 1.3, ALTA_MIN: 75, ALTA_MULT: 0.7 },   // sobre jugador.ambicion
+        ROL_EQUIPO: { clave: 0.8, importante: 0.9, suplente: 1, reserva: 1.1, promesa: 1 }
+      },
+      // Retiro inmediato (sin esperar al cierre): veterano que lleva meses sin equipo
+      LIBRE_INMEDIATO: { EDAD_MIN: 35, MESES_SIN_CLUB: 6, PROB: 0.5 },
+      PROB_ANUNCIAR: 0.6                  // prob. de marcar retiroAnunciado durante la temporada si va a retirarse
+    },
+
+    STAFF: {
+      // Edad a partir de la cual el rol entra en la tabla de jubilación (los generados en roles.js llegan hasta edad[3])
+      EDAD_INICIO_DEFAULT: 62,
+      EDAD_INICIO_POR_ROL: {
+        entrenadorPrincipal: 62, segundoEntrenador: 62, preparadorFisico: 58, preparadorTecnico: 60, preparadorTactico: 60,
+        preparadorPorteros: 62, psicologo: 64, medico: 64, fisio: 58, ojeador: 64, jefeOjeadores: 65,
+        ojeadorCantera: 64, entrenadorCantera: 60, directorDeportivo: 64, directorFinanciero: 62
+      },
+      // [[añosSobreEdadInicio, prob]]: con años < 0 no hay jubilación
+      PROB_POR_ANIOS: [[0, 0.04], [2, 0.12], [4, 0.30], [6, 0.55], [8, 0.85], [10, 1]],
+      PROB_MAX: 0.97,
+      MODS: { SIN_CLUB: 1.6, TRAS_DESCENSO_O_DESTITUCION: 1.4 },
+      // Reposición de la bolsa de empleados libres (service/generadorCamadas.generarNuevosEmpleadosMercado)
+      REPOSICION: { RATIO_JUBILADOS: 1.0, MIN_LIBRES_POR_ROL: 2, EDAD_RANGO: [30, 52] }
+    },
+
+    RECONVERSION: {
+      EDAD_MIN: 32,                       // solo se plantean reconvertirse jugadores ya retirados con esta edad o más
+      PROB_BASE: 0.15,
+      PROB_MAX: 0.6,
+      // Bonus aditivos a la probabilidad
+      BONUS_PICO: [[55, 0.05], [70, 0.12], [82, 0.20]],            // [[mejorValoracion >=, +prob]]
+      BONUS_LIDERAZGO: { MIN: 70, BONUS: 0.08 },                   // atributos.mental.liderazgo
+      BONUS_PROFESIONALIDAD: { MIN: 70, BONUS: 0.08 },             // personalidad.profesionalidad
+      // Nivel de carrera (empleado.carrera.nivel) derivado del pico de valoración
+      NIVEL_CARRERA: { elite: 80, profesional: 55 },               // >= elite → 'elite'; >= profesional → 'profesional'; si no 'semiprofesional'
+      // Peso relativo de cada tipo de empleado al que puede reconvertirse (los no listados valen 0)
+      PESOS_ROL: {
+        entrenadorCantera: 3, segundoEntrenador: 2.5, ojeador: 2, ojeadorCantera: 2, preparadorTecnico: 1.5,
+        preparadorTactico: 1, preparadorFisico: 0.5, directorDeportivo: 0.4, entrenadorPrincipal: 0.3, jefeOjeadores: 0.2
+      },
+      // Solo si el jugador era portero (posicionPrincipal 'POR'): se SUSTITUYE esta tabla completa
+      PESOS_ROL_PORTERO: { preparadorPorteros: 8, entrenadorCantera: 1, ojeador: 1, ojeadorCantera: 1, segundoEntrenador: 0.5 },
+      // Multiplicador de peso para exjugadores de nivel 'elite' (los grandes nombres aspiran a los puestos altos)
+      MULT_ELITE_ROL: { entrenadorPrincipal: 6, directorDeportivo: 5, segundoEntrenador: 1.5, jefeOjeadores: 3, entrenadorCantera: 0.7 },
+      // Pesos del enum licencia según nivel de carrera (solo relevante si el rol exige licencia, ver roles.js)
+      LICENCIA_POR_NIVEL: {
+        semiprofesional: { sinLicencia: 0.5, C: 0.4, B: 0.1 },
+        profesional: { sinLicencia: 0.2, C: 0.4, B: 0.3, A: 0.1 },
+        elite: { C: 0.15, B: 0.3, A: 0.4, Pro: 0.15 }
+      },
+      // reputacion inicial del empleado = BASE + POR_VALORACION * mejorValoracion + (elite ? BONUS_ELITE : 0) + N(0, SD), acotada
+      REPUTACION: { BASE: 8, POR_VALORACION: 0.55, BONUS_ELITE: 8, SD: 4, MIN: 10, MAX: 85 }
+    }
+  },
+
+  REGENS: {
+    // Pesos de posición de campo para camadas y lotes (el portero se decide aparte con PROB_PORTERO). Mismo reparto que generarJugadorAgenteLibre.
+    PESOS_POS: { DFC: 1.2, LD: 0.9, LI: 0.9, CAD: 0.5, CAI: 0.5, MCD: 0.9, MC: 1.2, MCO: 0.8, MD: 0.8, MI: 0.8, ED: 0.8, EI: 0.8, SD: 0.6, DC: 1.1 },
+
+    // ----- Camada anual de cantera por club (service/generadorCamadas.generarCamadaClub) -----
+    // `cantera` normalizada a 0..1 (misma escala que POTENCIAL.CANTERA_MULT). Si club.infraestructuras.cantera usa otra escala, normalizar en el servicio.
+    CAMADA: {
+      TAMANO: [[0.2, [1, 2]], [0.4, [2, 3]], [0.6, [2, 4]], [0.8, [3, 5]], [1, [4, 6]]],   // [[canteraMax, [min, max]]]
+      EDAD_PESOS: { 15: 0.3, 16: 0.4, 17: 0.3 },
+      PROB_PORTERO: 0.09,
+      // CA objetivo a los EDAD_REF años = A_REP*rep + BASE + A_CANTERA*(cantera-0.5) + TALENTO_LOG_K*log2(talentoPais/2.5);
+      // se resta POR_ANIO por cada año por debajo de EDAD_REF. Después sigue el pipeline normal de generarJugador.
+      CALIDAD: { A_REP: 0.5, BASE: 4, A_CANTERA: 8, TALENTO_LOG_K: 1.2, EDAD_REF: 17, POR_ANIO: 1.8, SIGMA: 4.5, PROB_JOYA: 0.05, JOYA_BONUS: [5, 10] },
+      // El potencial reutiliza POTENCIAL.* y POTENCIAL.CANTERA_MULT; aquí solo el extra por cantera
+      POTENCIAL: { WONDERKID_EXTRA_POR_CANTERA: 0.04 }         // prob. de un multiplicador wonderkid extra = valor * cantera(0..1) (vía potencialMult)
+    },
+
+    // ----- Lote inicial de agentes libres por temporada (generarLoteAgentesLibresInicio) -----
+    LOTE_LIBRES: {
+      TOTAL: [30, 60],
+      PROP_JOVENES: 0.4,                         // fracción con EDAD_JOVEN; el resto EDAD_FORMADO
+      EDAD_JOVEN: [17, 19], EDAD_FORMADO: [20, 31],
+      CA_MEDIA: 50, CA_SIGMA: 9, CA_MAX: 78,    // agentes libres: mayoría mediocres, alguno aprovechable
+      EDAD_REF_JOVEN: 21, CA_JOVEN_PENALIZA_POR_ANIO: 2.0,   // por debajo de EDAD_REF_JOVEN el CA baja esto por año
+      PROB_PORTERO: 0.10,
+      PESO_PAIS: 'talento'                       // origen ponderado por PAISES[x].talento
+    },
+
+    // ----- Supervivencia de agentes libres generados -----
+    SUPERVIVENCIA_LIBRE: {
+      TEMPORADAS_MAX: 1,                         // se eliminan si llevan más de esto sin equipo al cierre de temporada
+      ORIGENES: ['libreInicio', 'ojeo'],         // los 'cantera' e 'inicial' NUNCA se borran (se retiran por edad)
+      SOLO_SIN_FICHAJES: true                    // exige fechaUltimoFichaje == null (jamás han tenido club)
+    },
+
+    // ----- Fase 2: descubrimientos en misiones de ojeo (service/misionesOjeo.js) -----
+    OJEO: {
+      MAX_GENERADOS_OJEO_TEMPORADA: 120,         // tope global por temporada y partida (cuenta jugadores con origenGeneracion 'ojeo')
+      // ojeador (primer equipo): prob. de generar un agente libre formado al vuelo; interpolada con el nivel (0..100) del ojeador
+      PROB_FORMADO: [0.08, 0.15],
+      EDAD_FORMADO: [19, 30],
+      CA_FORMADO: { BASE: 45, POR_NIVEL: 0.30, SIGMA: 6, TALENTO_LOG_K: 1.2 },   // CA = BASE + POR_NIVEL*nivel + talento
+      // ojeadorCantera: prob. de que el hallazgo sea un juvenil generado (el resto se escoge entre juveniles existentes)
+      PROB_JUVENIL_GENERADO: [0.70, 0.80],
+      EDAD_JUVENIL: [15, 17],
+      CA_JUVENIL: { BASE: 30, POR_NIVEL: 0.18, SIGMA: 4.5, TALENTO_LOG_K: 1.2 },
+      POTENCIAL_MULT_POR_NIVEL: [0.9, 0.5]      // formados y juveniles: potencialMult = a + b*(nivel/100) sobre el margen de potencial base
+    }
   }
 };

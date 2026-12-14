@@ -109,11 +109,21 @@ const jugadorSchema = new mongoose.Schema({
   ambicion: { type: Number, min: 0, max: 100, default: 50 }, // peso del proyecto frente al dinero
   estadoClub: {
     type: String,
-    enum: ['primerEquipo', 'cantera', 'cedido', 'libre'],
+    enum: ['primerEquipo', 'cantera', 'cedido', 'libre', 'retirado'],
     required: true,
     default: 'primerEquipo'
   },
   
+  // ----- Ciclo vital del mundo (service/cicloTemporadaPlantillas.js) -----
+  retiroAnunciado: { type: Boolean, default: false },              // anuncia que se retira al acabar la temporada
+  fechaRetiro: { type: Date, default: null },                      // cuándo pasó a estadoClub 'retirado'
+  mejorValoracion: { type: Number, min: 0, max: 100, default: null }, // pico histórico de `valoracion` (null = usar `valoracion`)
+  origenGeneracion: {
+    type: String,
+    enum: ['inicial', 'cantera', 'libreInicio', 'ojeo'],
+    default: 'inicial'
+  },
+
   atributos: {
     habilidad: {
       regate: { type: Number, min: 0, max: 100, default: 0 },
@@ -226,5 +236,6 @@ const jugadorSchema = new mongoose.Schema({
 
 jugadorSchema.index({ partidaId: 1, clubActual: 1 });
 jugadorSchema.index({ partidaId: 1, finContrato: 1 });
+jugadorSchema.index({ partidaId: 1, estadoClub: 1, origenGeneracion: 1 });
 
 module.exports = mongoose.model('Jugador', jugadorSchema);
