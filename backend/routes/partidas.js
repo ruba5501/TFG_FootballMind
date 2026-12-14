@@ -15,6 +15,7 @@ const Partido = require('../models/partido');
 const PlanEntrenamiento = require('../models/planEntrenamiento');
 const Jugador = require('../models/jugador');
 const Empleado = require('../models/empleado');
+const InformeOjeo = require('../models/informeOjeo');
 
 const SESIONES = require('../config/sesiones');
 
@@ -34,6 +35,9 @@ const { anioTemporada } = require('../service/calendario/orchestrator/seasonGene
 const { procesarDia } = require('../service/avanceDiarioService');
 const { sugerir, soloDia, clave, DIA } = require('../service/calendarioEntreno');
 const cicloPlantillas = require('../service/cicloTemporadaPlantillas');
+const { procesarDiaOjeo } = require('../service/misionesOjeo');
+const { FORMACIONES } = require('../service/cargarFormaciones');
+
 
 const ligasJson = require('../../base_datos/ligas.json');
 
@@ -452,6 +456,12 @@ async function avanzarMotor(partidaId, fecha) {
     return avanzarCompeticiones({ store, fecha, anio });
 }
 
+function obtenerPosicionesFormacion(formacion) {
+  const entry = FORMACIONES[formacion] || FORMACIONES['4-4-2'];
+  return entry?.posiciones || ['POR', 'LI', 'DFC', 'DFC', 'LD', 'MI', 'MC', 'MC', 'MD', 'DC', 'DC'];
+}
+
+const posicionesFormacion = (club) => obtenerPosicionesFormacion(club?.tactica?.formacion);
 
 partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
     try {
@@ -459,25 +469,39 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
         if (!partida) return res.redirect('/listarPartidas');
 
+        const fechaDia = new Date(partida.fechaActual);
+        const clubUsuarioId = partida.clubSeleccionado._id;
+        const fechaInicioPartida = partida.fechaInicio || partida.createdAt || null;
+
         // Simular los partidos que haya antes de ese dia si los hay
-        await simularPartidosPendientes(partidaId, partida.fechaActual, partida.clubSeleccionado._id);
+        await simularPartidosPendientes(partidaId, fechaDia, clubUsuarioId);
 
         // Comprobar si los partidos de HOY cerraron alguna ronda
-        await avanzarMotor(partidaId, partida.fechaActual);
+        await avanzarMotor(partidaId, fechaDia);
 
         // Desgaste, recuperación, lesiones, moral y entrenamiento del día
-        await procesarDia(partidaId, partida.fechaActual);
+        await procesarDia(partidaId, fechaDia);
 
         const resumen = await cicloPlantillas.ejecutarSiCorresponde({
           models: { Jugador, Empleado, Club, Partida },
-          partidaId, fecha,                       // la fecha que se está procesando (fechaSimulada / partida.fechaActual)
-          clubUsuarioId: partida.clubSeleccionado._id,
-          fechaInicioPartida: partida.fechaInicio,   // ajusta al nombre real del campo
-          deps: { posicionesFormacion }              // ver abajo
+          partidaId,
+          fecha: fechaDia, // o fechaSimulada en avanzar-hasta-partido
+          clubUsuarioId,
+          fechaInicioPartida: partida.fechaInicio || partida.createdAt || null,
+          deps: { posicionesFormacion }
         });
-        if (resumen && !resumen.omitido) console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
+        if (resumen && !resumen.omitido) {
+            console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
+        }
 
-        const nuevaFecha = new Date(partida.fechaActual);
+        const ojeo = await procesarDiaOjeo({
+            models: { Jugador, Empleado, Club, Partida, InformeOjeo },
+            partidaId,
+            fecha: fechaDia,
+            clubUsuarioId
+        });
+
+        const nuevaFecha = new Date(fechaDia);
         nuevaFecha.setDate(nuevaFecha.getDate() + 1);
         partida.fechaActual = nuevaFecha;
         await Partida.findByIdAndUpdate(partidaId, { fechaActual: nuevaFecha });
@@ -521,14 +545,26 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                 await simularPartidosPendientes(partidaId, fechaSimulada, clubUsuarioId);
                 await avanzarMotor(partidaId, fechaSimulada);
                 await procesarDia(partidaId, fechaSimulada);
+
                 const resumen = await cicloPlantillas.ejecutarSiCorresponde({
                   models: { Jugador, Empleado, Club, Partida },
-                  partidaId, fecha,                       // la fecha que se está procesando (fechaSimulada / partida.fechaActual)
-                  clubUsuarioId: partida.clubSeleccionado._id,
-                  fechaInicioPartida: partida.fechaInicio,   // ajusta al nombre real del campo
-                  deps: { posicionesFormacion }              // ver abajo
+                  partidaId,
+                  fecha: fechaSimulada,
+                  clubUsuarioId,
+                  fechaInicioPartida: partida.fechaInicio || partida.createdAt || null,
+                  deps: { posicionesFormacion }
                 });
-                if (resumen && !resumen.omitido) console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
+                if (resumen && !resumen.omitido) {
+                    console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
+                }
+
+                const ojeo = await procesarDiaOjeo({
+                    models: { Jugador, Empleado, Club, Partida, InformeOjeo },
+                    partidaId,
+                    fecha: fechaSimulada,
+                    clubUsuarioId
+                });
+
                 await IAFichajesCPU.procesarAccionesCPU(partidaId, fechaSimulada, partida.clubSeleccionado);
             }
 

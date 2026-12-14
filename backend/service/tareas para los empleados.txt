@@ -123,48 +123,47 @@ prompts para hacerlo (en cuatro fase)
 
 
 
+                  Fase 2: Red de Ojeo y Cantera (Misiones y Juveniles)
+
+                  (Completa el sistema que ya tienes a medias con estado: 'enMision', paisDestino y fechaRegreso).
+                  Archivos que debes pasarle:
+                  • Modelo Empleado.js y modelo Jugador.js.
+                  • La ruta o controlador actual donde mandas al ojeador de misión (para respetar cómo guardas estado: 'enMision', paisDestino y fechaRegreso).
+                  • El archivo que avanza el calendario día a día (para detectar cuándo fechaRegreso <= fechaActual).
+                  • El generador de jugadores/juveniles (para que los chavales de cantera se creen con tu mismo formato).
+                  ### 2. Prompt de Fase 2 Actualizado (Para usar DESPUÉS de implementar la guía)
+
+                  Guarda también este prompt ajustado para cuando lances la Fase 2. Ya tiene eliminado lo de ocultar stats y está conectado directamente con `service/generadorCamadas.js`:
+
+                  ```markdown
+                  Actúa como un Senior Game Designer y Desarrollador Backend (Node.js / MongoDB) especializado en simuladores deportivos (estilo Football Manager).
+
+                  Continuamos dando funcionalidad real a los empleados de mi simulador. En esta **Fase 2** necesito activar el sistema de **Misiones de Ojeo y Cantera** aprovechando los campos que ya tiene mi modelo `Empleado` (`estado: 'enMision'`, `paisDestino`, `fechaRegreso`, `idiomas`, `ficha`) y reutilizando las fábricas de `service/generadorCamadas.js` que ya existen en mi proyecto.
+
+                  **Nota de diseño importante:** En mi juego los atributos de los jugadores ya son visibles en su ficha, por lo que la función principal de los ojeadores es **traer jugadores interesantes al radar del club** (informes recomendados según presupuesto/necesidades) y **descubrir nuevos jugadores libres/juveniles** que aún no estaban en el radar del mercado.
+
+                  ### Mecánicas a implementar en esta fase:
+                  1. **Resolución automática de misiones (`ojeador` y `ojeadorCantera`):**
+                     - En el procesador diario, detecta los empleados cuya `fechaRegreso` haya llegado, pásalos a `estado: 'libre'` y genera el informe/resultado de su misión.
+                     - **Bonus por idiomas/región:** Si el empleado habla el idioma del `paisDestino` o coincide con su especialidad, la misión trae más recomendaciones y con mejor criterio (jugadores más acordes al nivel del club).
+                  2. **Ojeo de Primer Equipo (`ojeador` y `jefeOjeadores`):**
+                     - Al volver de misión, trae al radar del club una lista de entre 4 y 8 jugadores de ese país (guardados en un modelo/estructura `InformeOjeo` asociado al club).
+                     - **85%–92% de los hallazgos:** Son futbolistas reales ya existentes en clubes de ese país filtrados según la calidad de detección del ojeador.
+                     - **8%–15% de probabilidad por misión:** Descubre un jugador ya formado (19–30 años) de ese país que estaba sin equipo, llamando a `generarJugadorOjeado` de `service/generadorCamadas.js` y guardándolo en BD como agente libre (`origenGeneracion: 'ojeo'`), siempre respetando el tope global anual (`MAX_GENERADOS_OJEO_TEMPORADA` de `config/balance.js`).
+                     - **Jefe de Ojeadores:** Si el club tiene un `jefeOjeadores` de buen nivel, genera además un informe mensual automático con "oportunidades de mercado" (jugadores con <6 meses de contrato o transferibles).
+                  3. **Ojeo y Desarrollo de Cantera (`ojeadorCantera` y `entrenadorCantera`):**
+                     - Cuando un `ojeadorCantera` vuelve de misión, trae 2 o 3 promesas (15–17 años):
+                     * **70%–80% de probabilidad:** Llama a `generarJuvenilOjeado` de `service/generadorCamadas.js` para crear un juvenil nuevo en el momento (cuyo potencial escala con el nivel de detección del ojeador) y lo añade a prueba/cantera del club.
+                     * **20%–30% de probabilidad:** Localiza un juvenil ya existente en la cantera de otro club de ese país y lo añade al radar de fichajes juveniles.
+                     - **Entrenador de Cantera (`entrenadorCantera`):** Acelera el crecimiento semanal de los jugadores sub-20 del club y mejora gradualmente su `profesionalidad`.
+
+                  ### Entrega esperada:
+                  1. Diseña el modelo/estructura para guardar los `InformeOjeo` descubiertos por cada club.
+                  2. Implementa la lógica completa de resolución de misiones (reutilizando `service/generadorCamadas.js` y `ctx.nombresUsados` sin duplicar lógica) e intégrala en mi procesador diario y en mi ruta actual de misiones.
+
+                  Aquí tienes mis archivos:
+
 /*---------------------------------
-
-
-Fase 2: Red de Ojeo y Cantera (Misiones y Juveniles)
-
-(Completa el sistema que ya tienes a medias con estado: 'enMision', paisDestino y fechaRegreso).
-Archivos que debes pasarle:
-• Modelo Empleado.js y modelo Jugador.js.
-• La ruta o controlador actual donde mandas al ojeador de misión (para respetar cómo guardas estado: 'enMision', paisDestino y fechaRegreso).
-• El archivo que avanza el calendario día a día (para detectar cuándo fechaRegreso <= fechaActual).
-• El generador de jugadores/juveniles (para que los chavales de cantera se creen con tu mismo formato).
-### 2. Prompt de Fase 2 Actualizado (Para usar DESPUÉS de implementar la guía)
-
-Guarda también este prompt ajustado para cuando lances la Fase 2. Ya tiene eliminado lo de ocultar stats y está conectado directamente con `service/generadorCamadas.js`:
-
-```markdown
-Actúa como un Senior Game Designer y Desarrollador Backend (Node.js / MongoDB) especializado en simuladores deportivos (estilo Football Manager).
-
-Continuamos dando funcionalidad real a los empleados de mi simulador. En esta **Fase 2** necesito activar el sistema de **Misiones de Ojeo y Cantera** aprovechando los campos que ya tiene mi modelo `Empleado` (`estado: 'enMision'`, `paisDestino`, `fechaRegreso`, `idiomas`, `ficha`) y reutilizando las fábricas de `service/generadorCamadas.js` que ya existen en mi proyecto.
-
-**Nota de diseño importante:** En mi juego los atributos de los jugadores ya son visibles en su ficha, por lo que la función principal de los ojeadores es **traer jugadores interesantes al radar del club** (informes recomendados según presupuesto/necesidades) y **descubrir nuevos jugadores libres/juveniles** que aún no estaban en el radar del mercado.
-
-### Mecánicas a implementar en esta fase:
-1. **Resolución automática de misiones (`ojeador` y `ojeadorCantera`):**
-   - En el procesador diario, detecta los empleados cuya `fechaRegreso` haya llegado, pásalos a `estado: 'libre'` y genera el informe/resultado de su misión.
-   - **Bonus por idiomas/región:** Si el empleado habla el idioma del `paisDestino` o coincide con su especialidad, la misión trae más recomendaciones y con mejor criterio (jugadores más acordes al nivel del club).
-2. **Ojeo de Primer Equipo (`ojeador` y `jefeOjeadores`):**
-   - Al volver de misión, trae al radar del club una lista de entre 4 y 8 jugadores de ese país (guardados en un modelo/estructura `InformeOjeo` asociado al club).
-   - **85%–92% de los hallazgos:** Son futbolistas reales ya existentes en clubes de ese país filtrados según la calidad de detección del ojeador.
-   - **8%–15% de probabilidad por misión:** Descubre un jugador ya formado (19–30 años) de ese país que estaba sin equipo, llamando a `generarJugadorOjeado` de `service/generadorCamadas.js` y guardándolo en BD como agente libre (`origenGeneracion: 'ojeo'`), siempre respetando el tope global anual (`MAX_GENERADOS_OJEO_TEMPORADA` de `config/balance.js`).
-   - **Jefe de Ojeadores:** Si el club tiene un `jefeOjeadores` de buen nivel, genera además un informe mensual automático con "oportunidades de mercado" (jugadores con <6 meses de contrato o transferibles).
-3. **Ojeo y Desarrollo de Cantera (`ojeadorCantera` y `entrenadorCantera`):**
-   - Cuando un `ojeadorCantera` vuelve de misión, trae 2 o 3 promesas (15–17 años):
-     * **70%–80% de probabilidad:** Llama a `generarJuvenilOjeado` de `service/generadorCamadas.js` para crear un juvenil nuevo en el momento (cuyo potencial escala con el nivel de detección del ojeador) y lo añade a prueba/cantera del club.
-     * **20%–30% de probabilidad:** Localiza un juvenil ya existente en la cantera de otro club de ese país y lo añade al radar de fichajes juveniles.
-   - **Entrenador de Cantera (`entrenadorCantera`):** Acelera el crecimiento semanal de los jugadores sub-20 del club y mejora gradualmente su `profesionalidad`.
-
-### Entrega esperada:
-1. Diseña el modelo/estructura para guardar los `InformeOjeo` descubiertos por cada club.
-2. Implementa la lógica completa de resolución de misiones (reutilizando `service/generadorCamadas.js` y `ctx.nombresUsados` sin duplicar lógica) e intégrala en mi procesador diario y en mi ruta actual de misiones.
-
-Aquí tienes mis archivos:
 
 
 Fase 3: Dirección Deportiva, Negociaciones y Finanzas
