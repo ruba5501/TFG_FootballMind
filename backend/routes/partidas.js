@@ -33,6 +33,7 @@ const { avanzarCompeticiones } = require('../service/calendario/orchestrator/mot
 const { anioTemporada } = require('../service/calendario/orchestrator/seasonGenerator');
 const { procesarDia } = require('../service/avanceDiarioService');
 const { sugerir, soloDia, clave, DIA } = require('../service/calendarioEntreno');
+const cicloPlantillas = require('../service/cicloTemporadaPlantillas');
 
 const ligasJson = require('../../base_datos/ligas.json');
 
@@ -467,6 +468,15 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         // Desgaste, recuperación, lesiones, moral y entrenamiento del día
         await procesarDia(partidaId, partida.fechaActual);
 
+        const resumen = await cicloPlantillas.ejecutarSiCorresponde({
+          models: { Jugador, Empleado, Club, Partida },
+          partidaId, fecha,                       // la fecha que se está procesando (fechaSimulada / partida.fechaActual)
+          clubUsuarioId: partida.clubSeleccionado._id,
+          fechaInicioPartida: partida.fechaInicio,   // ajusta al nombre real del campo
+          deps: { posicionesFormacion }              // ver abajo
+        });
+        if (resumen && !resumen.omitido) console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
+
         const nuevaFecha = new Date(partida.fechaActual);
         nuevaFecha.setDate(nuevaFecha.getDate() + 1);
         partida.fechaActual = nuevaFecha;
@@ -511,6 +521,14 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                 await simularPartidosPendientes(partidaId, fechaSimulada, clubUsuarioId);
                 await avanzarMotor(partidaId, fechaSimulada);
                 await procesarDia(partidaId, fechaSimulada);
+                const resumen = await cicloPlantillas.ejecutarSiCorresponde({
+                  models: { Jugador, Empleado, Club, Partida },
+                  partidaId, fecha,                       // la fecha que se está procesando (fechaSimulada / partida.fechaActual)
+                  clubUsuarioId: partida.clubSeleccionado._id,
+                  fechaInicioPartida: partida.fechaInicio,   // ajusta al nombre real del campo
+                  deps: { posicionesFormacion }              // ver abajo
+                });
+                if (resumen && !resumen.omitido) console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
                 await IAFichajesCPU.procesarAccionesCPU(partidaId, fechaSimulada, partida.clubSeleccionado);
             }
 
