@@ -1,0 +1,252 @@
+================================================================================
+DOCUMENTACIÓN TÉCNICA: CICLO VITAL DEL MUNDO (FASE 1) Y OJEO / CANTERA (FASE 2)
+================================================================================
+
+Este documento describe cómo funciona todo el sistema de evolución de plantillas y
+cuerpo técnico a lo largo de las temporadas, así como el sistema de misiones de
+ojeo, cantera y desarrollo semanal de jóvenes.
+
+
+--------------------------------------------------------------------------------
+1. RESUMEN GENERAL DE QUÉ HACE EL SISTEMA
+--------------------------------------------------------------------------------
+A) CICLO VITAL DEL MUNDO (FASE 1 - Cierre/cambio de temporada, 1 de julio):
+   1. Limpia agentes libres generados que llevan más de 1 temporada sin equipo.
+   2. Evalúa y ejecuta retiradas de jugadores (por edad, lesiones graves, caída
+      de valoración, ambición, falta de club o retiro anunciado), limpiando sus
+      referencias en plantillas, tácticas, especialistas, cesiones y objetivos.
+   3. Reconvierte a parte de los jugadores retirados en empleados libres (staff),
+      heredando su identidad y trayectoria real.
+   4. Evalúa y ejecuta jubilaciones de empleados según su rol y edad, y repone
+      nuevos empleados libres en el mercado para cubrir vacantes y mínimos.
+   5. Genera las camadas anuales de juveniles (regens) en las canteras de los
+      clubes y crea un lote anual de agentes libres nuevos.
+   6. Sanea las plantillas/tácticas/especialistas de los clubes afectados y
+      guarda un marcador en Partida para garantizar idempotencia y reanudación.
+
+B) MISIONES DE OJEO, RADAR Y CANTERA (FASE 2 - Diario y Semanal):
+   1. Envío y gestión de misiones de ojeo (ojeador, ojeadorCantera y
+      jefeOjeadores) a países activos en la partida, con coste mensual y
+      cancelación.
+   2. Resolución de misiones al llegar la fecha de regreso: descubre jugadores
+      existentes o genera al vuelo futbolistas formados (8%-15%) o juveniles
+      (70%-80%) respetando un tope global por temporada, generando un InformeOjeo.
+   3. Radar del club: consulta de informes activos, archivado y envío directo de
+      jugadores recomendados a la lista de objetivos del club.
+   4. Informe mensual del jefe de ojeadores: oportunidades de mercado para el
+      club del usuario el día 1 de cada mes.
+   5. Entrenador de cantera: cada lunes (día 1 de la semana) otorga XP extra a
+      los jugadores sub-20 del club y su filial, además de una subida lenta de
+      profesionalidad.
+
+
+--------------------------------------------------------------------------------
+2. MAPA COMPLETO DE ARCHIVOS Y CLASES INVOLUCRADAS
+--------------------------------------------------------------------------------
+
+[A. CONFIGURACIÓN]
+- config/balance.js
+  * Bloque RETIROS:
+    - JUGADOR: edad mínima (32), desplazamiento de porteros (+3 años), tabla
+      PROB_POR_EDAD, tope PROB_MAX (0.97), modificadores (SIN_CLUB, LESION_GRAVE,
+      CAIDA_VALORACION, AMBICION, ROL_EQUIPO), LIBRE_INMEDIATO (retiro rápido de
+      veteranos libres >=35 años con >=6 meses sin club) y PROB_ANUNCIAR (0.6).
+    - STAFF: edad de inicio por rol (EDAD_INICIO_POR_ROL), PROB_POR_ANIOS,
+      modificadores (SIN_CLUB, TRAS_DESCENSO_O_DESTITUCION) y REPOSICION
+      (RATIO_JUBILADOS, MIN_LIBRES_POR_ROL, EDAD_RANGO [30, 52]).
+    - RECONVERSION: edad mínima (32), PROB_BASE (0.15), PROB_MAX (0.6), bonus
+      por pico de valoración, liderazgo y profesionalidad, NIVEL_CARRERA
+      (semiprofesional / profesional / elite), PESOS_ROL, PESOS_ROL_PORTERO,
+      MULT_ELITE_ROL, LICENCIA_POR_NIVEL y fórmula de REPUTACION.
+  * Bloque REGENS:
+    - PESOS_POS: pesos por posición de campo para regens y lotes.
+    - CAMADA: tamaño según nivel de cantera (1 a 6 juveniles), pesos de edad
+      (15-17), probabilidad de portero (0.09), fórmula de calidad según
+      reputación/cantera/talento del país, probabilidad de joya y wonderkid.
+    - LOTE_LIBRES: total anual (30-60), proporción jóvenes (0.4, 17-19 años)
+      y formados (20-31 años), calidad media (CA 50, máx 78).
+    - SUPERVIVENCIA_LIBRE: borra tras 1 temporada sin equipo los orígenes
+      ['libreInicio', 'ojeo'] si nunca fueron fichados (fechaUltimoFichaje null).
+    - OJEO: tope MAX_GENERADOS_OJEO_TEMPORADA (120), probabilidades de generar
+      jugador formado (0.08-0.15) o juvenil (0.70-0.80) y fórmulas de calidad y
+      potencial según nivel del ojeador.
+  * Bloque MISIONES (Fase 2):
+    - TIPOS permitidos: ['ojeador', 'ojeadorCantera', 'jefeOjeadores'].
+    - DURACION: 1 a 24 meses, coste 35.000/mes.
+    - INFORME_ADULTO [4, 8] hallazgos; INFORME_CANTERA [2, 3] promesas.
+    - BONUS por conocimiento (IDIOMA +0.12, REGION +0.10, PAIS_CONOCIDO +0.15,
+      máx 0.35, sorteo extra desde 0.30) y CRITERIO por precisión y duración.
+    - VISIBILIDAD del jugador según reputación del club y valoración.
+    - PESOS de ajuste al club: nivel (0.4), necesidad por posición/profundidad
+      (0.3) y precio vs presupuesto (0.3); puntuación de PROMESA por potencial.
+    - JEFE: informe mensual el día 1 (3 a 8 oportunidades, calidad mín 50).
+    - ENTRENADOR_CANTERA: lunes (DIA_SEMANA: 1), sub-20 (EDAD_MAX: 19), reparto
+      de XP (campo vs portero) y subida semanal de profesionalidad (tope 90).
+- config/roles.js: definición de roles de empleados, edades y exigencia de
+  licencia.
+- config/paises.js: normalización de países y valor de `talento` por país.
+
+[B. MODELOS DE BASE DE DATOS (models/)]
+- models/jugador.js
+  * estadoClub: ['primerEquipo', 'cantera', 'cedido', 'libre', 'retirado'].
+  * retiroAnunciado (Boolean): si anunció retiro durante la temporada.
+  * fechaRetiro (Date): fecha en que pasó a 'retirado'.
+  * mejorValoracion (Number): pico máximo alcanzado (para caída y reconversión).
+  * origenGeneracion: ['inicial', 'cantera', 'libreInicio', 'ojeo'].
+  * Índice compuesto: { partidaId: 1, estadoClub: 1, origenGeneracion: 1 }.
+- models/empleado.js
+  * estado: ['libre', 'enMision', 'jubilado'].
+  * paisDestino, fechaRegreso, fechaInicioMision: control de misiones activas.
+  * jugadorOrigenId (ObjectId ref 'Jugador'): enlace al exjugador reconvertido.
+  * fechaJubilacion (Date): fecha en que pasó a 'jubilado'.
+  * Índice único parcial { partidaId: 1, jugadorOrigenId: 1 } para evitar que
+    un jugador se reconvierta dos veces en la misma partida.
+- models/club.js
+  * Referencias que se limpian/actualizan: plantilla, empleados, tactica
+    (titulares, suplentes, reservas, capitan, penaltis, faltasIzquierda,
+    faltasDerecha, faltasLejanas, cornersIzquierda, cornersDerecha),
+    listaObjetivos, listaObjetivosEmpleados e infraestructuras.cantera.
+- models/partida.js
+  * Campo cicloPlantillas: guarda { anio, fecha, pasos, completo,
+    clubesAfectados } para idempotencia y reanudación ante fallos.
+- models/informeOjeo.js (Fase 2)
+  * Almacena los informes de misión y mensuales del club (partidaId, clubId,
+    empleadoId, tipo, fecha, hallazgos: [{ jugador, ... }], leido, archivado).
+
+[C. UTILIDADES Y FÁBRICAS PURAS (lib/ y generador/)]
+- lib/rngSemillaJugEmp.js
+  * Genera semillas reproducibles por temporada/evento (ej. fork('regen:2027')
+    o fork('ojeo:2027-10-15')) y utilidades matemáticas (clamp, gauss, weighted).
+- generador/persona.js
+  * generarPersona (admite nacionalidadForzada), etiquetaPersonalidad y
+    fechaNacimientoDesdeEdad.
+- generador/jugador.js
+  * generarJugador y generarJugadorAgenteLibre (admiten esFilial, normCantera,
+    potencialMult y nacionalidad fija para regens, libres y ojeo).
+- generador/empleado.js
+  * generarEmpleado y generarAgenteLibre (admiten objeto `identidad` para
+    reconvertir exjugadores conservando nombre, edad, fechaNacimiento,
+    nacionalidad, bandera, idiomas, personalidad, reputacion, licencia y carrera).
+- generador/economia.js
+  * Contratos, fechas de fin de contrato, salarios y valor de mercado.
+
+[D. SERVICIOS DE LÓGICA Y ORQUESTACIÓN (service/)]
+- service/retirosYReconversion.js (Lógica pura sin BD)
+  * evaluarRetiroJugador(rng, jugador, fechaActual, opciones): soporta fases
+    'cierre', 'anuncio' e 'inmediato'.
+  * evaluarJubilacionEmpleado(rng, empleado, fechaActual, opciones): respeta
+    empleados 'enMision' (los pospone) y aplica multiplicadores.
+  * evaluarReconversion(rng, jugador, fechaActual): decide si un retirado
+    pasa a staff y elige su rol.
+  * convertirJugadorAEmpleado(rng, jugador, fechaActual, opciones): construye
+    el documento Empleado en memoria listo para insertar libre.
+- service/generadorCamadas.js (Lógica pura sin BD)
+  * generarCamadaClub: crea juveniles (15-17) para la cantera del club.
+  * generarLoteAgentesLibresInicio: crea el lote anual de libres (17-31).
+  * generarJugadorOjeado: crea un jugador formado (19-30) en misión de ojeo.
+  * generarJuvenilOjeado: crea un juvenil (15-17) en misión de cantera.
+  * generarNuevosEmpleadosMercado: repone staff libre por rol tras jubilaciones.
+- service/alineacion.js
+  * asignarDorsal, ordenarPlantilla y elegirEspecialistas: recompone dorsales,
+    XI inicial, banquillo y lanzadores/capitán tras bajas o altas.
+- service/cicloTemporadaPlantillas.js (Orquestador en BD - Fase 1)
+  * ejecutarSiCorresponde / ejecutarCicloTemporada: ejecuta los 8 pasos del
+    cierre de temporada con control de progreso en Partida.cicloPlantillas.
+- service/ojeoCriterios.js (Fase 2 - Lógica pura de evaluación)
+  * Calcula visibilidad, conocimiento del ojeador y puntuación de ajuste de
+    jugadores/promesas al perfil y necesidades del club.
+- service/misionesOjeo.js (Fase 2 - Orquestador diario/semanal)
+  * procesarDiaOjeo: resuelve misiones que cumplen fechaRegreso, genera el
+    informe mensual del jefe de ojeadores (día 1) y aplica el entrenamiento
+    semanal de cantera (lunes).
+
+[E. RUTAS Y VISTAS (routes/ y views/)]
+- routes/empleados.js
+  * POST /ojeador/enviar-ojeador: valida rol, duración, estado 'libre', país
+    con clubes en la partida y presupuesto; actualiza de forma atómica a
+    'enMision' fijando paisDestino, fechaRegreso y fechaInicioMision.
+  * GET /ojeador/informe/:ojeadorId: carga el último InformeOjeo tipo 'mision',
+    marca leido = true y renderiza 'informe-cantera'.
+  * POST /ojeador/cancelar: devuelve a 'libre' sin reembolsar coste.
+  * GET /ojeo/informes: lista los informes activos del club (JSON).
+  * POST /ojeo/informes/:informeId/archivar: archiva un informe.
+  * POST /ojeo/informes/:informeId/objetivo/:jugadorId: añade un jugador
+    recomendado a club.listaObjetivos.
+
+[F. ARCHIVOS DE PRUEBAS (Solo desarrollo, no requeridos en producción)]
+- fake.js y testCiclo.js: simulador en memoria con `mingo` para validar todo el
+  flujo de cicloTemporadaPlantillas.js sin tocar MongoDB real.
+
+
+--------------------------------------------------------------------------------
+3. FLUJO DETALLADO PASO A PASO
+--------------------------------------------------------------------------------
+
+FLUJO 1: CIERRE DE TEMPORADA (cicloTemporadaPlantillas.js)
+1. Comprobación de enganche (ejecutarSiCorresponde):
+   - Verifica que sea la fecha de cambio de temporada (1 de julio), que no sea
+     la fecha inicial de creación de la partida y que el año no esté ya
+     marcado como `completo: true` en `partida.cicloPlantillas`. Si quedó a
+     medias en un intento anterior, reanuda desde el paso pendiente.
+2. Carga de nombres activos:
+   - Obtiene todos los nombres de Jugador y Empleado vivos de la partida en un
+     `Set` (`ctx.nombresUsados`) para evitar duplicados al generar nuevos.
+3. Paso 1 - limpiezaLibres:
+   - Elimina agentes libres con `origenGeneracion` en `['libreInicio', 'ojeo']`,
+     `fechaUltimoFichaje == null` y más de 1 temporada sin equipo, quitando sus
+     IDs de `club.listaObjetivos`.
+4. Paso 2 - retiros:
+   - Evalúa jugadores activos. Los que se retiran pasan a `estadoClub: 'retirado'`,
+     `clubActual: null`, `clubPropietario: null`, `dorsal: null` y se limpian
+     sus IDs de todos los clubes (plantilla, titulares, suplentes, reservas,
+     especialistas y listaObjetivos).
+5. Paso 3 - reconversion:
+   - Evalúa los recién retirados; quienes dan el salto se insertan en Empleado
+     con `clubActual: null`, `estado: 'libre'` y `jugadorOrigenId` enlazado.
+6. Paso 4 - jubilaciones:
+   - Evalúa empleados activos (saltando los que están `enMision`). Los jubilados
+     pasan a `estado: 'jubilado'`, `clubActual: null` y salen de `club.empleados`.
+7. Paso 5 - reposicionStaff:
+   - Calcula jubilaciones y mínimos libres por rol (mín. 2 por rol) y genera
+     empleados libres nuevos (30-52 años).
+8. Paso 6 - camadas:
+   - Para cada club con cantera/filial, genera entre 1 y 6 juveniles (15-17 años)
+     con `estadoClub: 'cantera'`, `origenGeneracion: 'cantera'`, les asigna
+     dorsal libre y los añade a la plantilla de su equipo cantera/filial.
+9. Paso 7 - loteLibres:
+   - Genera entre 30 y 60 agentes libres nuevos (`origenGeneracion: 'libreInicio'`,
+     `estadoClub: 'libre'`, `clubActual: null`).
+10. Paso 8 - saneamiento:
+    - En clubes CPU afectados, recompone el XI titular, suplentes y
+      especialistas con `ordenarPlantilla` y `elegirEspecialistas`.
+    - En el club del usuario, NO altera su XI titular (solo rellena huecos de
+      especialistas si se retiró un lanzador/capitán) y devuelve un aviso de
+      `alineacionIncompleta` si le faltan titulares.
+    - Devuelve un resumen completo (retiros, reconversiones, jubilaciones,
+      vacantes, camadas, lote, clubes bajo mínimo y avisos) para notificaciones.
+
+FLUJO 2: MISIONES DE OJEO Y TRABAJO DE CANTERA (routes/empleados.js + misionesOjeo.js)
+1. Inicio de misión:
+   - El usuario envía un `ojeador`, `ojeadorCantera` o `jefeOjeadores` libre a un
+     país con clubes activos durante 1-24 meses. Se descuenta `35.000 * meses`
+     del presupuesto y el empleado pasa a `estado: 'enMision'`.
+2. Procesamiento diario:
+   - Cuando `fechaActual >= empleado.fechaRegreso`, el ojeador regresa a
+     `estado: 'libre'` y genera un `InformeOjeo`:
+     * Ojeador / Jefe de ojeadores: busca 4-8 futbolistas adultos (>=18 años)
+       filtrando por visibilidad y ajuste al club; con un 8%-15% de probabilidad
+       (si no se ha llegado al tope de 120/temporada) genera un agente libre
+       nuevo en ese país (`origenGeneracion: 'ojeo'`).
+     * Ojeador de cantera: busca 2-3 promesas (15-17 años); en un 70%-80% de
+       los casos genera un juvenil nuevo al vuelo y el resto los selecciona de
+       canteras existentes.
+3. Procesamiento mensual (día 1 de mes):
+   - Si el club del usuario tiene `jefeOjeadores`, genera un informe mensual de
+     3 a 8 oportunidades de mercado (jugadores libres o con <=6 meses de contrato
+     y calidad mínima 50).
+4. Procesamiento semanal (lunes):
+   - Si el club tiene `entrenadorCantera`, reparte XP adicional a todos los
+     jugadores sub-20 del primer equipo y filial (con mayor bono cuanto más
+     jóvenes son) y aplica una probabilidad semanal de +1 en profesionalidad
+     (hasta un tope de 90).
+================================================================================

@@ -261,5 +261,42 @@ module.exports = {
       CA_JUVENIL: { BASE: 30, POR_NIVEL: 0.18, SIGMA: 4.5, TALENTO_LOG_K: 1.2 },
       POTENCIAL_MULT_POR_NIVEL: [0.9, 0.5]      // formados y juveniles: potencialMult = a + b*(nivel/100) sobre el margen de potencial base
     }
+  },
+
+  // =====================================================================================================
+  // FASE 2 · MISIONES DE OJEO Y CANTERA (service/ojeoCriterios.js + service/misionesOjeo.js)
+  // Las probabilidades de hallazgo generado (8-15 % / 70-80 %) y el tope MAX_GENERADOS_OJEO_TEMPORADA viven en REGENS.OJEO.
+  // =====================================================================================================
+  MISIONES: {
+    TIPOS: ['ojeador', 'ojeadorCantera', 'jefeOjeadores'],          // quién puede ir de misión
+    DURACION: { MIN_MESES: 1, MAX_MESES: 24, COSTE_MES: 35_000 },
+    INFORME_ADULTO: [4, 8],                                         // nº de hallazgos de un ojeador / jefe de ojeadores
+    INFORME_CANTERA: [2, 3],                                        // nº de promesas de un ojeador de cantera
+    // Bonus por conocer el destino. Suma (con tope) → más recomendaciones (mejor de 2-3 sorteos) y mejor criterio
+    BONUS: { IDIOMA: 0.12, REGION: 0.10, PAIS_CONOCIDO: 0.15, MAX: 0.35, EXTRA_SORTEO_UMBRAL: 0.30 },
+    // criterio (0..1) = precisión/100 * PRECISION_PESO + bonus + duración. 0 = al azar entre lo visible; 1 = casi siempre lo más acorde
+    CRITERIO: { PRECISION_PESO: 0.8, POR_MES: 0.01, MAX_MES: 0.10 },
+    // Visibilidad de un jugador para el ojeador: p = n + (1 - n) * detección/100, con n = notoriedad (club grande y valoración alta se ven solos)
+    VISIBILIDAD: { PESO_REP_CLUB: 0.6, PESO_VALORACION: 0.4, REP_LIBRE: 30 },
+    EDAD_ADULTO_MIN: 18,
+    EDAD_JUVENIL: [15, 17],
+    // Puntuación de ajuste de un fichaje al club (0-100)
+    PESOS: { nivel: 0.4, necesidad: 0.3, precio: 0.3 },
+    NIVEL_CLUB: { TOP_N: 14, MARGEN: 1, TOLERANCIA: 14, POT_RANGO: 15 },   // nivel = media de los TOP_N; se busca nivel + MARGEN
+    PRECIO: { OK: 0.5, MAX: 1.5 },                                          // valor/presupuesto ≤ OK → 1; ≥ MAX → 0
+    NECESIDAD: {
+      PESO_DEFICIT: 0.6, UPGRADE_TOLERANCIA: 4, UPGRADE_RANGO: 12,
+      PROFUNDIDAD: { POR: 2, DFC: 4, LD: 2, LI: 2, CAD: 1, CAI: 1, MCD: 2, MC: 3, MCO: 2, MD: 2, MI: 2, ED: 2, EI: 2, SD: 1, DC: 3 }
+    },
+    PROMESA: { POT_MIN: 45, POT_RANGO: 40 },                                // puntuación de un juvenil: (potencial - POT_MIN) / POT_RANGO
+    // Informe mensual del jefe de ojeadores (oportunidades de mercado) en el club del usuario
+    JEFE: { CALIDAD_MIN: 50, INFORMES: [3, 8], CONTRATO_MESES: 6, DIA_MES: 1 },
+    // Entrenador de cantera: XP semanal extra a los sub-20 del club y su filial + subida lenta de profesionalidad
+    ENTRENADOR_CANTERA: {
+      DIA_SEMANA: 1, EDAD_MAX: 19,                                          // 1 = lunes (Date.getDay)
+      XP_BASE: 5, XP_POR_NIVEL: 0.10, XP_BONUS_EDAD: 0.10,                  // xp = (BASE + POR_NIVEL * nivel) * (1 + BONUS_EDAD * (19 - edad))
+      REPARTO: { campo: { tecnico: 0.45, tactico: 0.25, fisico: 0.30 }, portero: { portero: 0.6, fisico: 0.2, tactico: 0.2 } },
+      PROFESIONALIDAD: { PROB_BASE: 0.02, PROB_POR_NIVEL: 0.06, CAP: 90 }   // prob. semanal de +1 = BASE + POR_NIVEL * disciplina/100
+    }
   }
 };

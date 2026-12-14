@@ -17,6 +17,7 @@ const empleadoSchema = new mongoose.Schema({
   estado: { type: String, enum: ['libre', 'enMision', 'jubilado'], default: 'libre' },
   paisDestino: { type: String, default: null },
   fechaRegreso: { type: Date, default: null },
+  fechaInicioMision: { type: Date, default: null },                       // la fija la ruta /ojeador/enviar-ojeador (antes se descartaba por no estar en el schema)
   salario: { type: Number, default: 0 },
   finContrato: { type: Date, required: true },
   tipo: { type: String, enum: TIPOS, required: true },

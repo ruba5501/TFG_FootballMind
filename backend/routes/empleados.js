@@ -10,6 +10,9 @@ const Negociacion = require('../models/negociacion');
 const { requireLogin } = require('../middleware/autenticacion');
 const Jugador = require('../models/jugador');
 const { prepararEmpleado, CARGOS } = require('../utils/vistaEmpleado');
+const InformeOjeo = require('../models/informeOjeo');
+const B = require('../config/balance');
+const { isValidObjectId } = require('mongoose');
 
 // El empleado debe ser de la partida en sesión y, con soloMiClub, de tu club
 const comprobarEmpleado = (soloMiClub = false) => async (req, res, next) => {
@@ -334,6 +337,11 @@ empleadoRouter.post('/empleados/despedir/:id', requireLogin, comprobarEmpleado(t
     res.status(200).send('Empleado despedido');
 });
 
+// ---------- Misiones de ojeo / cantera ----------
+// La resolución (fechaRegreso → informe) la hace service/misionesOjeo.procesarDiaOjeo en el procesador diario.
+const idClubUsuario = (partida) => (partida.clubSeleccionado && partida.clubSeleccionado._id) || partida.clubSeleccionado;
+const acertados = (r) => (r ? (r.matchedCount != null ? r.matchedCount : r.n != null ? r.n : 0) : 0);
+
 // Ruta para mandar a misión
 empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(true), async (req, res) => {
   try {
@@ -342,27 +350,33 @@ empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(t
         const club = await clubesDAO.buscarClubPorId(ojeador.clubActual);
         const partida = await partidasDAO.obtenerPartidaPorId(club.partidaId);
 
+        const D = B.MISIONES.DURACION;
         const duracion = Number(meses);
-        if (!Number.isInteger(duracion) || duracion < 1 || duracion > 24 || ojeador.estado === 'enMision') {
+        if (!B.MISIONES.TIPOS.includes(ojeador.tipo)) {
+            return res.status(400).json({ success: false, message: 'Este empleado no puede ir de misión' });
+        }
+        if (!Number.isInteger(duracion) || duracion < D.MIN_MESES || duracion > D.MAX_MESES || ojeador.estado !== 'libre') {
             return res.status(400).json({ success: false, message: 'Misión no válida' });
         }
+        // El destino debe tener clubes en esta partida; si no, la misión volvería con las manos vacías
+        const paisesJuego = await Club.distinct('pais', { partidaId: club.partidaId, esFilial: { $ne: true } });
+        if (!pais || !paisesJuego.includes(pais)) {
+            return res.status(400).json({ success: false, message: 'País no válido' });
+        }
 
-        const costePorMes = 35000;
-        const costeTotal = costePorMes * meses;
-      
+        const costeTotal = D.COSTE_MES * duracion;
         if (club.presupuestoTraspasos < costeTotal) {
             return res.status(400).json({ success: false, message: "Fondos insuficientes" });
         }
 
         const fechaRegreso = new Date(partida.fechaActual);
-        fechaRegreso.setMonth(fechaRegreso.getMonth() + parseInt(meses));
+        fechaRegreso.setMonth(fechaRegreso.getMonth() + duracion);
 
-        await empleadosDAO.actualizarEmpleado(ojeadorId, {
-            estado: 'enMision',
-            paisDestino: pais,
-            fechaRegreso: fechaRegreso,
-            fechaInicioMision: partida.fechaActual
+        // Atómico: si dos clics llegan a la vez, solo uno pasa de 'libre' a 'enMision' (y solo uno cobra)
+        const r = await Empleado.updateOne({ _id: ojeadorId, estado: 'libre' }, {
+            $set: { estado: 'enMision', paisDestino: pais, fechaRegreso, fechaInicioMision: partida.fechaActual }
         });
+        if (acertados(r) !== 1) return res.status(400).json({ success: false, message: 'Misión no válida' });
 
         await clubesDAO.modificarPresupuesto(club._id, -costeTotal);
 
@@ -373,35 +387,84 @@ empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(t
 });
 
 
-// Ruta para ver el informe
+// Ruta para ver el último informe de un ojeador (sustituye a la búsqueda por Jugador.informeOrigen, campo que no existe en el schema)
 empleadoRouter.get('/ojeador/informe/:ojeadorId', requireLogin, comprobarEmpleado(true), async (req, res) => {
     try {
         const ojeador = await Empleado.findById(req.params.ojeadorId);
-        const jugadoresEncontrados = await Jugador.find({ 
-            informeOrigen: ojeador._id 
-        });
+        const informe = await InformeOjeo.findOne({
+            partidaId: req.session.partidaId, empleadoId: ojeador._id, tipo: 'mision'
+        }).sort({ fecha: -1 }).populate('hallazgos.jugador');
+        const jugadores = informe ? informe.hallazgos.map(h => h.jugador).filter(Boolean) : [];
+        if (informe && !informe.leido) { informe.leido = true; await informe.save(); }
 
-        res.render('informe-cantera', { 
-            ojeador, 
-            jugadores: jugadoresEncontrados 
-        });
+        res.render('informe-cantera', { ojeador, jugadores, informe });
     } catch (err) {
         res.status(500).send("Error al cargar el informe");
     }
 });
 
-// Ruta para cancelar misión
+// Ruta para cancelar misión (solo si está en misión; el coste ya pagado no se devuelve)
 empleadoRouter.post('/ojeador/cancelar', requireLogin, comprobarEmpleado(true), async (req, res) => {
     try {
         const { ojeadorId } = req.body;
-        await Empleado.findByIdAndUpdate(ojeadorId, { 
-            estado: 'libre', 
-            paisDestino: null, 
-            fechaRegreso: null 
+        const r = await Empleado.updateOne({ _id: ojeadorId, estado: 'enMision' }, {
+            $set: { estado: 'libre', paisDestino: null, fechaRegreso: null, fechaInicioMision: null }
         });
+        if (acertados(r) !== 1) return res.status(400).json({ success: false, message: 'El empleado no está en misión' });
         res.json({ success: true, message: "Misión cancelada" });
     } catch (err) {
         res.status(500).json({ success: false, error: "No se pudo cancelar" });
+    }
+});
+
+// ---------- Radar del club: informes de ojeo (JSON) ----------
+const comprobarInforme = async (req, res, next) => {
+    try {
+        const { informeId } = req.params;
+        if (!isValidObjectId(informeId)) return res.status(404).json({ success: false, message: 'Informe no encontrado' });
+        const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+        const informe = await InformeOjeo.findOne({ _id: informeId, partidaId: req.session.partidaId, clubId: idClubUsuario(partida) });
+        if (!informe) return res.status(404).json({ success: false, message: 'Informe no encontrado' });
+        req.informe = informe; req.clubUsuarioId = idClubUsuario(partida);
+        next();
+    } catch (err) {
+        res.status(500).json({ success: false, message: 'No se pudo comprobar el informe' });
+    }
+};
+
+// Lista de informes del club del usuario (misiones y oportunidades mensuales)
+empleadoRouter.get('/ojeo/informes', requireLogin, async (req, res) => {
+    try {
+        const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+        if (!partida) return res.status(404).json({ success: false, message: 'Partida no encontrada' });
+        const informes = await InformeOjeo.find({
+            partidaId: req.session.partidaId, clubId: idClubUsuario(partida), archivado: { $ne: true }
+        }).sort({ fecha: -1 }).limit(50)
+          .populate('hallazgos.jugador', 'nombre edad nacionalidad posicionPrincipal valoracion potencial clubActual estadoClub')
+          .lean();
+        res.json({ success: true, informes });
+    } catch (err) {
+        res.status(500).json({ success: false, message: 'No se pudieron cargar los informes' });
+    }
+});
+
+empleadoRouter.post('/ojeo/informes/:informeId/archivar', requireLogin, comprobarInforme, async (req, res) => {
+    req.informe.archivado = true;
+    await req.informe.save();
+    res.json({ success: true });
+});
+
+// Añade un jugador recomendado a la lista de objetivos del club
+empleadoRouter.post('/ojeo/informes/:informeId/objetivo/:jugadorId', requireLogin, comprobarInforme, async (req, res) => {
+    try {
+        const { jugadorId } = req.params;
+        if (!req.informe.hallazgos.some(h => String(h.jugador) === jugadorId)) {
+            return res.status(404).json({ success: false, message: 'El jugador no figura en este informe' });
+        }
+        await Club.updateOne({ _id: req.clubUsuarioId }, { $addToSet: { listaObjetivos: jugadorId } });
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ success: false, message: 'No se pudo añadir a objetivos' });
     }
 });
 
