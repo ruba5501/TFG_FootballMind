@@ -47,6 +47,21 @@ async function limpiarReferenciasJugadores(E, ids, { tactica = true } = {}) {
   if (tactica) for (const f of ESPECIALISTAS) await Club.updateMany({ partidaId: E.partidaId, [`tactica.${f}`]: q }, { $set: { [`tactica.${f}`]: null } });
 }
 
+/** Devuelve a cada club el margen salarial de quienes dejan de cobrar (pares [clubId, importe]). */
+async function liberarSueldos(Club, pares) {
+  const ops = pares.filter(([id, importe]) => id && importe)
+    .map(([id, importe]) => ({ updateOne: { filter: { _id: id }, update: { $inc: { presupuestoSalarios: importe } } } }));
+  if (ops.length) await Club.bulkWrite(ops);
+}
+
+/** Reparto del sueldo entre clubes, igual que en el motor de mercado (cesiones incluidas). */
+function sueldosDe(j) {
+  const salario = j.salario || 0;
+  if (!j.clubPropietario) return [[j.clubActual, salario]];
+  const parte = j.cesion?.sinAjusteSalarial ? 0 : Math.round(salario * (j.cesion?.porcentajeSueldo ?? 100) / 100);
+  return [[j.clubActual, parte], [j.clubPropietario, salario - parte]];
+}
+
 // ---------- PASO 2: limpiar agentes libres generados que nadie fichó ----------
 async function pasoLimpiezaLibres(E) {
   const { Jugador } = E.models;
@@ -71,7 +86,7 @@ async function pasoRetiros(E) {
   const candidatos = await Jugador.find({
     partidaId: E.partidaId, estadoClub: { $ne: 'retirado' },
     $or: [{ fechaNacimiento: { $lte: aniosAtras(E.f, R.EDAD_MIN) } }, { fechaNacimiento: null, edad: { $gte: R.EDAD_MIN } }]
-  }).select('_id nombre edad fechaNacimiento posicionPrincipal estadoClub clubActual clubPropietario retiroAnunciado estado.diasBaja mejorValoracion valoracion ambicion rolEquipo agenteLibreDesde').lean();
+  }).select('_id nombre edad fechaNacimiento posicionPrincipal estadoClub clubActual clubPropietario retiroAnunciado estado.diasBaja mejorValoracion valoracion ambicion rolEquipo agenteLibreDesde salario cesion').lean();
 
   const retirados = [];
   for (const j of candidatos) {
@@ -97,6 +112,7 @@ async function pasoRetiros(E) {
       'mercado.transferible': false, 'mercado.cedible': false
     }
   });
+  await liberarSueldos(Club, retirados.flatMap(({ j }) => sueldosDe(j)));
   await limpiarReferenciasJugadores(E, ids);   // cubre clubActual Y clubPropietario (cedidos) sin asumir dónde figura el id
 
   const idsAfectados = afectados.map((c) => c._id);
@@ -137,7 +153,7 @@ async function pasoJubilaciones(E) {
   const candidatos = await Empleado.find({
     partidaId: E.partidaId, estado: { $nin: ['jubilado', 'enMision'] },
     $or: [{ fechaNacimiento: { $lte: aniosAtras(E.f, minInicio) } }, { fechaNacimiento: null, edad: { $gte: minInicio } }]
-  }).select('_id nombre tipo edad fechaNacimiento estado clubActual').lean();
+  }).select('_id nombre tipo edad fechaNacimiento estado clubActual salario').lean();
 
   const jubilados = [];
   for (const e of candidatos) {
@@ -148,6 +164,7 @@ async function pasoJubilaciones(E) {
   const ids = jubilados.map(({ e }) => e._id);
 
   await Empleado.updateMany({ _id: { $in: ids } }, { $set: { estado: 'jubilado', fechaJubilacion: E.f, clubActual: null, paisDestino: null, fechaRegreso: null, salario: 0 } });
+  await liberarSueldos(Club, jubilados.map(({ e }) => [e.clubActual, e.salario]));
   await Club.updateMany(
     { partidaId: E.partidaId, $or: [{ empleados: { $in: ids } }, { listaObjetivosEmpleados: { $in: ids } }] },
     { $pull: { empleados: { $in: ids }, listaObjetivosEmpleados: { $in: ids } } }

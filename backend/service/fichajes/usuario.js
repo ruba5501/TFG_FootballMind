@@ -228,7 +228,7 @@ async function firmarContrato(partidaId, clubUsuarioId, negId, contrato, fecha) 
     const fin = ctx.finanzas(clubUsuarioId, neg._id);
     if (datos.ofertaSueldo > fin.margenSalarial) fallo('El sueldo supera tu margen salarial');
     const coste = (datos.PrimaContrato || 0) + (neg.tipoOferta === 'traspaso' ? neg.ofertaTraspaso / (neg.cuotas || 1) : 0);
-    if (coste > ctx.clubes.get(str(clubUsuarioId)).presupuestoTraspasos) fallo('No hay presupuesto para el traspaso y la prima');
+    if (coste > 0 && coste > ctx.clubes.get(str(clubUsuarioId)).presupuestoTraspasos) fallo('No hay presupuesto para el traspaso y la prima');
 
     const rondasContrato = (neg.rondasContrato || 0) + 1;
     await guardar(ctx, neg, { ...datos, rondasContrato });

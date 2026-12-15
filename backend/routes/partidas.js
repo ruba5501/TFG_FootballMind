@@ -37,6 +37,8 @@ const { sugerir, soloDia, clave, DIA } = require('../service/calendarioEntreno')
 const cicloPlantillas = require('../service/cicloTemporadaPlantillas');
 const { procesarDiaOjeo } = require('../service/misionesOjeo');
 const { FORMACIONES } = require('../service/cargarFormaciones');
+const { gestionarSalidas } = require('../service/operacionSalida');
+const { premiarCampeon } = require('../service/finanzas');
 
 
 const ligasJson = require('../../base_datos/ligas.json');
@@ -453,7 +455,7 @@ async function avanzarMotor(partidaId, fecha) {
         models: { Competicion, Club, Partido }
     });
     const anio = anioTemporada(fecha);
-    return avanzarCompeticiones({ store, fecha, anio });
+    return avanzarCompeticiones({ store, fecha, anio, semilla, alCoronar: premiarCampeon });
 }
 
 function obtenerPosicionesFormacion(formacion) {
@@ -508,6 +510,10 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
 
         // fichajes y renovaciones por parte de CPU
         await IAFichajesCPU.procesarAccionesCPU(partidaId, nuevaFecha, partida.clubSeleccionado);
+
+        await finanzas.procesarMes(partidaId, fecha);
+        await gestionarSalidas(partidaId, miClubId, fecha);
+
         res.redirect('/inicioJuego/' + partidaId);
     } catch (error) {
         console.error('Error al avanzar fecha:', error);
@@ -566,6 +572,9 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                 });
 
                 await IAFichajesCPU.procesarAccionesCPU(partidaId, fechaSimulada, partida.clubSeleccionado);
+
+                await finanzas.procesarMes(partidaId, fecha);
+                await gestionarSalidas(partidaId, miClubId, fecha);
             }
 
             if (diasSaltados > 0) {

@@ -9,6 +9,8 @@ const Jugador = require('../models/jugador');
 const Empleado = require('../models/empleado');
 const Negociacion = require('../models/negociacion');
 const IAFichajesCPU = require('../service/IAFichajesCPU');
+const finanzas = require('../service/finanzas');
+const { deportivoDe, calidad: calidadDe } = require('../service/staff');
 const { requireLogin } = require('../middleware/autenticacion');
 
 const mercado = IAFichajesCPU.usuario;
@@ -89,6 +91,7 @@ negociacionRouter.post('/objetivo/confirmarContrato/:id', requireLogin, ruta(asy
 
     res.json({
         success: true, estado: r.estado, mensaje: r.mensaje,
+        alerta: await alertaFinanciera(partida._id, miClubId, fecha),
         contraofertaS: r.contraofertaSueldo ?? null,
         contraofertaA: r['contraofertaAños'] ?? null,
         contraofertaR: r.contraofertaRol || '',
@@ -97,9 +100,21 @@ negociacionRouter.post('/objetivo/confirmarContrato/:id', requireLogin, ruta(asy
     });
 }));
 
+/** Aviso tras negociar un contrato. Un fallo aquí no debe tumbar un fichaje ya hecho. */
+async function alertaFinanciera(partidaId, clubId, fecha) {
+    try {
+        const informe = await finanzas.auditar(partidaId, clubId, fecha);
+        return informe && informe.nivel !== 'ok' ? informe.mensaje : null;
+    } catch (error) {
+        console.error('Auditoría fallida:', error);
+        return null;
+    }
+}
+
 // Empleados: tus mismas reglas, con validación de importes y de presupuesto
 function pretensionesEmpleado(empleado, miClub, prima) {
-    const calidad = (empleado.reputacion + empleado.experiencia) / 2;
+    const experiencia = empleado.ficha?.experiencia ?? empleado.atributos?.experiencia ?? 50;
+    const calidad = (calidadDe(empleado) + experiencia) / 2;
     let factor = 1 + Math.max(0, (miClub.reputacion - 50) / 250);
     factor += calidad > 85 ? 0.3 : calidad > 75 ? 0.2 : calidad > 60 ? 0.1 : 0;
     if (prima > 0) factor -= 0.1;
@@ -112,7 +127,9 @@ async function contratoEmpleado(req, res) {
     const miClub = await clubesDAO.buscarClubPorId(miClubId);
     const [sueldo, anios, prima, clausula] = ['sueldo', 'anios', 'prima', 'clausula'].map(k => Number(req.body[k]) || 0);
     const rol = req.body.rol;
-    const renovacion = String(req.body.esRenovacion) === 'true';
+    // Lo decide el servidor, no el formulario
+    const renovacion = String(empleado.clubActual) === String(miClubId);
+    if (empleado.estado === 'jubilado') throw regla('Ese empleado está jubilado');
     if (!(sueldo > 0 && anios > 0 && anios <= 5 && prima >= 0 && clausula >= 0)) throw regla('Importes no válidos');
 
     const previa = await Negociacion.findOne({ objetivoId: empleado._id, clubEmisor: miClubId, finalizada: false });
@@ -132,13 +149,13 @@ async function contratoEmpleado(req, res) {
 
     if (aceptado) {
         const subida = sueldo - (renovacion ? empleado.salario || 0 : 0);
-        if (prima > miClub.presupuestoTraspasos || subida > miClub.presupuestoSalarios) throw regla('No hay presupuesto suficiente');
+        if ((prima > 0 && prima > miClub.presupuestoTraspasos) || (subida > 0 && subida > miClub.presupuestoSalarios)) throw regla('No hay presupuesto suficiente');
         const anioBase = new Date(renovacion && empleado.finContrato ? empleado.finContrato : fecha).getFullYear();
         const anterior = empleado.clubActual;
 
         await Empleado.findByIdAndUpdate(empleado._id, {
             clubActual: miClubId, salario: sueldo, tipo: rol,
-            finContrato: new Date(Date.UTC(anioBase + anios, 5, 30, 12)), 'mercado.clausulaRescision': clausula
+            finContrato: new Date(Date.UTC(anioBase + anios, 5, 30, 12)), clausulaRescision: clausula
         });
         if (!renovacion && anterior) {
             await Club.findByIdAndUpdate(anterior, { $pull: { empleados: empleado._id }, $inc: { presupuestoSalarios: empleado.salario || 0 } });
@@ -164,7 +181,8 @@ async function contratoEmpleado(req, res) {
     );
 
     const mensaje = aceptado ? '¡Trato hecho!' : rechazado ? 'No habrá acuerdo.' : 'Las condiciones todavía no son suficientes.';
-    res.json({ success: true, estado, mensaje, contraofertaS: contra.S, contraofertaA: contra.A, contraofertaR: contra.R, contraofertaP: contra.P, redirect });
+    const alerta = aceptado ? await alertaFinanciera(partida._id, miClubId, fecha) : null;
+    res.json({ success: true, estado, mensaje, alerta, contraofertaS: contra.S, contraofertaA: contra.A, contraofertaR: contra.R, contraofertaP: contra.P, redirect });
 }
 
 // ---------------- Vender: ofertas recibidas ----------------
@@ -198,6 +216,24 @@ negociacionRouter.post('/negociaciones/aceptar-recibida/:id', requireLogin, ruta
     // Se acepta SIEMPRE la oferta del comprador (ofertaTraspaso), nunca lo que tú pediste
     await mercado.responderOferta(partida._id, miClubId, previa._id, 'aceptar', fecha);
     res.json({ success: true, mensaje: 'Acuerdo con el club alcanzado. Esperando respuesta del jugador.', redirect });
+}));
+
+// ---------------- Operación salida ----------------
+// body: { modo: 'traspaso' | 'cesion' | 'cualquiera' | null }
+negociacionRouter.post('/fichajes/descarte/:jugadorId', requireLogin, ruta(async (req, res) => {
+    const jugador = await buscar(Jugador, req.params.jugadorId);
+    const { partida, miClubId } = await partidaActual(req, jugador.partidaId);
+    const modo = req.body.modo || null;
+    if (![null, 'traspaso', 'cesion', 'cualquiera'].includes(modo)) throw regla('Modo no válido');
+    if (String(jugador.clubActual) !== String(miClubId) || jugador.clubPropietario) throw regla('Solo puedes descartar jugadores de tu propiedad');
+    if (modo && !(await deportivoDe(partida._id, miClubId)).hayDirector) throw regla('Necesitas un Director Deportivo');
+
+    await Jugador.updateOne({ _id: jugador._id }, {
+        'mercado.descarteDelegado': modo, 'mercado.ultimaGestion': null,
+        'mercado.transferible': modo === 'traspaso' || modo === 'cualquiera',
+        'mercado.cedible': modo === 'cesion' || modo === 'cualquiera'
+    });
+    res.json({ success: true, mensaje: modo ? 'El Director Deportivo le buscará destino.' : 'Gestión cancelada.' });
 }));
 
 // ---------------- Historial y limpieza ----------------

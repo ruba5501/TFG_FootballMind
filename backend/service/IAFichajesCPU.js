@@ -5,6 +5,8 @@ const ejecucion = require('./fichajes/ejecucion');
 const negociaciones = require('./fichajes/negociaciones');
 const mercado = require('./fichajes/mercadoCPU');
 const usuario = require('./fichajes/usuario');
+const finanzas = require('./finanzas');
+const { gestionarSalidas } = require('./operacionSalida');
 const { str, sumarDias } = require('./fichajes/utils');
 
 /**
@@ -17,6 +19,10 @@ class IAFichajesCPU {
         const fecha = new Date(fechaActual);
         const idPartida = str(partidaId);
         const dia = fecha.getDate();
+
+        // 0. Liquidación mensual. ANTES del contexto, para que el mercado vea la caja ya actualizada
+        await this.sinBloquear('finanzas', () => finanzas.procesarMes(idPartida, fecha));
+        await this.sinBloquear('premios de liga', () => finanzas.premiarLigas(idPartida));
         const ctx = await crearContexto(idPartida, fecha, clubUsuarioId);
 
         // 1. Pagos, fin de cesiones, acuerdos a futuro y contratos expirados
@@ -36,14 +42,27 @@ class IAFichajesCPU {
 
         // 4. Nuevos movimientos
         const v = ventana(fecha);
-        if (v ? true : dia % 3 === 0) {
+        if (v || dia % 3 === 0) {
             await mercado.ofertar(ctx);
             await mercado.ofertarAlUsuario(ctx);
         }
 
         // 5. Cierre de ventana: caducan las operaciones sin cerrar
         if (v && v.diasRestantes === 0) await this.cerrarMercado(ctx);
+        // 6. Operación salida: solo con ventana abierta (el último día caducarían al instante)
+        if (v && v.diasRestantes > 0) {
+            await this.sinBloquear('operación salida', () => gestionarSalidas(ctx));
+        }
         if (dia === 1) await this.purgarHistorial(idPartida, fecha);
+    }
+
+    /** Un fallo en los módulos nuevos se registra, pero no detiene el avance del día. */
+    static async sinBloquear(nombre, tarea) {
+        try {
+            await tarea();
+        } catch (error) {
+            console.error(`Error en ${nombre}:`, error);
+        }
     }
 
     static async cerrarMercado(ctx) {

@@ -13,6 +13,21 @@ const Negociacion = require('../models/negociacion');
 const { requireLogin } = require('../middleware/autenticacion');
 const { FORMACIONES } = require('../service/cargarFormaciones');
 const { prepararJugador } = require('../utils/vistaJugador');
+const mercado = require('../service/IAFichajesCPU').usuario;
+const { crearContexto } = require('../service/fichajes/contexto');
+const { liberar } = require('../service/fichajes/ejecucion');
+const { str } = require('../service/fichajes/utils');
+
+/** El documento debe pertenecer a la partida de la sesión. */
+const esDeMiPartida = (req, doc) => str(doc.partidaId) === str(req.session.partidaId);
+
+/** El filial DE TU CLUB que tiene a ese jugador (no basta con cualquier plantilla que lo contenga). */
+async function filialPropio(req, jugadorId) {
+    const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+    const miClubId = str(partida.clubSeleccionado);
+    const filial = await Club.findOne({ partidaId: partida._id, clubMatriz: miClubId, plantilla: jugadorId });
+    return { partida, miClubId, filial };
+}
 
 const ORDEN_POSICIONES = { 
     'POR': 1, 
@@ -213,8 +228,7 @@ clubRouter.post('/guardarTactica', requireLogin, async (req, res) => {
 clubRouter.post('/subirCanterano/:jugadorId', requireLogin, async (req, res) => {
     try {
         const { jugadorId } = req.params;
-        // Buscamos el filial que contiene este jugador en su plantilla
-        const filial = await Club.findOne({ plantilla: jugadorId });
+        const { filial } = await filialPropio(req, jugadorId);
         
         if (!filial) return res.status(404).json({ error: "Canterano no encontrado" });
         if (!filial.clubMatriz) return res.status(400).json({ error: "Este filial no tiene un club matriz" });
@@ -232,7 +246,7 @@ clubRouter.post('/subirCanterano/:jugadorId', requireLogin, async (req, res) => 
 clubRouter.post('/cantera/promocionar/:jugadorId', requireLogin, async (req, res) => {
     try {
         const { jugadorId } = req.params;
-        const filial = await Club.findOne({ plantilla: jugadorId });
+        const { filial } = await filialPropio(req, jugadorId);
 
         if (!filial) return res.status(404).json({ error: "Canterano no encontrado" });
         if (!filial.clubMatriz) return res.status(400).json({ error: "Este filial no posee un club matriz" });
@@ -251,12 +265,17 @@ clubRouter.post('/cantera/despedir/:jugadorId', requireLogin, async (req, res) =
     try {
         const { jugadorId } = req.params;
         
-        const resultado = await Club.findOneAndUpdate(
-            { plantilla: jugadorId },
-            { $pull: { plantilla: jugadorId } }
-        );
+        const { partida, miClubId, filial } = await filialPropio(req, jugadorId);
+        if (!filial) return res.status(404).json({ error: "Jugador no encontrado en tu filial" });
 
-        if (!resultado) return res.status(404).json({ error: "Jugador no encontrado en ningún filial" });
+        const ctx = await crearContexto(str(partida._id), new Date(partida.fechaActual), miClubId);
+        const jugador = ctx.jugadores.get(str(jugadorId));
+        if (!jugador || str(jugador.clubActual) !== str(filial._id)) {
+            return res.status(400).json({ error: "Ese jugador ya no pertenece al filial" });
+        }
+        // Libera de verdad: deja de cobrar y queda como agente libre
+        await liberar(ctx, jugador);
+        await Club.updateOne({ _id: miClubId }, { $pull: { plantilla: jugador._id } });
 
         res.json({ success: true, mensaje: "Se le ha otorgado la carta de libertad al jugador" });
     } catch (err) {
@@ -480,10 +499,7 @@ clubRouter.get('/traspasos/buscar', requireLogin, async (req, res) => {
         // Construcción de la Query de MongoDB
         let mongoQuery = { 
             partidaId: partidaId,
-            clubActual: { 
-                $ne: partida.clubSeleccionado,
-                $not: { $eq: filial ? filial._id : null }
-            }
+            clubActual: { $nin: [str(partida.clubSeleccionado), filial?._id].filter(Boolean) }
         };
 
         if (filtros.query) mongoQuery.nombre = { $regex: filtros.query, $options: 'i' };
@@ -578,12 +594,13 @@ clubRouter.get('/traspasos/buscar', requireLogin, async (req, res) => {
     }
 });
 
-clubRouter.post('/listaObjetivos/aniadir/:tipo/:id', async (req, res) => {
+clubRouter.post('/listaObjetivos/aniadir/:tipo/:id', requireLogin, async (req, res) => {
     try {
         const esEmpleado = (req.params.tipo === 'empleado') ? Empleado : Jugador;
         const esListaEmpleados = (req.params.tipo === 'empleado') ? 'listaObjetivosEmpleados' : 'listaObjetivos';
         
         const entidad = await esEmpleado.findById(req.params.id);
+        if (!entidad || !esDeMiPartida(req, entidad)) return res.status(403).json({ success: false, message: 'No pertenece a tu partida' });
         const partida = await partidasDAO.obtenerPartidaPorId(entidad.partidaId);
         const clubSeleccionado = await clubesDAO.buscarClubPorId(partida.clubSeleccionado);
         
@@ -596,12 +613,13 @@ clubRouter.post('/listaObjetivos/aniadir/:tipo/:id', async (req, res) => {
         res.json({ success: false, message: error.message });
     }
 });
-clubRouter.post('/listaObjetivos/quitar/:tipo/:id', async (req, res) => {
+clubRouter.post('/listaObjetivos/quitar/:tipo/:id', requireLogin, async (req, res) => {
     try {
         const esEmpleado = (req.params.tipo === 'empleado') ? Empleado : Jugador;
         const esListaEmpleados = (req.params.tipo === 'empleado') ? 'listaObjetivosEmpleados' : 'listaObjetivos';
         
         const entidad = await esEmpleado.findById(req.params.id);
+        if (!entidad || !esDeMiPartida(req, entidad)) return res.status(403).json({ success: false, message: 'No pertenece a tu partida' });
         const partida = await partidasDAO.obtenerPartidaPorId(entidad.partidaId);
         const clubSeleccionado = await clubesDAO.buscarClubPorId(partida.clubSeleccionado);
         
@@ -627,7 +645,7 @@ clubRouter.get('/objetivo/detalleTraspaso/:id', requireLogin, async (req, res) =
             tipo = 'empleado';
         }
 
-        if (!objetivo) {
+        if (!objetivo || !esDeMiPartida(req, objetivo)) {
             return res.status(404).json({ success: false, message: "No se encontró el perfil" });
         }
 
@@ -642,8 +660,18 @@ clubRouter.get('/objetivo/detalleTraspaso/:id', requireLogin, async (req, res) =
         }).lean();
         const precioAceptado = negActiva && negActiva.basicoAceptado === true;
         const precioContratoAceptado = negActiva && negActiva.basicoContratoAceptado === true;
+        // Precio y sueldo orientativos, ya con el efecto de tu Director Deportivo
+        let orientacion = null;
+        if (tipo === 'jugador') {
+            try {
+                orientacion = await mercado.consultar(str(partida._id), str(miClubId), id, partida.fechaActual);
+            } catch (error) {
+                if (!error.esReglaDeMercado) throw error;
+            }
+        }
         res.json({
             success: true,
+            orientacion,
             tipo: tipo,
             objetivo: objetivo,
             clubObjetivo: objetivo.clubActual || null,
@@ -669,7 +697,7 @@ clubRouter.get('/objetivo/detalleOfertaRecibida/:negociacionId', requireLogin, a
             .populate('clubEmisor')
             .lean();
 
-        if (!neg) {
+        if (!neg || !esDeMiPartida(req, neg)) {
             return res.status(404).json({ success: false, message: "No se encontró la negociación" });
         }
 

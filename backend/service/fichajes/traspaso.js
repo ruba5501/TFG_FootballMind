@@ -3,6 +3,7 @@ const C = require('./config');
 const { ventana, mesesHasta } = require('./calendario');
 const { valorDeMercado } = require('./valoracion');
 const { estatus, lineaDe, nivelEsperado } = require('./plantilla');
+const { precioExigido } = require('../staff');
 const { redondear, str } = require('./utils');
 
 const valorActual = (ctx, j) => valorDeMercado(j, { fecha: ctx.fecha, repLiga: ctx.repLiga(ctx.propietario(j)) });
@@ -34,6 +35,9 @@ function precioPedido(ctx, j, compradorId, competidores = 0) {
     const v = ventana(ctx.fecha);
     if (v) p *= v.inflacion;
     p *= 1 + Math.min(0.25, 0.08 * competidores);
+
+    // Director Deportivo del comprador. Va antes de la cláusula, que nunca se rebaja
+    p = precioExigido(p, valor, ctx.direccion(compradorId));
 
     const clausula = j.mercado?.clausulaRescision || 0;
     if (clausula > 0) p = Math.min(p, clausula);

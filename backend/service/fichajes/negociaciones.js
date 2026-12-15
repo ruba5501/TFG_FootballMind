@@ -1,11 +1,13 @@
 // Máquina de estados: negociando -> (aceptado) -> esperando_jugador -> aceptado | acordado
 const C = require('./config');
+const { primaExigida } = require('../staff');
+const Club = require('../../models/club');
 const Negociacion = require('../../models/negociacion');
 const { evaluarTraspaso, evaluarCesion, valorEfectivo, valorActual } = require('./traspaso');
 const { evaluarContrato, aniosIdeales } = require('./contrato');
 const { sueldoDemandado } = require('./valoracion');
 const { rolNatural } = require('./plantilla');
-const { ejecutar, cerrar, actualizar } = require('./ejecucion');
+const { ejecutar, cerrar, actualizar, ajustarSueldos } = require('./ejecucion');
 const { finContratoNuevo, mesesHasta } = require('./calendario');
 const { str, azar, redondear, sumarDias } = require('./utils');
 
@@ -28,7 +30,7 @@ async function pasarAJugador(ctx, neg, j, extra = {}) {
         ctx.plantilla(neg.clubEmisor).length < C.PLANTILLA.minima ? Math.max(margen, demanda * 0.85) : margen));
     return guardar(ctx, neg, {
         ...extra, estadoTraspaso: 'esperando_jugador', basicoAceptado: true, estadoContrato: 'negociando',
-        ofertaSueldo: sueldo, ofertaAnios: aniosIdeales(j.edad), PrimaContrato: neg.tipoOferta === 'libre' ? redondear(demanda * 0.5) : 0,
+        ofertaSueldo: sueldo, ofertaAnios: aniosIdeales(j.edad), PrimaContrato: neg.tipoOferta === 'libre' ? redondear(primaExigida(demanda * 0.5, j, ctx.direccion(neg.clubEmisor))) : 0,
         rolPrometido: rolNatural(j, ctx.plantilla(neg.clubEmisor)),
         fechaDecisionJugador: sumarDias(ctx.fecha, hayUsuario ? 5 : 2)
     });
@@ -198,8 +200,12 @@ async function decidirRenovaciones(ctx) {
         if (!j || !j.clubActual) { await cerrar(ctx, n, 'cancelado', 'Jugador no disponible'); continue; }
         const r = evaluarContrato(ctx, j, { ...n, clubEmisor: ctx.propietario(j) }, { renovacion: true });
         if (r.acepta) {
+            // La renovación también consume margen salarial y paga su prima
+            const duenio = ctx.propietario(j);
+            await ajustarSueldos(ctx, duenio, (j.salario || 0) - (n.ofertaSueldo || j.salario || 0));
+            if (n.PrimaContrato) await Club.updateOne({ _id: duenio }, { $inc: { presupuestoTraspasos: -n.PrimaContrato } });
             await actualizar(ctx, j, {
-                finContrato: finContratoNuevo(ctx.fecha, (n.ofertaAnios || 3) + 1), salario: n.ofertaSueldo,
+                finContrato: finContratoNuevo(ctx.fecha, (n.ofertaAnios || 3) + 1), salario: n.ofertaSueldo || j.salario,
                 rolEquipo: n.rolPrometido || j.rolEquipo, 'estado.satisfaccion': 100,
                 ...(n.clausulaRescision ? { 'mercado.clausulaRescision': n.clausulaRescision } : {})
             });

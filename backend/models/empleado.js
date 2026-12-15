@@ -20,6 +20,7 @@ const empleadoSchema = new mongoose.Schema({
   fechaInicioMision: { type: Date, default: null },                       // la fija la ruta /ojeador/enviar-ojeador (antes se descartaba por no estar en el schema)
   salario: { type: Number, default: 0 },
   finContrato: { type: Date, required: true },
+  clausulaRescision: { type: Number, default: 0 },
   tipo: { type: String, enum: TIPOS, required: true },
   clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
   // Si el empleado es un exjugador reconvertido: el Jugador del que procede (estadoClub 'retirado')

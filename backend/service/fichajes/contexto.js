@@ -4,6 +4,8 @@ const Jugador = require('../../models/jugador');
 const Club = require('../../models/club');
 const Negociacion = require('../../models/negociacion');
 const Competicion = require('../../models/competicion');
+const Empleado = require('../../models/empleado');
+const { efectosDeportivo, calidad } = require('../staff');
 const { lineaDe } = require('./plantilla');
 const { str, idDe } = require('./utils');
 
@@ -22,12 +24,20 @@ async function clubesContinentales(partidaId) {
     return mapa;
 }
 
+/** Efectos del mejor Director Deportivo de cada club, cargados una sola vez. */
+async function directoresDeportivos(partidaId) {
+    const lista = await Empleado.find({ partidaId, tipo: 'directorDeportivo', clubActual: { $ne: null }, estado: { $ne: 'jubilado' } }).lean();
+    lista.sort((a, b) => calidad(a) - calidad(b)); // el mejor queda el último y gana en el Map
+    return new Map(lista.map(e => [String(e.clubActual), efectosDeportivo(e)]));
+}
+
 async function crearContexto(partidaId, fecha, clubUsuarioId) {
-    const [clubes, jugadores, negs, continentales] = await Promise.all([
+    const [clubes, jugadores, negs, continentales, directores] = await Promise.all([
         Club.find({ partidaId }).lean(),
         Jugador.find({ partidaId }).select(CAMPOS).lean(),
         Negociacion.find({ partidaId, finalizada: false, tipoObjetivo: 'Jugador' }).lean(),
-        clubesContinentales(partidaId)
+        clubesContinentales(partidaId),
+        directoresDeportivos(partidaId)
     ]);
 
     const ctx = {
@@ -54,6 +64,8 @@ async function crearContexto(partidaId, fecha, clubUsuarioId) {
         return c ? (ctx.repLigas.get(c.ligaId) ?? c.reputacion ?? 45) : 45;
     };
     ctx.nivelContinental = club => continentales.get(String(club._id)) || 0;
+    const sinDirector = efectosDeportivo(null);
+    ctx.direccion = id => directores.get(str(id)) || sinDirector;
     ctx.propietario = j => j.clubPropietario || j.clubActual;
 
     ctx.rivalidad = (a, b) => {

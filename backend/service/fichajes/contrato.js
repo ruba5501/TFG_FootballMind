@@ -2,6 +2,7 @@
 const C = require('./config');
 const { sueldoDemandado } = require('./valoracion');
 const { rolNatural } = require('./plantilla');
+const { primaExigida, bonusDisposicion } = require('../staff');
 const { clamp, redondear, str, azar } = require('./utils');
 
 const aniosIdeales = edad => (edad <= 23 ? 5 : edad <= 28 ? 4 : edad <= 31 ? 3 : edad <= 33 ? 2 : 1);
@@ -22,8 +23,13 @@ function evaluarContrato(ctx, j, prop, { ruido = true, renovacion = false, cesio
     const rol = prop.rolPrometido || esperado;
     const ambicion = (j.ambicion ?? 50) / 50;
 
-    // Dinero (prima prorrateada)
-    const ratio = (sueldo + (prop.PrimaContrato || 0) / anios) / Math.max(1, demanda);
+    // Director Deportivo: solo al fichar, no en renovaciones
+    const ef = ctx.direccion(renovacion ? null : destino._id);
+    const primaBase = demanda * 0.25;
+    const primaPedida = primaExigida(primaBase, j, ef);
+
+    // Dinero (prima prorrateada). La prima que el director consigue ahorrar cuenta como cobrada
+    const ratio = (sueldo + ((prop.PrimaContrato || 0) + primaBase - primaPedida) / anios) / Math.max(1, demanda);
     let nota = 50 + clamp((ratio - 1) * 60, -30, 25) * (2 - ambicion * 0.5);
 
     // Proyecto deportivo
@@ -45,6 +51,7 @@ function evaluarContrato(ctx, j, prop, { ruido = true, renovacion = false, cesio
     // Duración
     if (!cesion) nota -= Math.abs(anios - aniosIdeales(j.edad)) * 3;
     if (j.estado?.satisfaccion < 50 && !renovacion) nota += 10;
+    nota += bonusDisposicion(j, ef);
     if (ruido) nota += azar(-4, 4);
 
     const sueldoInsuficiente = !cesion && ratio < 0.8;
@@ -55,7 +62,7 @@ function evaluarContrato(ctx, j, prop, { ruido = true, renovacion = false, cesio
             contraofertaSueldo: redondear(demanda * (ratio < 1 ? 1.05 : 1.1)),
             contraofertaAños: aniosIdeales(j.edad),
             contraofertaRol: C.RANGO_ROL[rol] < merecido ? esperado : rol,
-            contraofertaPrima: redondear(demanda * 0.25)
+            contraofertaPrima: redondear(primaPedida)
         }
     };
 }

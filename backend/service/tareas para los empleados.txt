@@ -163,34 +163,35 @@ prompts para hacerlo (en cuatro fase)
 
                   Aquí tienes mis archivos:
 
+
+                  Fase 3: Dirección Deportiva, Negociaciones y Finanzas
+
+                  (Impacto en fichajes, salarios, patrocinios y Fair Play Financiero).
+                  Archivos que debes pasarle:
+                  • Modelo Empleado.js, Club.js y Jugador.js.
+                  • Tu clase actual de gestión de fichajes/negociaciones.
+                  • El archivo que calcula los ingresos/gastos del club (patrocinios, presupuestos, salarios).
+                  Prompt para copiar y pegar:
+                  Actúa como un Senior Game Designer y Desarrollador Backend (Node.js / MongoDB) especializado en simuladores deportivos (estilo Football Manager).
+
+                  En esta **Fase 3** vamos a conectar al **Director Deportivo (`directorDeportivo`)** y al **Director Financiero (`directorFinanciero`)** con el motor de traspasos y la economía del club.
+
+                  ### Mecánicas a implementar en esta fase:
+                  1. **Director Deportivo (`directorDeportivo`):**
+                     - **Poder de convicción (`reputacion` + `carrera.exJugador`):** Si fue exjugador de nivel `elite` o tiene alta reputación, aumenta la disposición de los jugadores estrella a fichar por el club y reduce sus exigencias de prima.
+                     - **Negociación Club-Club:** Consigue rebajar entre un 5% y un 15% el precio inicial que exige el club vendedor según su calidad de negociación.
+                     - **Operación Salida:** Añade una función para poder marcar jugadores como "descartes delegados", haciendo que el Director Deportivo busque y genere ofertas de traspaso o cesión por ellos automáticamente.
+                  2. **Director Financiero (`directorFinanciero`):**
+                     - **Optimización de ingresos y costes:** Aumenta en un porcentaje los ingresos por patrocinios/merchandising y reduce los gastos de mantenimiento del club.
+                     - **Alertas de viabilidad:** Añade una función de auditoría financiera que avise si el gasto salarial proyectado dejará al club en números rojos al final de temporada.
+
+                  ### Entrega esperada:
+                  Devuelve el código completo y refactorizado de mi clase de fichajes y del módulo financiero integrando estos modificadores de forma limpia y bien balanceada.
+
+                  Aquí tienes mis archivos
+
+
 /*---------------------------------
-
-
-Fase 3: Dirección Deportiva, Negociaciones y Finanzas
-
-(Impacto en fichajes, salarios, patrocinios y Fair Play Financiero).
-Archivos que debes pasarle:
-• Modelo Empleado.js, Club.js y Jugador.js.
-• Tu clase actual de gestión de fichajes/negociaciones.
-• El archivo que calcula los ingresos/gastos del club (patrocinios, presupuestos, salarios).
-Prompt para copiar y pegar:
-Actúa como un Senior Game Designer y Desarrollador Backend (Node.js / MongoDB) especializado en simuladores deportivos (estilo Football Manager).
-
-En esta **Fase 3** vamos a conectar al **Director Deportivo (`directorDeportivo`)** y al **Director Financiero (`directorFinanciero`)** con el motor de traspasos y la economía del club.
-
-### Mecánicas a implementar en esta fase:
-1. **Director Deportivo (`directorDeportivo`):**
-   - **Poder de convicción (`reputacion` + `carrera.exJugador`):** Si fue exjugador de nivel `elite` o tiene alta reputación, aumenta la disposición de los jugadores estrella a fichar por el club y reduce sus exigencias de prima.
-   - **Negociación Club-Club:** Consigue rebajar entre un 5% y un 15% el precio inicial que exige el club vendedor según su calidad de negociación.
-   - **Operación Salida:** Añade una función para poder marcar jugadores como "descartes delegados", haciendo que el Director Deportivo busque y genere ofertas de traspaso o cesión por ellos automáticamente.
-2. **Director Financiero (`directorFinanciero`):**
-   - **Optimización de ingresos y costes:** Aumenta en un porcentaje los ingresos por patrocinios/merchandising y reduce los gastos de mantenimiento del club.
-   - **Alertas de viabilidad:** Añade una función de auditoría financiera que avise si el gasto salarial proyectado dejará al club en números rojos al final de temporada.
-
-### Entrega esperada:
-Devuelve el código completo y refactorizado de mi clase de fichajes y del módulo financiero integrando estos modificadores de forma limpia y bien balanceada.
-
-Aquí tienes mis archivos
 
 
 Fase 4: Universo Vivo (Entrenadores Rivales, Destituciones y Robo de Staff)

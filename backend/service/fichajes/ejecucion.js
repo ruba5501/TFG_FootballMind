@@ -109,7 +109,7 @@ async function ejecutar(ctx, neg) {
     const set = {
         clubActual: comprador._id, dorsal: null, rolEquipo: rol, fechaUltimoFichaje: ctx.fecha, agenteLibreDesde: null,
         estadoClub: cesion ? 'cedido' : 'primerEquipo',
-        'mercado.transferible': false, 'mercado.cedible': false,
+        'mercado.transferible': false, 'mercado.cedible': false, 'mercado.descarteDelegado': null,
         'estado.satisfaccion': 100, 'estado.moral': 100
     };
 
@@ -178,7 +178,7 @@ async function liberar(ctx, j) {
     ctx.mover(j, null);
     await actualizar(ctx, j, {
         clubActual: null, clubPropietario: null, cesion: {}, agenteLibreDesde: ctx.fecha, estadoClub: 'primerEquipo',
-        dorsal: null, 'mercado.clausulaRescision': 0, 'mercado.transferible': false, 'mercado.cedible': false
+        dorsal: null, 'mercado.clausulaRescision': 0, 'mercado.transferible': false, 'mercado.cedible': false, 'mercado.descarteDelegado': null
     });
     await sacarDeClub(origen, j._id);
 }

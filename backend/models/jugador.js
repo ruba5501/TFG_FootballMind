@@ -212,7 +212,9 @@ const jugadorSchema = new mongoose.Schema({
   mercado: {
     transferible: { type: Boolean, default: false },
     cedible: { type: Boolean, default: false },
-    clausulaRescision: { type: Number, default: 0 }
+    clausulaRescision: { type: Number, default: 0 },
+    descarteDelegado: { type: String, enum: ['traspaso', 'cesion', 'cualquiera', null], default: null },
+    ultimaGestion: { type: Date, default: null }
   },
 
   statsTemporada: [

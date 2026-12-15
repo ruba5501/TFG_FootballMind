@@ -72,6 +72,7 @@ const negociacionSchema = new mongoose.Schema({
     techoPuja: { type: Number, default: null },                      // máximo que pagará el comprador CPU
     leidaPorUsuario: { type: Boolean, default: false },
     motivo: { type: String, default: '' },
+    gestionadaPorDD: { type: Boolean, default: false },
 
     estadoContrato: { 
         type: String, 
