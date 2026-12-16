@@ -1,4 +1,5 @@
 const Club = require('../models/club');
+const Jugador = require('../models/jugador');
 
 class ClubsDAO {
 
@@ -84,8 +85,30 @@ class ClubsDAO {
   }
 
   async promoverCanteranoDefinitivo(clubMatrizId, filialId, jugadorId) {
-    await Club.findByIdAndUpdate(filialId, { $pull: { plantilla: jugadorId } });
+    // El filtro por clubActual evita mover dos veces el sueldo
+    const jugador = await Jugador.findOneAndUpdate(
+      { _id: jugadorId, clubActual: filialId },
+      { $set: { clubActual: clubMatrizId, estadoClub: 'primerEquipo', rolEquipo: 'promesa', dorsal: null } }
+    );
+    if (jugador?.salario) {
+      await Club.updateOne({ _id: filialId }, { $inc: { presupuestoSalarios: jugador.salario } });
+      await Club.updateOne({ _id: clubMatrizId }, { $inc: { presupuestoSalarios: -jugador.salario } });
+    }
+    await Club.findByIdAndUpdate(filialId, {
+      $pull: { plantilla: jugadorId, 'tactica.titulares': jugadorId, 'tactica.suplentes': jugadorId, 'tactica.reservas': jugadorId }
+    });
     return await Club.findByIdAndUpdate(clubMatrizId, { $addToSet: { plantilla: jugadorId } });
+  }
+
+  /** Ejecutar UNA vez en partidas ya empezadas: canteranos promocionados que seguían a nombre del filial. */
+  async repararPromocionados(partidaId) {
+    const filiales = await Club.find({ partidaId, clubMatriz: { $ne: null } });
+    for (const filial of filiales) {
+      const matriz = await Club.findById(filial.clubMatriz);
+      if (!matriz) continue;
+      const jugadores = await Jugador.find({ clubActual: filial._id, _id: { $in: matriz.plantilla, $nin: filial.plantilla } });
+      for (const j of jugadores) await this.promoverCanteranoDefinitivo(matriz._id, filial._id, j._id);
+    }
   }
 
   async convocarCanterano(clubMatrizId, jugadorId) {

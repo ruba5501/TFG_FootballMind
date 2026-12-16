@@ -4,16 +4,21 @@ const router = express.Router();
 const mongoose = require('mongoose');
 
 const clubesDAO = require('../daos/clubesDAO');
+
 // Modelos
 const Partida = require('../models/partida');
 const Club = require('../models/club');
 const Jugador = require('../models/jugador');
 const Partido = require('../models/partido');
 const Competicion = require('../models/competicion');
+const Empleado = require('../models/empleado');
 
+//service
 const { FORMACIONES } = require('../service/cargarFormaciones');
+const iaStaff = require('../service/iaStaff');
+
 // Motor
-const { simularPartido, simularTramoMinutos } = require('../engine/motorJuego');
+const { simularPartido, simularTramoMinutos, construirVistas } = require('../engine/motorJuego');
 const { requireLogin } = require('../middleware/autenticacion');
 
 async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
@@ -36,16 +41,16 @@ async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
         
         if (esPartidoUsuario) return; 
 
-        // Se ejecutan en paralelo las convocatorias del local y visitante de este partido
+                // Se ejecutan en paralelo las convocatorias del local y visitante de este partido
         const [convocatoriaLocal, convocatoriaVisitante] = await Promise.all([
             seleccionarConvocatoriaIA(
-                partido.equipoLocal._id, 
-                partido.equipoLocal.reputacion || 50, 
+                partido.equipoLocal._id,
+                partido.equipoVisitante.reputacion || 50,
                 partido.competicionId?.toString()
             ),
             seleccionarConvocatoriaIA(
-                partido.equipoVisitante._id, 
-                partido.equipoLocal.reputacion || 50, 
+                partido.equipoVisitante._id,
+                partido.equipoLocal.reputacion || 50,
                 partido.competicionId?.toString()
             )
         ]);
@@ -59,7 +64,7 @@ async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
             const partidoIda = await Partido.findOne({
                 partidaId: partido.partidaId,
                 competicionId: partido.competicionId,
-                llave: partido.llave, 
+                llave: partido.llave,
                 equipoLocal: partido.equipoVisitante._id,
                 equipoVisitante: partido.equipoLocal._id,
                 jugado: true
@@ -69,8 +74,8 @@ async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
                 opcionesEliminatoria = {
                     esVuelta: true,
                     esIda: false,
-                    golesIdaLocal: partidoIda.golesLocal, 
-                    golesIdaVisitante: partidoIda.golesVisitante  
+                    golesIdaLocal: partidoIda.golesLocal,
+                    golesIdaVisitante: partidoIda.golesVisitante
                 };
             } else {
                 // Si no hay ida jugada, miramos si hay una vuelta agendada en el futuro
@@ -91,16 +96,39 @@ async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
 
         // Simulación matemática instantánea en memoria
         let resultado = simularPartido(
-            { id: partido.equipoLocal._id, nombre: partido.equipoLocal.nombre, jugadores: jugadoresLocal },
-            { id: partido.equipoVisitante._id, nombre: partido.equipoVisitante.nombre, jugadores: jugadoresVisitante },
-            partido.tipo, 
-            opcionesEliminatoria 
+            {
+                id: partido.equipoLocal._id,
+                nombre: partido.equipoLocal.nombre,
+                jugadores: jugadoresLocal,
+                suplentes: convocatoriaLocal.suplentes,
+                formacion: convocatoriaLocal.formacion,
+                estiloJuego: convocatoriaLocal.estiloJuego,
+                mentalidad: convocatoriaLocal.mentalidad,
+                tacticaAuto: true,
+                tacticaFija: convocatoriaLocal.tacticaFija
+            },
+            {
+                id: partido.equipoVisitante._id,
+                nombre: partido.equipoVisitante.nombre,
+                jugadores: jugadoresVisitante,
+                suplentes: convocatoriaVisitante.suplentes,
+                formacion: convocatoriaVisitante.formacion,
+                estiloJuego: convocatoriaVisitante.estiloJuego,
+                mentalidad: convocatoriaVisitante.mentalidad,
+                tacticaAuto: true,
+                tacticaFija: convocatoriaVisitante.tacticaFija
+            },
+            partido.tipo,
+            opcionesEliminatoria
         );
+
 
         partido.golesLocal = resultado.marcador.local;
         partido.golesVisitante = resultado.marcador.visitante;
-        partido.formacionLocal = partido.equipoLocal.formacion || '4-3-3';
-        partido.formacionVisitante = partido.equipoVisitante.formacion || '4-3-3';
+        partido.formacionLocal = convocatoriaLocal.formacion || '4-3-3';
+        partido.formacionVisitante = convocatoriaVisitante.formacion || '4-3-3';
+
+        
 
         if (resultado.ganadorPenaltis) {
             partido.ganadorPenaltis = resultado.ganadorPenaltis;
@@ -264,13 +292,18 @@ async function seleccionarConvocatoriaIA(clubId, rivalReputacion, competicionId)
         await clubesDAO.convocarCanterano(clubId, canterano._id);
     }
 
+        const tac = await iaStaff.resolverTacticaIA({ Empleado, club });
+
     return { 
         titulares, 
         suplentes,
         formacion: club.tactica?.formacion,
-        estiloJuego: club.tactica?.estiloJuego,
-        mentalidad: club.tactica?.mentalidad
+        estiloJuego: tac.estiloJuego,
+        mentalidad: tac.mentalidad,
+        tacticaFija: tac.tacticaFija,
+        tecnicoInterino: tac.interino
     };
+
 }
 
 // RUTA PARA SIMULAR EL PARTIDO RAPIDO
@@ -581,17 +614,20 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 equipoLocalData.estiloJuego = estiloBaseUser;
                 equipoLocalData.mentalidad = mentalidadBaseUser;
             } else {
+                equipoLocalData.tacticaAuto = true;
                 promesasConvocatoria.push(
                     seleccionarConvocatoriaIA(partido.equipoLocal._id, partido.equipoVisitante.reputacion, partido.competicionId)
-                    .then(cL => { 
-                        equipoLocalData.jugadores = cL.titulares; 
+                    .then(cL => {
+                        equipoLocalData.jugadores = cL.titulares;
                         equipoLocalData.suplentes = cL.suplentes;
                         equipoLocalData.formacion = cL.formacion;
                         equipoLocalData.estiloJuego = cL.estiloJuego;
                         equipoLocalData.mentalidad = cL.mentalidad;
+                        equipoLocalData.tacticaFija = cL.tacticaFija;
                     })
                 );
             }
+
 
             if (esVisitanteUsuario) {
                 equipoVisitanteData.jugadores = titularesUsuario;
@@ -600,17 +636,20 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 equipoVisitanteData.estiloJuego = estiloBaseUser;
                 equipoVisitanteData.mentalidad = mentalidadBaseUser;
             } else {
+                equipoVisitanteData.tacticaAuto = true;
                 promesasConvocatoria.push(
                     seleccionarConvocatoriaIA(partido.equipoVisitante._id, partido.equipoLocal.reputacion, partido.competicionId)
-                    .then(cV => { 
-                        equipoVisitanteData.jugadores = cV.titulares; 
+                    .then(cV => {
+                        equipoVisitanteData.jugadores = cV.titulares;
                         equipoVisitanteData.suplentes = cV.suplentes;
                         equipoVisitanteData.formacion = cV.formacion;
                         equipoVisitanteData.estiloJuego = cV.estiloJuego;
                         equipoVisitanteData.mentalidad = cV.mentalidad;
+                        equipoVisitanteData.tacticaFija = cV.tacticaFija;
                     })
                 );
             }
+
 
             await Promise.all(promesasConvocatoria);
 
@@ -891,6 +930,12 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         }
 
         // --- 3. EJECUTAR TICK DE SIMULACIÓN EN EL MOTOR ---
+        const clubUsuarioId = req.session.clubId?.toString();
+        const esLocalUsuario = clubUsuarioId && sim.local?.id?.toString() === clubUsuarioId;
+        const esVisitanteUsuario = clubUsuarioId && sim.visitante?.id?.toString() === clubUsuarioId;
+        if (!esLocalUsuario) sim.local.cambiosAutomaticos = true;
+        if (!esVisitanteUsuario) sim.visitante.cambiosAutomaticos = true;
+
         let estadoEstructuraMotor = {
             golesLocal: sim.estadoMarcador.golesLocal,
             golesVisitante: sim.estadoMarcador.golesVisitante,
@@ -901,10 +946,10 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         };
 
         const resultadoTick = simularTramoMinutos(
-            sim.local, 
-            sim.visitante, 
-            simulandoMinutoEfectivo, 
-            simulandoMinutoEfectivo, 
+            sim.local,
+            sim.visitante,
+            simulandoMinutoEfectivo,
+            simulandoMinutoEfectivo,
             estadoEstructuraMotor
         );
 
@@ -914,11 +959,9 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         sim.estadoMarcador.momentumLocal = resultadoTick.momentumLocal;
         sim.estadoMarcador.momentumVisitante = resultadoTick.momentumVisitante;
 
-        let eventoOcurrido = null;
-        if (resultadoTick.eventos && resultadoTick.eventos.length > 0) {
-            eventoOcurrido = resultadoTick.eventos[0];
-            sim.estadoMarcador.eventos.push(eventoOcurrido);
-        }
+        const eventosMinuto = resultadoTick.eventos || [];
+        eventosMinuto.forEach(ev => sim.estadoMarcador.eventos.push(ev));
+        let eventoOcurrido = eventosMinuto[0] || null;
 
         // --- 3.5 LÓGICA DE SUSTITUCIONES EN DIFERIDO (BALÓN PARADO) ---
         // El balón se considera detenido si ocurre una jugada ('GOL' u 'OCASION') o si finaliza un tiempo
@@ -926,9 +969,8 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         const juegoInterrumpido = (eventoOcurrido !== null) || esFinDeTiempo;
 
         if (juegoInterrumpido && sim.cambiosPendientes && sim.cambiosPendientes.length > 0) {
-            // Recorremos los cambios pendientes de la sesión y los ejecutamos
             sim.cambiosPendientes.forEach(cambio => {
-                const equipo = sim[cambio.equipo]; // 'local' o 'visitante'
+                const equipo = sim[cambio.equipo];
 
                 const idxSale = equipo.jugadores.findIndex(j => j && j._id.toString() === cambio.saleId);
                 const idxEntra = equipo.suplentes.findIndex(j => j && j._id.toString() === cambio.entraId);
@@ -937,17 +979,15 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                     const jugadorSale = equipo.jugadores[idxSale];
                     const jugadorEntra = equipo.suplentes[idxEntra];
 
-                    // Ejecución real: Intercambiamos al jugador en el array titular con el suplente
                     equipo.jugadores[idxSale] = jugadorEntra;
                     equipo.suplentes[idxEntra] = jugadorSale;
 
-                    // Ajustar el formato visual del minuto para reflejar si es tiempo de descuento
-                    let minFormateado = esDescuentoActivo 
-                        ? `${sim.minutoActual}+${sim.minutoAdicionalActual}` 
+                    let minFormateado = esDescuentoActivo
+                        ? `${sim.minutoActual}+${sim.minutoAdicionalActual}`
                         : `${sim.minutoActual}`;
 
                     const textoSustitucion = `🔄 Cambio en el ${equipo.nombre}: Entra ${jugadorEntra.nombre} sustituyendo a ${jugadorSale.nombre}.`;
-                    
+
                     const nuevoEventoCambio = {
                         minuto: minFormateado,
                         tipo: 'SUSTITUCION',
@@ -956,15 +996,14 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                     };
 
                     sim.estadoMarcador.eventos.push(nuevoEventoCambio);
-                    
-                    // Si en este tick no había jugadas, le damos prioridad al cambio para que sea visible
+                    eventosMinuto.push(nuevoEventoCambio);
+
                     if (!eventoOcurrido) {
                         eventoOcurrido = nuevoEventoCambio;
                     }
                 }
             });
 
-            // Vaciamos el búfer de cambios procesados
             sim.cambiosPendientes = [];
         }
 
@@ -985,7 +1024,7 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                         const globalVisitante = sim.estadoMarcador.golesVisitante + (sim.opcionesEliminatoria.golesIdaLocal || 0);
                         if (globalLocal === globalVisitante) irAProrroga = true;
                     } else if (!sim.opcionesEliminatoria?.esIda) {
-                        irAProrroga = true; 
+                        irAProrroga = true;
                     }
                 }
 
@@ -995,7 +1034,7 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                 } else {
                     partidoTerminado = true;
                 }
-            } 
+            }
             else if (sim.minutoActual === 120) {
                 if (sim.estadoMarcador.golesLocal === sim.estadoMarcador.golesVisitante) {
                     sim.tandaPenaltis.activo = true;
@@ -1018,31 +1057,12 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
             }
         }
 
-        // Mapeo estructurado del estado de los jugadores con sus atributos físicos degradados
-        const jugadoresLocalActualizados = sim.local.jugadores.map(j => ({
-            _id: j ? j._id : null,
-            nombre: j ? j.nombre : '',
-            posicionPrincipal: j ? j.posicionPrincipal : '',
-            estado: {
-                forma: j?.estado?.forma ?? 100,
-                notaPartido: j?.estado?.notaPartido ?? 6.0
-            }
-        }));
+        const { jugadoresLocal: jugadoresLocalActualizados, jugadoresVisitante: jugadoresVisitanteActualizados } = construirVistas(sim.local, sim.visitante);
 
-        const jugadoresVisitanteActualizados = sim.visitante.jugadores.map(j => ({
-            _id: j ? j._id : null,
-            nombre: j ? j.nombre : '',
-            posicionPrincipal: j ? j.posicionPrincipal : '',
-            estado: {
-                forma: j?.estado?.forma ?? 100,
-                notaPartido: j?.estado?.notaPartido ?? 6.0
-            }
-        }));
+        req.session.partidoEnVivo = sim;
 
-        req.session.partidoEnVivo = sim; // Guardamos el estado en sesión
-
-        let minFormateado = esDescuentoActivo 
-            ? `${sim.minutoActual}+${sim.minutoAdicionalActual}` 
+        let minFormateado = esDescuentoActivo
+            ? `${sim.minutoActual}+${sim.minutoAdicionalActual}`
             : `${sim.minutoActual}`;
 
         return res.json({
@@ -1052,11 +1072,13 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
             golesVisitante: sim.estadoMarcador.golesVisitante,
             posesionLocal: Math.floor(Math.min(99, Math.max(1, sim.estadoMarcador.posesionLocal))),
             evento: eventoOcurrido,
+            eventos: eventosMinuto,
             pausaEstado: pausaDetectada,
             terminado: partidoTerminado,
             jugadoresLocal: jugadoresLocalActualizados,
             jugadoresVisitante: jugadoresVisitanteActualizados
         });
+
 
     } catch (error) {
         console.error("Error al simular tick del partido:", error);

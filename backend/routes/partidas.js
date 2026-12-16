@@ -39,6 +39,8 @@ const { procesarDiaOjeo } = require('../service/misionesOjeo');
 const { FORMACIONES } = require('../service/cargarFormaciones');
 const { gestionarSalidas } = require('../service/operacionSalida');
 const { premiarCampeon } = require('../service/finanzas');
+const {procesarStaffIA} = require('../service/iaStaff')
+const finanzas = require('../service/finanzas')
 
 
 const ligasJson = require('../../base_datos/ligas.json');
@@ -450,12 +452,13 @@ partidaRouter.get('/guardar-y-salir', requireLogin, async (req, res) => {
 });
 
 async function avanzarMotor(partidaId, fecha) {
-    const store = new MongoStore({
-        partidaId,
-        models: { Competicion, Club, Partido }
-    });
-    const anio = anioTemporada(fecha);
-    return avanzarCompeticiones({ store, fecha, anio, semilla, alCoronar: premiarCampeon });
+  const store = new MongoStore({
+    partidaId,
+    models: { Competicion, Club, Partido }
+  });
+  const anio = anioTemporada(fecha);
+  const semilla = `${partidaId}:${anio}`;
+  return avanzarCompeticiones({ store, fecha, anio, semilla, alCoronar: premiarCampeon });
 }
 
 function obtenerPosicionesFormacion(formacion) {
@@ -463,7 +466,12 @@ function obtenerPosicionesFormacion(formacion) {
   return entry?.posiciones || ['POR', 'LI', 'DFC', 'DFC', 'LD', 'MI', 'MC', 'MC', 'MD', 'DC', 'DC'];
 }
 
-const posicionesFormacion = (club) => obtenerPosicionesFormacion(club?.tactica?.formacion);
+const posicionesFormacion = (formacionOClub) => {
+  const formacion = typeof formacionOClub === 'string'
+    ? formacionOClub
+    : formacionOClub?.tactica?.formacion;
+  return obtenerPosicionesFormacion(formacion);
+};
 
 partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
     try {
@@ -503,6 +511,13 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
             clubUsuarioId
         });
 
+        await procesarStaffIA({ 
+          models: { Empleado, Club, Competicion, Partido }, 
+          partidaId, 
+          fecha: fechaDia, 
+          clubUsuarioId 
+        });
+
         const nuevaFecha = new Date(fechaDia);
         nuevaFecha.setDate(nuevaFecha.getDate() + 1);
         partida.fechaActual = nuevaFecha;
@@ -511,8 +526,8 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         // fichajes y renovaciones por parte de CPU
         await IAFichajesCPU.procesarAccionesCPU(partidaId, nuevaFecha, partida.clubSeleccionado);
 
-        await finanzas.procesarMes(partidaId, fecha);
-        await gestionarSalidas(partidaId, miClubId, fecha);
+        await finanzas.procesarMes(partidaId, fechaDia);
+        await gestionarSalidas(partidaId, clubUsuarioId, fechaDia);
 
         res.redirect('/inicioJuego/' + partidaId);
     } catch (error) {
@@ -571,10 +586,17 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                     clubUsuarioId
                 });
 
+                await procesarStaffIA({ 
+                  models: { Empleado, Club, Competicion, Partido }, 
+                  partidaId, 
+                  fecha: fechaSimulada, 
+                  clubUsuarioId 
+                });
+
                 await IAFichajesCPU.procesarAccionesCPU(partidaId, fechaSimulada, partida.clubSeleccionado);
 
-                await finanzas.procesarMes(partidaId, fecha);
-                await gestionarSalidas(partidaId, miClubId, fecha);
+                await finanzas.procesarMes(partidaId, fechaSimulada);
+                await gestionarSalidas(partidaId, clubUsuarioId, fechaSimulada);
             }
 
             if (diasSaltados > 0) {

@@ -70,6 +70,20 @@
                     <% } else { %>
                         <p><strong>El jugador esta cedido en tu club esta temporada</strong></p>
                     <% } %>
+                    <% if (jugador.estadoClub != "cedido") { const descarte = jugador.mercado?.descarteDelegado || ''; %>
+                        <label class="form-label small mb-0">Operación salida (Director Deportivo)</label>
+                        <select class="form-select" onchange="
+                            aviso = this.nextElementSibling;
+                            fetch('/fichajes/descarte/<%= jugador._id %>', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo: this.value || null }) })
+                                .then(r => r.json()).then(d => aviso.textContent = d.mensaje)
+                                .catch(() => aviso.textContent = 'No se pudo guardar.')">
+                            <option value="" <%= descarte === '' ? 'selected' : '' %>>No delegar</option>
+                            <option value="traspaso" <%= descarte === 'traspaso' ? 'selected' : '' %>>Buscar traspaso</option>
+                            <option value="cesion" <%= descarte === 'cesion' ? 'selected' : '' %>>Buscar cesión</option>
+                            <option value="cualquiera" <%= descarte === 'cualquiera' ? 'selected' : '' %>>Traspaso o cesión</option>
+                        </select>
+                        <div class="small text-info"></div>
+                    <% } %>
                     <button class="btn btn-info text-white" onclick="abrirModalDorsal('<%= jugador._id %>')">Cambiar Dorsal</button>
                 </div>
             </div>
@@ -86,6 +100,28 @@
                         <%= jugador.mercado.clausulaRescision.toLocaleString() %> €
                     <% } %>
                 </p>
+                <div class="mb-3">
+                    <button class="btn btn-outline-info w-100" onclick="
+                        const caja = this.nextElementSibling, aviso = caja.nextElementSibling;
+                        const euros = n => n.toLocaleString('es-ES') + ' €';
+                        caja.textContent = 'Consultando...'; aviso.className = 'd-none';
+                        fetch('/objetivo/detalleTraspaso/<%= jugador._id %>').then(r => r.json()).then(d => {
+                            const o = d.orientacion;
+                            if (!o || !o.modalidad) { caja.textContent = 'Ahora mismo no se puede fichar.'; return; }
+                            const precio = o.modalidad === 'traspaso' ? 'Precio aproximado: ' + euros(o.precioOrientativo)
+                                : o.modalidad === 'libre' ? 'Agente libre' : 'Precontrato (sin traspaso)';
+                            caja.textContent = precio + ' · Sueldo: ' + euros(o.sueldoOrientativo) + '/año';
+                            return fetch('/finanzas/auditoria?salarioExtra=' + o.sueldoOrientativo).then(r => r.json()).then(a => {
+                                if (!a.informe || a.informe.nivel === 'ok') return;
+                                aviso.textContent = 'Si le fichas: ' + a.informe.mensaje;
+                                aviso.className = 'alert mt-2 mb-0 ' + (a.informe.nivel === 'critico' ? 'alert-danger' : 'alert-warning');
+                            });
+                        }).catch(() => caja.textContent = 'No se pudo consultar.')">
+                        <i class="bi bi-calculator me-1"></i> Consultar precio y sueldo
+                    </button>
+                    <div class="small mt-2"></div>
+                    <div class="d-none"></div>
+                </div>
                 <div class="d-grid gap-2" id="contenedor-boton-lista">
                     <% if (estaEnListaObjetivos) { %>
                         <button class="btn btn-outline-danger" onclick="gestionarListaObjetivos('<%= jugador._id %>', 'quitar', 'jugador')">

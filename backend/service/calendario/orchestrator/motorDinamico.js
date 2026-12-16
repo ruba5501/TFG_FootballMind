@@ -26,7 +26,7 @@ const err = (code, msg) => Object.assign(new Error(msg), { code });
 const esContinental = (c) => c.estadoFases && (c.estadoFases.tipo === 'suizo' || c.estadoFases.tipo === 'grupos');
 const pendiente = (c) => c.estadoFases && !c.estadoFases.campeon && c.estadoFases.fase !== 'finalizada' && (c.tipo === 'copa' || esContinental(c));
 
-async function avanzarCompeticiones({ store, fecha, anio, semilla = 1, autoPenaltis = false }) {
+async function avanzarCompeticiones({ store, fecha, anio, semilla = 1, autoPenaltis = false, alCoronar = null }) {
     const ventana = ventanaTemporada(anio);
     const comps = await store.competiciones(), clubes = await store.clubes();
     const rep = new Map(clubes.map(c => [String(c._id), c.reputacion || 0]));
@@ -147,6 +147,13 @@ async function avanzarCompeticiones({ store, fecha, anio, semilla = 1, autoPenal
             motivoAplazamiento: p.motivoAplazamiento || null, descansoReducido: !!p.descansoReducido });
     }
     await store.aplicar(cambios);
+    // Solo tras guardar: una competición con campeón ya no vuelve a procesarse, así que se avisa una vez
+    if (alCoronar) {
+        for (const [cid, clubId] of Object.entries(informe.campeones)) {
+            try { await alCoronar(comps.find(c => String(c._id) === cid), clubId); }
+            catch (e) { console.error(`Error al premiar al campeón de ${cid}:`, e); }
+        }
+    }
     return { informe, cambios, aplicados: true };
 }
 

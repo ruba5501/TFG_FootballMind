@@ -1,6 +1,3 @@
-// public/js/partidoEnVivo.js
-
-// Leemos las variables globales que inyectamos desde el HTML/EJS
 const PARTIDO_ID = window.PARTIDO_ID;
 const sesionEnVivo = window.sesionEnVivo;
 
@@ -9,6 +6,28 @@ let simulando = false;
 let velocidadActual = 1; 
 const velocidadesMs = { 1: 2000, 2: 1000, 3: 400 };
 let pausaFaseInterna = null;
+
+const ESTILO_EV = {
+    GOL: 'text-success fw-bold fs-6',
+    INFO: 'text-warning font-italic',
+    OCASION: 'text-info',
+    SUSTITUCION: 'text-warning fw-bold',
+    AMARILLA: 'text-warning fw-bold',
+    ROJA: 'text-danger fw-bold',
+    LESION: 'text-danger',
+    PARADA: 'text-info fw-bold',
+    TIRO_FUERA: 'text-white-50'
+};
+
+function pintarEventosEnCaja(caja, eventos, minutoFallback) {
+    if (!caja || !Array.isArray(eventos) || eventos.length === 0) return;
+    eventos.forEach(ev => {
+        const estilo = ESTILO_EV[ev.tipo] || 'text-white-50';
+        const min = ev.minuto ?? minutoFallback ?? '';
+        caja.innerHTML += `<div class="mb-1 ${estilo}">[Min. ${min}] ${ev.texto}</div>`;
+    });
+    caja.scrollTop = caja.scrollHeight;
+}
 
 $(document).ready(function() {
     // 1. Sincronizar el DOM con el estado real de la sesión al cargar/recargar
@@ -26,15 +45,7 @@ $(document).ready(function() {
         const caja = document.getElementById('cajaEventos');
         if (sesionEnVivo.estadoMarcador?.eventos && sesionEnVivo.estadoMarcador.eventos.length > 0) {
             caja.innerHTML = ""; // Limpiar el de por defecto
-            sesionEnVivo.estadoMarcador.eventos.forEach(ev => {
-                let estilo = 'text-white-50'; 
-                if (ev.tipo === 'GOL') estilo = 'text-success fw-bold fs-6';
-                else if (ev.tipo === 'INFO') estilo = 'text-warning font-italic';
-                else if (ev.tipo === 'OCASION') estilo = 'text-info';
-                
-                caja.innerHTML += `<div class="mb-1 ${estilo}">[Min. ${ev.minuto}] ${ev.texto}</div>`;
-            });
-            caja.scrollTop = caja.scrollHeight;
+            pintarEventosEnCaja(caja, sesionEnVivo.estadoMarcador.eventos);
         }
 
         // Si el partido ya estaba completado, lo dejamos bloqueado en "Finalizado" directamente
@@ -131,7 +142,7 @@ function arrancarSimulacion() {
             }
 
             // --- ESCENARIO B: TICK REGULAR DE MINUTOS ---
-            document.getElementById('badgeMinuto').innerText = data.minuto + "'";
+            document.getElementById('badgeMinuto').innerText = String(data.minuto).endsWith("'") ? data.minuto : data.minuto + "'"
             document.getElementById('golesLocal').innerText = data.golesLocal;
             document.getElementById('golesVisitante').innerText = data.golesVisitante;
             
@@ -182,6 +193,7 @@ function arrancarSimulacion() {
                         }
 
                         // Actualizar datos del jugador en tiempo real
+                        fila.toggleClass('opacity-50', Boolean(j.estado?.expulsado));
                         fila.find('.jugador-forma').text(Math.round(j.estado?.forma ?? 100) + '%');
                         fila.find('.jugador-nota').text((j.estado?.notaPartido ?? 6.0).toFixed(1));
                     }
@@ -228,22 +240,18 @@ function arrancarSimulacion() {
                             });
                         }
 
+                        fila.toggleClass('opacity-50', Boolean(j.estado?.expulsado));
                         fila.find('.jugador-forma').text(Math.round(j.estado?.forma ?? 100) + '%');
                         fila.find('.jugador-nota').text((j.estado?.notaPartido ?? 6.0).toFixed(1));
                     }
                 });
             }
 
-            if (data.evento) {
-                let estilo = 'text-white-50'; 
-                if (data.evento.tipo === 'GOL') estilo = 'text-success fw-bold fs-6';
-                else if (data.evento.tipo === 'INFO') estilo = 'text-warning font-italic';
-                else if (data.evento.tipo === 'OCASION') estilo = 'text-info';
-                else if (data.evento.tipo === 'SUSTITUCION') estilo = 'text-warning fw-bold'; // Color dorado para los cambios
-                
-                caja.innerHTML += `<div class="mb-1 ${estilo}">[Min. ${data.minuto}] ${data.evento.texto}</div>`;
-                caja.scrollTop = caja.scrollHeight;
-            }
+            const eventosRecibidos = Array.isArray(data.eventos)
+                ? data.eventos
+                : (data.evento ? [data.evento] : []);
+            pintarEventosEnCaja(caja, eventosRecibidos, data.minuto);
+
 
             // --- PROCESAR PAUSAS PROGRAMADAS ---
             if (data.pausaEstado) {
