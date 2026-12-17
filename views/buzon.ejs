@@ -1,0 +1,127 @@
+<%- include('partials/head', {title: 'Buzón'}) %>
+<body class="bg-light text-dark">
+  <%- include('partials/navbar') %>
+<%
+  const fmt = d => new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+  const dias = d => Math.max(0, Math.ceil((new Date(d) - fechaActual) / 86400000));
+  const euros = n => Number(n || 0).toLocaleString('es-ES') + ' €';
+  const TIPO = { entrenadorPrincipal: 'Entrenador principal', segundoEntrenador: 'Segundo entrenador', preparadorFisico: 'Preparador físico',
+    preparadorTecnico: 'Preparador técnico', preparadorTactico: 'Preparador táctico', preparadorPorteros: 'Preparador de porteros', psicologo: 'Psicólogo',
+    medico: 'Médico', fisio: 'Fisio', ojeador: 'Ojeador', jefeOjeadores: 'Jefe de ojeadores', ojeadorCantera: 'Ojeador de cantera',
+    entrenadorCantera: 'Entrenador de cantera', directorDeportivo: 'Director deportivo', directorFinanciero: 'Director financiero' };
+  const icono = t => /destituye/.test(t) ? 'bi-person-x-fill text-danger' : /ficha|confirma/.test(t) ? 'bi-person-plus-fill text-success' : /marcha|quiere/.test(t) ? 'bi-box-arrow-right text-warning' : 'bi-newspaper text-info';
+%>
+<main class="container py-4" style="max-width: 920px;">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="h4 m-0"><i class="bi bi-inbox-fill me-2"></i>Buzón</h2>
+    <span class="text-secondary small"><%= fmt(fechaActual) %></span>
+  </div>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <a class="nav-link <%= pestana === 'club' ? 'active' : '' %>" href="/buzon?tab=club">
+        Mi staff <% if (ofertas.length) { %><span class="badge text-bg-danger ms-1"><%= ofertas.length %></span><% } %>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= pestana === 'mundo' ? 'active' : '' %>" href="/buzon?tab=mundo">Noticias del mundo</a>
+    </li>
+  </ul>
+
+  <% if (pestana === 'club') { %>
+    <% if (!ofertas.length && !avisos.length) { %>
+      <div class="text-secondary text-center py-5">No hay ofertas ni avisos sobre tu staff.</div>
+    <% } %>
+
+    <% ofertas.forEach(o => { %>
+      <div class="card bg-dark text-light border-warning shadow-sm mb-3" id="oferta-<%= o._id %>">
+        <div class="card-body">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+              <div class="fw-bold"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i><%= o.clubOfertante ? o.clubOfertante.nombre : 'Un club' %> quiere a <%= o.empleado ? o.empleado.nombre : 'tu empleado' %></div>
+              <div class="small text-secondary"><%= o.empleado ? (TIPO[o.empleado.tipo] || o.empleado.tipo) : '' %> · reputación <%= o.empleado ? o.empleado.reputacion : '—' %></div>
+            </div>
+            <span class="badge <%= dias(o.fechaLimite) <= 3 ? 'text-bg-danger' : 'text-bg-warning' %> align-self-start">
+              <%= dias(o.fechaLimite) %> día<%= dias(o.fechaLimite) === 1 ? '' : 's' %> para responder
+            </span>
+          </div>
+          <div class="row g-2 mt-2 small">
+            <div class="col-6 col-md-3"><div class="text-secondary">Sueldo actual</div><%= euros(o.salarioActual) %></div>
+            <div class="col-6 col-md-3"><div class="text-secondary">Oferta rival</div><span class="text-warning fw-bold"><%= euros(o.salarioOfertado) %></span></div>
+            <div class="col-6 col-md-3"><div class="text-secondary">Contrato ofrecido</div><%= o.anios %> años</div>
+            <div class="col-6 col-md-3"><div class="text-secondary">Límite</div><%= fmt(o.fechaLimite) %></div>
+          </div>
+          <hr class="my-3">
+          <div class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+              <label class="form-label small mb-1">Contraoferta anual (€)</label>
+              <input type="number" class="form-control form-control-sm" style="width: 170px;" id="sal-<%= o._id %>" value="<%= o.salarioOfertado %>" min="0" step="1000">
+            </div>
+            <div>
+              <label class="form-label small mb-1">Años</label>
+              <select class="form-select form-select-sm" id="anios-<%= o._id %>"><% [1,2,3,4,5].forEach(a => { %><option value="<%= a %>" <%= a === 3 ? 'selected' : '' %>><%= a %></option><% }) %></select>
+            </div>
+            <button class="btn btn-success btn-sm" onclick="renovar('<%= o._id %>')"><i class="bi bi-cash-coin me-1"></i>Renovar</button>
+            <button class="btn btn-outline-danger btn-sm" onclick="dejarMarchar('<%= o._id %>')"><i class="bi bi-door-open me-1"></i>Dejar marchar</button>
+          </div>
+          <div class="small mt-2" id="msg-<%= o._id %>"></div>
+        </div>
+      </div>
+    <% }) %>
+
+    <% if (avisos.length) { %>
+      <h3 class="h6 text-secondary text-uppercase mt-4">Avisos</h3>
+      <ul class="list-group">
+        <% avisos.forEach(n => { %>
+          <li class="list-group-item bg-dark text-light border-secondary d-flex gap-3">
+            <i class="bi bi-bell-fill text-warning mt-1"></i>
+            <div class="flex-grow-1">
+              <div class="fw-semibold"><%= n.titulo %> <% if (nuevas.has(String(n._id))) { %><span class="badge text-bg-primary ms-1">Nuevo</span><% } %></div>
+              <div class="small text-secondary"><%= n.texto %></div>
+            </div>
+            <div class="small text-secondary text-nowrap"><%= fmt(n.fecha) %></div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+  <% } else { %>
+    <% if (!noticias.length) { %>
+      <div class="text-secondary text-center py-5">Aún no hay noticias. Los despidos y fichajes de entrenadores aparecerán aquí.</div>
+    <% } else { %>
+      <ul class="list-group">
+        <% noticias.forEach(n => { %>
+          <li class="list-group-item bg-dark text-light border-secondary d-flex gap-3">
+            <i class="bi <%= icono(n.titulo) %> fs-5 mt-1"></i>
+            <div class="flex-grow-1">
+              <div class="fw-semibold"><%= n.titulo %> <% if (nuevas.has(String(n._id))) { %><span class="badge text-bg-primary ms-1">Nuevo</span><% } %></div>
+              <div class="small text-secondary"><%= n.texto %></div>
+            </div>
+            <div class="small text-secondary text-nowrap"><%= fmt(n.fecha) %></div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  <% } %>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  async function enviar(url, cuerpo, id) {
+    const msg = document.getElementById('msg-' + id);
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo || {}) });
+      const d = await r.json();
+      if (d.ok) { msg.className = 'small mt-2 text-success'; msg.textContent = d.mensaje; setTimeout(() => location.reload(), 1200); }
+      else { msg.className = 'small mt-2 text-danger'; msg.textContent = d.error || 'No se pudo completar.'; if (d.minimo) document.getElementById('sal-' + id).value = d.minimo; }
+    } catch (e) { msg.className = 'small mt-2 text-danger'; msg.textContent = 'Error de conexión.'; }
+  }
+  function renovar(id) {
+    enviar('/staff/ofertas/' + id + '/renovar', { salario: document.getElementById('sal-' + id).value, anios: document.getElementById('anios-' + id).value }, id);
+  }
+  function dejarMarchar(id) {
+    if (confirm('¿Seguro que quieres dejar marchar a este empleado?')) enviar('/staff/ofertas/' + id + '/dejar-marchar', {}, id);
+  }
+</script>
+</body>
+</html>

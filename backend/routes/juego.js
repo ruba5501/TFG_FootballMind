@@ -213,7 +213,7 @@ async function seleccionarConvocatoriaIA(clubId, rivalReputacion, competicionId)
     if (diferenciaReputacion > 20 && diferenciaReputacion <= 30) nivelRotacion = 'MODERADA';
     else if (diferenciaReputacion > 30) nivelRotacion = 'INTENSA'; 
 
-    const configuracionFormacion = FORMACIONES[club.tactica?.formacion] || FORMACIONES[formacionPredefinida] || FORMACIONES['4-3-3'];
+    const configuracionFormacion = FORMACIONES[club.tactica?.formacion] || FORMACIONES['4-3-3'];
     const posicionesRequeridas = configuracionFormacion.posiciones;
 
     const titulares = [];
@@ -375,9 +375,17 @@ router.get('/jugar_rapido/:idPartido', requireLogin, async (req, res) => {
                 equipoLocalData.jugadores = titularesUsuario;
                 equipoLocalData.suplentes = suplentesUsuario;
             } else {
+                equipoLocalData.tacticaAuto = true;
                 promesasConvocatoria.push(
                     seleccionarConvocatoriaIA(partido.equipoLocal._id, partido.equipoVisitante.reputacion, partido.competicionId)
-                    .then(c => { equipoLocalData.jugadores = c.titulares; equipoLocalData.suplentes = c.suplentes; })
+                    .then(c => {
+                        equipoLocalData.jugadores = c.titulares;
+                        equipoLocalData.suplentes = c.suplentes;
+                        equipoLocalData.formacion = c.formacion;
+                        equipoLocalData.estiloJuego = c.estiloJuego;
+                        equipoLocalData.mentalidad = c.mentalidad;
+                        equipoLocalData.tacticaFija = c.tacticaFija;
+                    })
                 );
             }
 
@@ -385,11 +393,20 @@ router.get('/jugar_rapido/:idPartido', requireLogin, async (req, res) => {
                 equipoVisitanteData.jugadores = titularesUsuario;
                 equipoVisitanteData.suplentes = suplentesUsuario;
             } else {
+                equipoVisitanteData.tacticaAuto = true;
                 promesasConvocatoria.push(
                     seleccionarConvocatoriaIA(partido.equipoVisitante._id, partido.equipoLocal.reputacion, partido.competicionId)
-                    .then(c => { equipoVisitanteData.jugadores = c.titulares; equipoVisitanteData.suplentes = c.suplentes; })
+                    .then(c => {
+                        equipoVisitanteData.jugadores = c.titulares;
+                        equipoVisitanteData.suplentes = c.suplentes;
+                        equipoVisitanteData.formacion = c.formacion;
+                        equipoVisitanteData.estiloJuego = c.estiloJuego;
+                        equipoVisitanteData.mentalidad = c.mentalidad;
+                        equipoVisitanteData.tacticaFija = c.tacticaFija;
+                    })
                 );
             }
+
 
             await Promise.all(promesasConvocatoria);
             

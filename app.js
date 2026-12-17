@@ -40,10 +40,11 @@ const estadiosRouter = require('./backend/routes/estadios');
 const empleadosRouter = require('./backend/routes/empleados');
 const partidasRouter = require('./backend/routes/partidas');
 const partidosRouter = require('./backend/routes/partidos');
-const juegoRouter = require('./backend/routes/juego');
+const juegoRouter = require('./backend/routes/juego').router;
 const negociacionesRouter = require('./backend/routes/negociaciones');
 const finanzasRouter = require('./backend/routes/finanzas');
 const staffOfertasRouter = require('./backend/routes/staffOfertas');
+const buzonRouter = require('./backend/routes/buzon');
 
 app.use('/', indexRouter);
 app.use('/', usersRouter);
@@ -57,6 +58,8 @@ app.use('/', juegoRouter);
 app.use('/', negociacionesRouter);
 app.use('/', finanzasRouter);
 app.use('/', staffOfertasRouter);
+app.use('/', buzonRouter);
+
 
 // Middleware Error 404
 app.use((request, response, next) => {
