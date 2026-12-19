@@ -45,6 +45,7 @@ const negociacionesRouter = require('./backend/routes/negociaciones');
 const finanzasRouter = require('./backend/routes/finanzas');
 const staffOfertasRouter = require('./backend/routes/staffOfertas');
 const buzonRouter = require('./backend/routes/buzon');
+const economiaRouter = require('./backend/routes/economia');
 
 app.use('/', indexRouter);
 app.use('/', usersRouter);
@@ -59,6 +60,7 @@ app.use('/', negociacionesRouter);
 app.use('/', finanzasRouter);
 app.use('/', staffOfertasRouter);
 app.use('/', buzonRouter);
+app.use('/', economiaRouter);
 
 
 // Middleware Error 404

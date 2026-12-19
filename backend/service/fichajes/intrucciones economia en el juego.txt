@@ -1,0 +1,299 @@
+================================================================================
+ GUÍA DE ECONOMÍA DEL CLUB - CÓMO FUNCIONA Y CÓMO JUGARLA
+================================================================================
+
+Esta guía explica las reglas del dinero en el juego. Las cifras son las de la
+configuración actual; el equipo de desarrollo puede ajustarlas.
+
+--------------------------------------------------------------------------------
+ 1. LA IDEA GENERAL
+--------------------------------------------------------------------------------
+Eres entrenador Y presidente. Tu club ingresa dinero cada mes (televisión,
+entradas, patrocinio, merchandising, premios) y gasta dinero cada mes (sueldos,
+mantenimiento, deuda, impuestos...). Lo que sobra o falta se suma o resta de tu
+CAJA.
+
+Regla de oro: aquí no se hace rico quien más ficha, sino quien mejor gestiona.
+- Tus ingresos están ligados al tamaño real del club (reputación, división,
+  popularidad). No se disparan por jugar bien tres meses.
+- Tus gastos crecen con el nivel del club: cuanto más grande eres, más cuestan
+  los sueldos, las instalaciones y los impuestos.
+- Un club normal acaba la temporada con un margen pequeño (en torno al 4 % de
+  sus ingresos). El gran dinero sale de VENDER jugadores, no de la gestión
+  diaria.
+
+La temporada va de julio a junio. Las cuentas se liquidan UNA vez al mes.
+
+--------------------------------------------------------------------------------
+ 2. LOS NÚMEROS QUE DEBES CONOCER
+--------------------------------------------------------------------------------
+CAJA = PRESUPUESTO DE FICHAJES
+  Es la misma cifra. Es el dinero real del club. Con él pagas traspasos, primas
+  de fichaje y también los gastos mensuales. Si se queda en negativo, estás en
+  números rojos y no podrás pagar fichajes.
+
+DISPONIBLE PARA FICHAR
+  Tu caja menos lo que ya debes por plazos de fichajes y variables pendientes.
+  Es lo que de verdad puedes gastar sin hipotecarte.
+
+MARGEN SALARIAL
+  NO es dinero. Es el límite anual de sueldos que aún puedes añadir. Si firmas
+  a un jugador de 2 M€ al año, tu margen baja 2 M€. Si lo vendes o se retira,
+  ese margen vuelve a ti. Aunque tengas margen, los sueldos se pagan con la
+  caja cada mes.
+
+MASA SALARIAL
+  Suma anual de todos los sueldos (plantilla + empleados). En las cesiones, cada
+  club paga solo su parte del sueldo.
+
+BALANCE MENSUAL PREVISTO
+  Ingresos menos gastos de un mes típico, después de impuestos y amortización.
+  Si es negativo, tu caja se va consumiendo.
+
+--------------------------------------------------------------------------------
+ 3. INGRESOS
+--------------------------------------------------------------------------------
+3.1 TELEVISIÓN
+  Depende de tu liga (ya viene incluida en el tamaño del club) y de tu posición
+  en la tabla: entre x0,85 (últimos) y x1,15 (líder). Al principio de la
+  temporada la posición pesa poco; hacen falta unos 10 partidos para que cuente
+  del todo. No puedes tocarla: se gana en el campo.
+
+3.2 ENTRADAS Y ABONOS (palanca tuya)
+  Eliges un nivel de precio: Muy bajo, Bajo, Equilibrado, Alto o Élite.
+  - Cada aficionado paga más cuando subes, PERO la grada se vacía.
+  - La grada se vacía rápido y vuelve despacio (tarda meses en recuperarse).
+  - Los clubes con mucha popularidad aguantan subidas de precio; los modestos
+    llenan más el estadio con precios bajos.
+  - Un estadio de mejor nivel y buenos resultados aumentan la demanda.
+  - AMBIENTE DE LA GRADA (0-100): si subes los precios y los resultados no
+    acompañan (estás por debajo de lo esperado), el ambiente se enfría. Con
+    precios bajos y buenos resultados, mejora. Un mal ambiente reduce la
+    asistencia.
+  - Solo puedes cambiar el precio cada 3 MESES. Piénsalo bien.
+  Resumen práctico: un club grande suele ganar con precios Altos; uno medio, con
+  Equilibrado; uno modesto, con precios Bajos que llenen el campo.
+
+3.3 MERCHANDISING (palanca tuya)
+  Eliges el margen de los productos oficiales (mismos 5 niveles).
+  - Precio alto = más beneficio por camiseta, pero se venden menos.
+  - Un club popular vende bien aunque suba; uno poco popular pierde volumen
+    muy rápido.
+  - Tener más estrellas de las esperadas para un club como el tuyo (jugadores de
+    valoración 82 o más) impulsa las ventas; tener menos las frena.
+  - También se puede cambiar solo cada 3 meses.
+
+3.4 PATROCINIO (palanca tuya)
+  Hay dos ranuras: CAMISETA (la principal, el 65 % del patrocinio) y
+  SECUNDARIOS (el 35 %). Cada temporada recibes 4 ofertas con distinto perfil:
+
+  - CONTRATO SEGURO (camiseta, 4 años): paga lo más alto en fijo y tiene una
+    prima pequeña.
+  - POR OBJETIVOS (camiseta, 3 años): fijo más bajo, pero primas grandes. Los
+    objetivos se adaptan a tu club:
+       Club grande:   ganar la liga y clasificarse a Europa.
+       Club medio:    Europa, ganar la copa, mantener la categoría.
+       Club pequeño:  mantener la categoría y ganar la copa.
+  - CORTO PLAZO (secundario, 1 año): fijo bueno y flexibilidad para renegociar.
+  - LARGO PLAZO (secundario, 5 años): estabilidad, pero pagan menos al año.
+
+  Reglas:
+  - Las ofertas no cambian si recargas la página: son las de la temporada.
+  - Solo puedes firmar en una ranura libre o cuyo contrato termine esta
+    temporada. Los contratos acaban el 30 de junio.
+  - Sin patrocinador firmado cobras solo el 80 % de la referencia del club.
+    Firmar es casi siempre buena idea.
+  - Las primas por objetivos se cobran al terminar la liga (o al ganar la copa).
+  - Un buen Director Financiero mejora todas las ofertas entre un 3 % y un 12 %.
+
+3.5 PREMIOS
+  Se calculan como un porcentaje de los ingresos base anuales de tu club:
+    Campeón de liga ........... 15 %
+    Subcampeón de liga ........  8 %
+    Campeón de división inferior (ascenso) ... 20 %
+    Campeón de copa ...........  6 %
+    Campeón continental ....... 30 %
+    Torneo continental menor .. 12 %
+  El panel muestra el importe exacto para tu club.
+
+3.6 INYECCIÓN DE LA PROPIEDAD
+  Solo si tu propiedad lo permite y tienes pérdidas. Ver sección 7.
+
+3.7 CÓMO CRECEN LOS INGRESOS (y por qué no se disparan)
+  - Cada temporada, tus ingresos base cambian según tu reputación: como máximo
+    +6 % si la has subido, o hasta -5 % si ha bajado.
+  - Ascender de división multiplica los ingresos (la televisión mucho más que
+    el resto); descender los reduce en la misma proporción.
+  - Tus decisiones (precios, patrocinio) mueven los ingresos solo dentro de
+    rangos acotados. No existe un truco para multiplicarlos.
+
+--------------------------------------------------------------------------------
+ 4. GASTOS
+--------------------------------------------------------------------------------
+- SUELDOS: plantilla y empleados. Es casi siempre el mayor gasto.
+- MANTENIMIENTO de instalaciones: crece con el nivel de cada una y con lo que
+  inviertas (ver sección 5).
+- GASTOS OPERATIVOS: administración, seguridad, desplazamientos... Un 7 % de los
+  ingresos base. Crecen con el tamaño del club, no con tus decisiones.
+- INTERESES de la deuda: 7 % anual (menos si tienes un buen Director
+  Financiero).
+- AMORTIZACIÓN de la deuda: se devuelve poco a poco cada mes (un 8 % anual del
+  total, con un tope para no ahogar al club).
+- IMPUESTOS: el 15 % del beneficio del mes (solo si hay beneficio). Frena que
+  acumules caja sin parar.
+
+Si la suma de gastos supera a los ingresos, pierdes caja cada mes.
+
+--------------------------------------------------------------------------------
+ 5. INSTALACIONES
+--------------------------------------------------------------------------------
+Tienes tres: Centro de entrenamiento, Cantera y Estadio. Cada una tiene un nivel
+de 1 a 5 estrellas.
+- Entrenamiento y Cantera: mejoran el desarrollo de los jugadores.
+- Estadio: aumenta la demanda de entradas (más asistencia).
+
+Para cada una decides la INVERSIÓN MENSUAL:
+
+  RECORTE    (coste x0,55) Ahorras dinero, pero la instalación se degrada.
+  MÍNIMO     (coste x1,00) Mantiene el nivel.
+  MEJORA     (coste x1,45) Acumula progreso para subir de nivel.
+  INTENSIVA  (coste x2,00) Sube de nivel más rápido.
+
+Cómo funciona el progreso (barra de -100 a +100):
+- Con Mejora o Intensiva la barra avanza cada mes. Al llegar a +100 subes un
+  nivel. Cuanto más alto es el nivel, más cuesta subir el siguiente.
+- Con Mínimo el progreso se diluye poco a poco hacia cero.
+- Con Recorte la barra retrocede rápido. Al llegar a -100 pierdes un nivel (unos
+  4 meses de recortes seguidos). Después sigue en negativo y puedes perder otro.
+- Una instalación en el nivel 5 ya no admite Mejora ni Intensiva.
+
+Consejo: mejorar instalaciones es una inversión lenta y cara. Hazlo con las
+cuentas sanas. Recortar da un respiro de caja a corto plazo, pero degrada lo que
+tanto cuesta construir.
+
+--------------------------------------------------------------------------------
+ 6. DEUDA
+--------------------------------------------------------------------------------
+- Cada mes pagas intereses y una parte de amortización. El panel muestra la
+  cuota mensual.
+- AMORTIZACIÓN ANTICIPADA: puedes devolver deuda de una vez si tienes dinero.
+  Siempre debe quedarte en caja, como mínimo, el equivalente a 3 MESES de
+  gastos.
+- Devolver deuda ahorra intereses, pero te deja con menos caja para fichar.
+  Valora qué te rinde más.
+
+--------------------------------------------------------------------------------
+ 7. PROPIEDAD DEL CLUB
+--------------------------------------------------------------------------------
+Según quién sea el dueño, el club tiene red de seguridad o no:
+
+  SOCIOS .......... Vives de lo que generas. Nadie tapa un agujero.
+  SAD ............. El consejo puede aportar capital limitado: hasta el 12 % de
+                    los ingresos base por temporada.
+  INVERSOR ........ Más holgura: hasta el 30 %.
+  CLUB-ESTADO ..... El mayor respaldo: hasta el 35 %.
+
+Cómo funciona el rescate:
+- Solo se activa si la caja se queda en negativo tras un mes.
+- Solo cubre el agujero hasta dejar la caja en cero. Nunca te regala superávit.
+- Tiene un tope por temporada. Cuando se agota, ya no hay más.
+- A cambio, cada aportación reduce la PACIENCIA de la propiedad (si baja
+  demasiado, se esperan resultados inmediatos). No abuses.
+
+--------------------------------------------------------------------------------
+ 8. MASA SALARIAL Y COMPROMISOS FUTUROS
+--------------------------------------------------------------------------------
+El panel de Economía te muestra:
+- Cuánto gastas en sueldos de plantilla y de empleados.
+- Qué porcentaje de tus ingresos mensuales se llevan los sueldos. Por encima del
+  65 % empieza a ser peligroso; por encima del 80 %, es crítico.
+- PLAZOS de fichajes: lo que aún debes pagar a otros clubes (con fechas).
+- VARIABLES pendientes: bonus que pagarás si un jugador alcanza ciertos
+  partidos o goles.
+
+Ojo: un fichaje a plazos no es gratis. Los plazos pesan en tu caja futura.
+
+--------------------------------------------------------------------------------
+ 9. ALERTAS DE VIABILIDAD
+--------------------------------------------------------------------------------
+El juego proyecta tu caja a 30 de junio con tus gastos actuales.
+- OK: las cuentas son viables.
+- RIESGO: sueldos por encima del 80 % de los ingresos o caja final menor a dos
+  meses de gastos.
+- CRÍTICO: acabarás la temporada en números rojos.
+
+Verás avisos en el panel y, al escribir el sueldo en una oferta de contrato, el
+juego te avisa ANTES de firmar si ese sueldo comprometería las cuentas. La
+proyección no cuenta premios ni primas por objetivos: es prudente a propósito.
+
+--------------------------------------------------------------------------------
+ 10. EL STAFF ECONÓMICO
+--------------------------------------------------------------------------------
+DIRECTOR FINANCIERO (cuanto mejor sea, mayores los efectos):
+- Mejora las ofertas de patrocinio y las ventas de merchandising: +3 % a +12 %.
+- Reduce el coste de mantenimiento de instalaciones y los intereses de la
+  deuda: -4 % a -12 %.
+
+DIRECTOR DEPORTIVO:
+- En los fichajes: rebaja el precio que pide el club vendedor entre un 5 % y
+  un 15 % (nunca por debajo del 90 % del valor de mercado, y nunca toca las
+  cláusulas de rescisión).
+- Con estrellas (jugadores de valoración 75 a 85 o más): si tiene mucha
+  reputación o fue exjugador de élite, los jugadores aceptan fichar con más
+  facilidad (hasta +15 puntos de disposición) y piden hasta un 25 % menos de
+  prima de fichaje. Solo afecta a fichajes nuevos, no a renovaciones.
+- En el reparto fichajes/salarios: reduce la comisión de las transferencias
+  (de 35 % a 15 % según su calidad) y te da consejos cuando detecta un
+  desequilibrio.
+- OPERACIÓN SALIDA: en la ficha de un jugador tuyo puedes delegar su venta
+  ("Buscar traspaso", "Buscar cesión" o ambas). El Director Deportivo buscará
+  clubes interesados y recibirás las ofertas como si vinieran solas, en
+  Negociaciones. Tú decides si aceptas, rechazas o contraofertas. Hace gestiones
+  como máximo una vez a la semana y solo con el mercado abierto. Si no tienes
+  Director Deportivo, no funciona.
+
+--------------------------------------------------------------------------------
+ 11. FICHAJES <-> SALARIOS (REPARTO DEL PRESUPUESTO)
+--------------------------------------------------------------------------------
+Puedes pasar dinero entre tu caja de fichajes y tu margen salarial:
+- DE FICHAJES A SALARIOS: ganas margen para firmar sueldos más altos.
+- DE SALARIOS A FICHAJES: conviertes margen salarial sin usar en caja.
+
+Siempre se pierde una COMISIÓN (entre el 35 % y el 15 %, según tu Director
+Deportivo). Además:
+- Solo puedes mover a caja hasta la mitad de tu margen salarial por operación.
+- Hay un tope por temporada de lo que puedes convertir en caja.
+Por eso no sirve para "crear dinero": es solo un ajuste fino.
+
+--------------------------------------------------------------------------------
+ 12. CÓMO JUGAR BIEN: CONSEJOS
+--------------------------------------------------------------------------------
+1. Empieza la temporada firmando patrocinadores. Sin ellos pierdes ingresos.
+2. Vigila la proporción sueldos/ingresos. Fichar a un crack con un sueldo
+   enorme puede arruinarte aunque tengas caja hoy.
+3. Antes de fichar, mira el aviso de viabilidad. Si pone "crítico", no lo
+   hagas o vende primero.
+4. No cambies los precios por impulso: hay 3 meses de enfriamiento y la grada
+   tarda en reaccionar.
+5. Los precios altos solo funcionan si eres un club popular o juegas bien.
+6. Mejorar instalaciones es a largo plazo. Si lo necesitas, recorta unos meses,
+   pero no más de tres o cuatro seguidos.
+7. Vender es tu gran fuente de dinero. Delega los descartes en el Director
+   Deportivo para no perder tiempo.
+8. Ten un colchón en caja: la deuda amortizada no se puede recuperar.
+9. Contrata buenos Directores Financiero y Deportivo: se pagan solos.
+10. Si tu propiedad es una SAD o un inversor, no cuentes con el rescate como
+    plan. Es un salvavidas, no un presupuesto.
+
+--------------------------------------------------------------------------------
+ 13. GLOSARIO RÁPIDO
+--------------------------------------------------------------------------------
+CAJA ................ El dinero real del club (= presupuesto de fichajes).
+MARGEN SALARIAL ..... Límite anual de sueldos que aún puedes añadir.
+MASA SALARIAL ....... Suma de todos los sueldos.
+INGRESOS BASE ....... Tamaño económico anual del club; de él salen los premios.
+AMORTIZACIÓN ........ Parte de la deuda que devuelves cada mes.
+PLAZO ............... Pago aplazado de un fichaje a otro club.
+VARIABLE ............ Bonus de un fichaje que se paga si el jugador cumple.
+PACIENCIA ........... Cuánto tiempo te da la propiedad antes de exigir resultados.
+================================================================================

@@ -1,0 +1,297 @@
+<%
+  /* Panel de Economía. Variables: datos (finanzas.panel), partida, user. */
+  const d = datos;
+  const eur = n => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Math.round(n || 0));
+  const col = n => n < 0 ? 'text-danger' : 'text-success';
+  const pct = n => Math.round((n || 0) * 100) + ' %';
+  const v = (obj, k) => (obj && obj[k]) || 0;
+  const total = obj => Object.values(obj || {}).reduce((a, b) => a + (b || 0), 0);
+  const ING = [['television', 'Televisión'], ['entradas', 'Entradas y abonos'], ['patrocinio', 'Patrocinio'], ['merchandising', 'Merchandising'], ['premios', 'Premios y primas'], ['inyeccion', 'Inyección de la propiedad']];
+  const GAS = [['sueldos', 'Sueldos (plantilla y staff)'], ['mantenimiento', 'Mantenimiento de instalaciones'], ['operativos', 'Gastos operativos'], ['deuda', 'Intereses de la deuda'], ['amortizacion', 'Amortización de deuda'], ['impuestos', 'Impuestos']];
+  const t = d.tabla, nivelAviso = { ok: 'success', riesgo: 'warning', critico: 'danger' };
+  const perfil = { seguro: 'Contrato seguro', objetivos: 'Por objetivos', corto: 'Corto plazo', largo: 'Largo plazo' };
+  const logro = { liga: 'Ganar la liga', europa: 'Clasificarse a Europa', permanencia: 'Mantener la categoría', copa: 'Ganar la copa' };
+  const estrellas = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+%>
+<%- include('partials/head', { title: 'Economía' }) %>
+<%- include('partials/navbar') %><%# ajusta la ruta del parcial si es distinta %>
+
+<main class="container-xl py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="mb-0"><i class="bi bi-cash-coin me-2"></i>Economía del club</h2>
+      <div class="text-secondary small"><%= d.club.nombre %> · Temporada <%= d.temporada %>/<%= String(d.temporada + 1).slice(2) %> · Liquidado hasta <%= t.ultimo ? t.ultimo.etiqueta : 'ningún mes todavía' %><% if (d.club.posicion) { %> · Posición <%= d.club.posicion %>º de <%= d.club.total %><% } %></div>
+    </div>
+  </div>
+
+  <div id="avisos"></div>
+
+  <!-- ===================== RESUMEN EJECUTIVO ===================== -->
+  <% const via = d.resumen.viabilidad; if (via && via.nivel !== 'ok') { %>
+    <div class="alert alert-<%= nivelAviso[via.nivel] %>"><i class="bi bi-exclamation-triangle-fill me-2"></i><strong><%= via.mensaje %></strong>
+      Previsión de caja a final de temporada: <strong><%= eur(via.cajaFinal) %></strong> (los sueldos suponen el <%= via.ratioSalarial %> % de los ingresos).</div>
+  <% } %>
+  <% if (d.patrocinio.provisional.principal || d.patrocinio.provisional.secundario) { %>
+    <div class="alert alert-info py-2"><i class="bi bi-megaphone me-2"></i>Sin contrato de patrocinio en alguna ranura cobras solo el 80 % de lo normal. Mira la pestaña <strong>Patrocinio</strong>.</div>
+  <% } %>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card bg-body-tertiary h-100"><div class="card-body">
+      <div class="text-secondary small">Caja (presupuesto de fichajes)</div><div class="tarjeta-num <%= col(d.resumen.caja) %>"><%= eur(d.resumen.caja) %></div>
+      <div class="small text-secondary">Disponible tras plazos y variables: <%= eur(d.resumen.disponible) %></div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-body-tertiary h-100"><div class="card-body">
+      <div class="text-secondary small">Margen salarial anual</div><div class="tarjeta-num"><%= eur(d.resumen.margenSalarial) %></div>
+      <div class="small text-secondary">Masa salarial: <%= eur(d.resumen.masaSalarial) %>/año</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-body-tertiary h-100"><div class="card-body">
+      <div class="text-secondary small">Balance mensual previsto</div><div class="tarjeta-num <%= col(d.resumen.balanceMensual) %>"><%= eur(d.resumen.balanceMensual) %></div>
+      <div class="small text-secondary">Tras impuestos y amortización</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-body-tertiary h-100"><div class="card-body">
+      <div class="text-secondary small">Deuda</div><div class="tarjeta-num"><%= eur(d.resumen.deuda) %></div>
+      <div class="small text-secondary">Cuota: <%= eur(d.deuda.intereses + d.deuda.amortizacion) %>/mes</div></div></div></div>
+  </div>
+
+  <!-- ===================== DESGLOSE ===================== -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="card bg-body-tertiary h-100"><div class="card-header fw-semibold">Ingresos y gastos</div>
+      <div class="table-responsive"><table class="table table-sm table-hover mb-0 small">
+        <thead><tr><th></th><th class="text-end">Previsión mensual</th><th class="text-end">Último mes</th><th class="text-end">Acumulado temporada</th></tr></thead>
+        <tbody>
+          <tr class="table-active"><td colspan="4" class="fw-semibold">Ingresos</td></tr>
+          <% ING.forEach(([k, n]) => { %><tr><td><%= n %></td>
+            <td class="text-end"><%= eur(v(t.previsto.ingresos, k)) %></td>
+            <td class="text-end"><%= t.ultimo ? eur(v(t.ultimo.ingresos, k)) : '—' %></td>
+            <td class="text-end"><%= eur(v(t.acumulado.ingresos, k)) %></td></tr><% }) %>
+          <tr class="fw-semibold"><td>Total ingresos</td><td class="text-end"><%= eur(total(t.previsto.ingresos)) %></td><td class="text-end"><%= t.ultimo ? eur(total(t.ultimo.ingresos)) : '—' %></td><td class="text-end"><%= eur(total(t.acumulado.ingresos)) %></td></tr>
+          <tr class="table-active"><td colspan="4" class="fw-semibold">Gastos</td></tr>
+          <% GAS.forEach(([k, n]) => { %><tr><td><%= n %></td>
+            <td class="text-end"><%= eur(v(t.previsto.gastos, k)) %></td>
+            <td class="text-end"><%= t.ultimo ? eur(v(t.ultimo.gastos, k)) : '—' %></td>
+            <td class="text-end"><%= eur(v(t.acumulado.gastos, k)) %></td></tr><% }) %>
+          <tr class="fw-semibold"><td>Total gastos</td><td class="text-end"><%= eur(total(t.previsto.gastos)) %></td><td class="text-end"><%= t.ultimo ? eur(total(t.ultimo.gastos)) : '—' %></td><td class="text-end"><%= eur(total(t.acumulado.gastos)) %></td></tr>
+          <% const rP = total(t.previsto.ingresos) - total(t.previsto.gastos), rU = t.ultimo ? total(t.ultimo.ingresos) - total(t.ultimo.gastos) : 0, rA = total(t.acumulado.ingresos) - total(t.acumulado.gastos); %>
+          <tr class="fw-bold border-top border-primary"><td>Resultado</td><td class="text-end <%= col(rP) %>"><%= eur(rP) %></td><td class="text-end <%= t.ultimo ? col(rU) : '' %>"><%= t.ultimo ? eur(rU) : '—' %></td><td class="text-end <%= col(rA) %>"><%= eur(rA) %></td></tr>
+        </tbody></table></div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card bg-body-tertiary mb-3"><div class="card-header fw-semibold">Derechos de televisión</div><div class="card-body small">
+        <div class="d-flex justify-content-between"><span>Ingreso base de tu liga</span><span><%= eur(d.tv.base) %>/año</span></div>
+        <div class="d-flex justify-content-between"><span>Ajuste por posición (<%= d.tv.posicion ? d.tv.posicion + 'º' : 'sin tabla' %>)</span><span class="<%= d.tv.factor >= 1 ? 'text-success' : 'text-danger' %>">× <%= d.tv.factor.toFixed(2) %></span></div>
+        <div class="d-flex justify-content-between fw-semibold"><span>Previsto</span><span><%= eur(d.tv.anual) %>/año</span></div>
+        <div class="text-secondary mt-1">Varía entre ×0,85 y ×1,15 según acabes en la tabla.</div></div></div>
+      <div class="card bg-body-tertiary"><div class="card-header fw-semibold">Premios por competición</div>
+        <ul class="list-group list-group-flush small">
+          <% d.premios.forEach(p => { %><li class="list-group-item bg-transparent d-flex justify-content-between"><span><%= p.nombre %></span><span><%= eur(p.importe) %></span></li><% }) %>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ===================== DECISIONES ===================== -->
+  <h4 class="mb-3"><i class="bi bi-sliders me-2"></i>Decisiones del presidente</h4>
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-precios">Entradas y merchandising</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-patrocinio">Patrocinio</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-infra">Instalaciones</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-deuda">Deuda y fondos</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-masa">Masa salarial y compromisos</button></li>
+  </ul>
+  <div class="tab-content mb-5">
+
+    <!-- Precios -->
+    <div class="tab-pane fade show active" id="t-precios">
+      <div class="row g-3">
+        <div class="col-md-6"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Entradas y abonos</h5>
+          <label class="form-label">Nivel de precios: <strong id="lbl-entradas"><%= d.entradas.nombres[d.entradas.nivel - 1] %></strong></label>
+          <input type="range" class="form-range" id="precio-entradas" min="1" max="5" value="<%= d.entradas.nivel %>"
+                 data-nivel-inicial="<%= d.entradas.nivel %>"
+                 data-nombres="<%= JSON.stringify(d.entradas.nombres) %>"
+                 oninput="document.getElementById('lbl-entradas').textContent = JSON.parse(this.dataset.nombres)[this.value - 1]" <%= d.entradas.cambio.puede ? '' : 'disabled' %>>
+          <ul class="small mb-2">
+            <li>Ocupación media: <strong><%= pct(d.entradas.ocupacion) %></strong> (tiende a <%= pct(d.entradas.objetivo) %> con este precio)</li>
+            <li>Ingreso estimado por partido en casa: <strong><%= eur(d.entradas.porPartido) %></strong></li>
+            <li>Ambiente de la grada: <strong><%= Math.round(d.entradas.moral) %>/100</strong></li>
+          </ul>
+          <div class="small text-secondary">Subir precios aumenta lo que paga cada aficionado, pero la grada se vacía rápido y tarda en volver. Si los resultados no acompañan, el ambiente se enfría. Los clubes con mucha popularidad aguantan mejor las subidas.</div>
+          <% if (!d.entradas.cambio.puede) { %><div class="small text-warning mt-2">Podrás cambiarlo de nuevo en <%= d.entradas.cambio.meses %> mes(es).</div><% } %>
+        </div></div></div>
+        <div class="col-md-6"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Merchandising</h5>
+          <label class="form-label">Margen del producto oficial: <strong id="lbl-merch"><%= d.merch.nombres[d.merch.nivel - 1] %></strong></label>
+          <input type="range" class="form-range" id="precio-merch" min="1" max="5" value="<%= d.merch.nivel %>"
+                 data-nivel-inicial="<%= d.merch.nivel %>"
+                 data-nombres="<%= JSON.stringify(d.merch.nombres) %>"
+                 oninput="document.getElementById('lbl-merch').textContent = JSON.parse(this.dataset.nombres)[this.value - 1]" <%= d.merch.cambio.puede ? '' : 'disabled' %>>
+          <ul class="small mb-2">
+            <li>Rendimiento actual frente al precio estándar: <strong>× <%= d.merch.factor.toFixed(2) %></strong></li>
+            <li>Jugadores estrella (valoración 82+): <strong><%= d.merch.estrellas %></strong> (se esperan <%= d.merch.esperadas %> en un club como el tuyo)</li>
+          </ul>
+          <div class="small text-secondary">Las ventas dependen de la popularidad: un club modesto pierde volumen rápido si sube el precio. Fichar estrellas por encima de lo esperado impulsa las ventas.</div>
+          <% if (!d.merch.cambio.puede) { %><div class="small text-warning mt-2">Podrás cambiarlo de nuevo en <%= d.merch.cambio.meses %> mes(es).</div><% } %>
+        </div></div></div>
+      </div>
+      <div class="mt-3"><button type="button" class="btn btn-primary" id="btn-guardar-tarifas"><i class="bi bi-check2-circle me-1"></i>Aplicar precios</button></div>
+    </div>
+
+    <!-- Patrocinio -->
+    <div class="tab-pane fade" id="t-patrocinio">
+      <div class="row g-3 mb-3">
+        <% [['principal', 'Camiseta (principal)'], ['secundario', 'Patrocinadores secundarios']].forEach(([r, nombre]) => { const c = d.patrocinio[r]; %>
+          <div class="col-md-6"><div class="card bg-body-tertiary h-100"><div class="card-body">
+            <div class="text-secondary small"><%= nombre %></div>
+            <% if (c) { %>
+              <h5 class="mb-1"><%= c.patrocinador %> <span class="badge text-bg-secondary"><%= perfil[c.perfil] %></span></h5>
+              <div><%= eur(c.fijoAnual) %>/año · hasta <%= new Date(c.fin).toLocaleDateString('es-ES') %></div>
+              <% (c.bonus || []).forEach(b => { %><div class="small text-secondary">Prima por <%= (logro[b.clave] || b.clave).toLowerCase() %>: <%= eur(b.importe) %></div><% }) %>
+            <% } else { %><h5 class="mb-1 text-warning">Sin contrato</h5><div class="small text-secondary">Cobras el 80 % de la referencia del club hasta que firmes.</div><% } %>
+          </div></div></div>
+        <% }) %>
+      </div>
+      <h6>Ofertas de esta temporada</h6>
+      <div class="row g-3">
+        <% if (!d.patrocinio.ofertas.length) { %><div class="col-12 text-secondary small">No quedan ofertas por firmar esta temporada.</div><% } %>
+        <% d.patrocinio.ofertas.forEach(o => { %>
+          <div class="col-md-6 col-xl-3"><div class="card bg-body-tertiary h-100"><div class="card-body d-flex flex-column">
+            <div class="small text-secondary"><%= o.ranura === 'principal' ? 'Camiseta' : 'Secundario' %> · <%= o.anios %> año<%= o.anios > 1 ? 's' : '' %></div>
+            <h6 class="mb-1"><%= o.patrocinador %></h6>
+            <span class="badge text-bg-info align-self-start mb-2"><%= perfil[o.perfil] %></span>
+            <div class="fw-semibold"><%= eur(o.fijoAnual) %>/año</div>
+            <% o.bonus.forEach(b => { %><div class="small text-secondary">+ <%= eur(b.importe) %> por <%= (logro[b.clave] || b.clave).toLowerCase() %></div><% }) %>
+            <% if (!o.bonus.length) { %><div class="small text-secondary">Sin primas</div><% } %>
+            <button type="button" class="btn btn-sm btn-success mt-auto pt-1" <%= o.disponible ? '' : 'disabled' %>
+              data-accion-post
+              data-url="/economia/patrocinio/firmar"
+              data-payload='<%- JSON.stringify({ ofertaId: o.id }) %>'>
+              <%= o.disponible ? 'Firmar' : 'Contrato en vigor' %></button>
+          </div></div></div>
+        <% }) %>
+      </div>
+      <div class="small text-secondary mt-2">Los contratos seguros pagan más fijo; los de objetivos pagan menos pero con grandes primas si cumples. Los largos dan estabilidad a cambio de menos dinero al año.
+        <% if (d.staff.financiero) { %> Tu Director Financiero (<%= d.staff.financiero.nombre %>) mejora las ofertas un <strong><%= pct(d.staff.financiero.bonusComercial) %></strong>.<% } else { %> Un buen Director Financiero mejoraría estas ofertas.<% } %></div>
+    </div>
+
+    <!-- Instalaciones -->
+    <div class="tab-pane fade" id="t-infra">
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Instalación
+              </th>
+              <th>Nivel</th>
+              <th style="width:25%">Progreso
+              </th>
+              <th>Inversión mensual
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <% d.infra.forEach(i => { const p = Math.round(i.progreso); %>
+              <tr><td><strong><%= i.etiqueta %></strong></td>
+                <td class="text-warning"><%= estrellas(i.nivel) %></td>
+                <td>
+                  <div class="progress" style="height:10px">
+                    <div class="progress-bar <%= p < 0 ? 'bg-danger' : 'bg-success' %>" data-progress="<%= Math.min(100, Math.abs(p)) %>">
+                    </div>
+                  </div>
+                  <div class="small <%= p < 0 ? 'text-danger' : 'text-secondary' %>"><%= p < 0 ? 'Degradándose (' + p + '/-100)' : p + '/100 hacia el siguiente nivel' %></div></td>
+                <td>
+                  <select class="form-select form-select-sm"
+                    data-cambio-post
+                    data-url="/economia/inversion"
+                    data-campo="nivel"
+                    data-extra='<%- JSON.stringify({ area: i.area }) %>'>
+                    <% i.opciones.forEach(o => { %>
+                      <option value="<%= o.valor %>" <%= o.valor === i.inversion ? 'selected' : '' %> <%= (i.nivel >= 5 && o.valor >= 2) ? 'disabled' : '' %>><%= o.nombre %> · <%= eur(o.coste) %>/mes
+                      </option>
+                    <% }) %>
+                  </select>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="small text-secondary"><strong>Mínimo</strong> mantiene el nivel. <strong>Mejora</strong> e <strong>Intensiva</strong> acumulan progreso (cuanto más alto el nivel, más cuesta subir). <strong>Recorte</strong> ahorra dinero, pero si lo mantienes varios meses la instalación pierde nivel: peor desarrollo de jugadores (entrenamiento y cantera) o menos asistencia (estadio).
+        <% if (d.staff.financiero) { %> 
+          Tu Director Financiero ya ahorra un <strong><%= pct(d.staff.financiero.ahorro) %></strong> en estos costes.
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Deuda y fondos -->
+    <div class="tab-pane fade" id="t-deuda">
+      <div class="row g-3">
+        <div class="col-lg-4"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Deuda</h5>
+          <ul class="small">
+            <li>Pendiente: <strong><%= eur(d.deuda.importe) %></strong></li>
+            <li>Intereses: <%= eur(d.deuda.intereses) %>/mes (<%= d.deuda.tasa %> % anual)</li>
+            <li>Amortización obligatoria: <%= eur(d.deuda.amortizacion) %>/mes</li>
+          </ul>
+          <label class="form-label small">Amortización anticipada (máx. <%= eur(d.deuda.maxAmortizar) %>)</label>
+          <div class="input-group mb-2"><input type="number" min="0" class="form-control" id="amortizar" placeholder="Importe" <%= d.deuda.maxAmortizar > 0 ? '' : 'disabled' %>>
+            <button type="button" class="btn btn-outline-primary" <%= d.deuda.maxAmortizar > 0 ? '' : 'disabled' %>
+              data-accion-post
+              data-url="/economia/deuda/amortizar"
+              data-campo="importe"
+              data-origen="amortizar">Amortizar</button></div>
+          <div class="small text-secondary">Siempre se conserva en caja el equivalente a tres meses de gastos.</div>
+        </div></div></div>
+        <div class="col-lg-4"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Propiedad</h5>
+          <p class="small"><%= d.propiedad.descripcion %></p>
+          <% if (d.propiedad.tope > 0) { %>
+            <div class="small">Capital aportable esta temporada: <strong><%= eur(d.propiedad.disponible) %></strong> de <%= eur(d.propiedad.tope) %></div>
+            <div class="small">Paciencia de la propiedad: <strong><%= d.propiedad.paciencia %>/100</strong></div>
+            <div class="small text-secondary mt-1">Solo cubre pérdidas hasta dejar la caja en cero, nunca genera superávit, y cada aportación reduce su paciencia.</div>
+          <% } else { %><div class="small text-secondary">No habrá rescate si te quedas sin caja.</div><% } %>
+        </div></div></div>
+        <div class="col-lg-4"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Fichajes ⇄ Salarios</h5>
+          <% if (d.reparto) { %><div class="alert alert-info py-2 small"><i class="bi bi-person-check me-1"></i><strong>Tu Director Deportivo:</strong> <%= d.reparto.motivo %>
+            <% if (d.reparto.desde) { %> Sugiere mover <strong><%= eur(d.reparto.importe) %></strong> desde <%= d.reparto.desde === 'traspasos' ? 'fichajes a salarios' : 'salarios a fichajes' %>.<% } %></div><% } %>
+          <div class="mb-2"><select class="form-select form-select-sm" id="t-desde">
+            <option value="traspasos">De fichajes → a margen salarial (máx. <%= eur(d.transferencia.maxASalarios) %>)</option>
+            <option value="salarios">De margen salarial → a fichajes (máx. <%= eur(d.transferencia.maxACaja) %>)</option></select></div>
+          <div class="input-group mb-2"><input type="number" min="0" class="form-control form-control-sm" id="t-importe" placeholder="Importe">
+            <button type="button" class="btn btn-sm btn-outline-primary"
+              data-accion-post
+              data-url="/economia/transferir"
+              data-campo="importe"
+              data-origen="t-importe"
+              data-extra-select="t-desde">Transferir</button></div>
+          <div class="small text-secondary">Comisión: <strong><%= Math.round(d.transferencia.comision * 100) %> %</strong> en cada movimiento<%= d.staff.deportivo ? ' (reducida por tu Director Deportivo)' : '; un buen Director Deportivo la reduce' %>.
+            Convertir margen salarial en caja está limitado a <%= eur(d.transferencia.restanteReasignable) %> más esta temporada.</div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <!-- Masa salarial -->
+    <div class="tab-pane fade" id="t-masa">
+      <div class="row g-3">
+        <div class="col-lg-4"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Masa salarial</h5>
+          <div class="d-flex justify-content-between small"><span>Plantilla</span><span><%= eur(d.masa.jugadores) %>/año</span></div>
+          <div class="d-flex justify-content-between small"><span>Empleados</span><span><%= eur(d.masa.empleados) %>/año</span></div>
+          <div class="d-flex justify-content-between fw-semibold border-top mt-1 pt-1"><span>Total</span><span><%= eur(d.resumen.masaSalarial) %>/año</span></div>
+          <div class="d-flex justify-content-between small mt-2"><span>Margen salarial disponible</span><span><%= eur(d.resumen.margenSalarial) %></span></div>
+          <div class="small mt-2">Los sueldos absorben el <strong class="<%= d.masa.ratio > 80 ? 'text-danger' : d.masa.ratio > 65 ? 'text-warning' : '' %>"><%= d.masa.ratio %> %</strong> de tus ingresos mensuales.</div>
+        </div></div></div>
+        <div class="col-lg-8"><div class="card bg-body-tertiary h-100"><div class="card-body">
+          <h5>Compromisos futuros</h5>
+          <div class="small mb-1">Plazos de fichajes: <strong><%= eur(d.masa.totalPagos) %></strong> · Variables pendientes: <strong><%= eur(d.masa.totalVariables) %></strong></div>
+          <% if (d.masa.pagos.length || d.masa.variables.length) { %>
+          <div class="table-responsive"><table class="table table-sm small mb-0"><thead><tr><th>Concepto</th><th>A</th><th>Fecha</th><th class="text-end">Importe</th></tr></thead><tbody>
+            <% d.masa.pagos.forEach(p => { %><tr><td>Plazo de fichaje</td><td><%= p.club %></td><td><%= new Date(p.fecha).toLocaleDateString('es-ES') %></td><td class="text-end"><%= eur(p.importe) %></td></tr><% }) %>
+            <% d.masa.variables.forEach(x => { %><tr><td>Variable: <%= x.jugador %> (<%= x.umbral %> <%= x.tipo %>)</td><td><%= x.club %></td><td><%= new Date(x.fecha).toLocaleDateString('es-ES') %></td><td class="text-end"><%= eur(x.importe) %></td></tr><% }) %>
+          </tbody></table></div>
+          <% } else { %><div class="text-secondary small">No tienes pagos pendientes.</div><% } %>
+        </div></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/economia.js"></script>
+</body>
+</html>

@@ -1,5 +1,22 @@
 const mongoose = require('mongoose');
 
+// ----- Economía: contrato de patrocinio vigente -----
+const contratoPatrocinio = new mongoose.Schema({
+  id: String,
+  patrocinador: String,
+  ranura: { type: String, enum: ['principal', 'secundario'] },
+  perfil: { type: String, enum: ['seguro', 'objetivos', 'corto', 'largo'] },
+  fijoAnual: Number,
+  bonus: [{ _id: false, clave: { type: String, enum: ['liga', 'europa', 'permanencia', 'copa'] }, importe: Number }],
+  inicio: Date,
+  fin: Date
+}, { _id: false });
+const num = () => ({ type: Number, default: 0 });
+const lineasIngresos = () => ({ television: num(), patrocinio: num(), entradas: num(), merchandising: num(), premios: num(), inyeccion: num() });
+const lineasGastos = () => ({ sueldos: num(), mantenimiento: num(), operativos: num(), deuda: num(), amortizacion: num(), impuestos: num() });
+const nivelInfra = () => ({ type: Number, min: 0, max: 3, default: 1 });   // 0 recorte · 1 mínimo · 2 mejora · 3 intensiva
+const progreso = () => ({ type: Number, min: -100, max: 100, default: 0 });
+
 const clubSchema = new mongoose.Schema({
   partidaId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -63,9 +80,27 @@ const clubSchema = new mongoose.Schema({
     ultimoMes: { type: String, default: null },        // 'AAAA-MM' ya liquidado
     temporada: { type: Number, default: null },
     premioLiga: { type: String, default: null },        // último premio de liga cobrado (evita repetirlo)
+    bonusLiga: { type: String, default: null },         // último bonus de patrocinio de liga cobrado
+    modelo: { type: Number, default: 1 },               // 2 = modelo económico actual (economiaClub.js)
+    repRef: Number, divisionRef: Number,                // referencias para el crecimiento anual de ingresos
+    ocupacionRef: Number,                               // ocupación con precio "Equilibrado" al calibrar
     base: { television: Number, patrocinio: Number, entradas: Number, merchandising: Number },
-    ingresos: { television: Number, patrocinio: Number, entradas: Number, merchandising: Number, premios: Number },
-    gastos: { sueldos: Number, mantenimiento: Number, deuda: Number }
+    ingresos: lineasIngresos(),                         // acumulado de la temporada
+    gastos: lineasGastos(),
+    mes: { ingresos: lineasIngresos(), gastos: lineasGastos() },   // último mes liquidado
+
+    // Decisiones del presidente
+    tarifas: {
+      entradas: { type: Number, min: 1, max: 5, default: 3 },
+      merchandising: { type: Number, min: 1, max: 5, default: 3 },
+      cambio: { entradas: String, merchandising: String }          // 'AAAA-MM' del último cambio (enfriamiento)
+    },
+    inversion: { entrenamiento: nivelInfra(), cantera: nivelInfra(), estadio: nivelInfra() },
+    progresoInfra: { entrenamiento: progreso(), cantera: progreso(), estadio: progreso() },
+    patrocinio: { principal: { type: contratoPatrocinio, default: null }, secundario: { type: contratoPatrocinio, default: null } },
+    ofertasPatrocinio: { temporada: Number, lista: [mongoose.Schema.Types.Mixed] },
+    inyectado: { temporada: Number, importe: num() },  // capital aportado por la propiedad esta temporada
+    reasignado: { temporada: Number, importe: num() }  // dinero pasado de salarios a fichajes esta temporada
   },
 
   plantilla: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Jugador' }],
@@ -82,7 +117,8 @@ const clubSchema = new mongoose.Schema({
     ocupacionMedia: { type: Number, min: 0, max: 1, default: 0 },
     asistenciaMedia: { type: Number, default: 0 },
     abonados: { type: Number, default: 0 },
-    socios: { type: Number, default: 0 }
+    socios: { type: Number, default: 0 },
+    moral: { type: Number, min: 0, max: 100, default: 60 }   // ambiente del entorno
   },
   filosofiaFichajes: {
     type: String,

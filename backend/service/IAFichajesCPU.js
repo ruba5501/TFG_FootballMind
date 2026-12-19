@@ -21,7 +21,7 @@ class IAFichajesCPU {
         const dia = fecha.getDate();
 
         // 0. Liquidación mensual. ANTES del contexto, para que el mercado vea la caja ya actualizada
-        await this.sinBloquear('finanzas', () => finanzas.procesarMes(idPartida, fecha));
+        await this.sinBloquear('finanzas', () => finanzas.procesarMes(idPartida, fecha, str(clubUsuarioId)));
         await this.sinBloquear('premios de liga', () => finanzas.premiarLigas(idPartida));
         const ctx = await crearContexto(idPartida, fecha, clubUsuarioId);
 
