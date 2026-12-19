@@ -1,50 +1,116 @@
 <%- include('partials/head', {title: 'Crear Partida - Atributos'}) %>
 <link rel="stylesheet" href="/css/styles.css">
 
-<div class="container mt-5">
+<style>
+  .pers-card { cursor: pointer; transition: border-color .15s, box-shadow .15s; border-width: 2px; }
+  .btn-check:checked + .pers-card { border-color: var(--bs-primary); box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .2); background: rgba(13, 110, 253, .04); }
+  .btn-check:focus-visible + .pers-card { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+</style>
+
+<div class="container mt-5 mb-5">
     <div class="row justify-content-center">
         <div class="col-12 col-xl-10">
-            
+
             <div class="card shadow card-crear-partida">
                 <div class="card-header bg-primary text-white text-center py-3">
-                    <h2 class="h4 mb-0">Perfil del Entrenador</h2>
+                    <h2 class="h4 mb-0">Perfil del Entrenador · Habilidades y carácter</h2>
                 </div>
-                
+
                 <div class="card-body p-4">
-                    <% if(error) { %>
+                    <% if (error) { %>
                         <div class="alert alert-danger"><%= error %></div>
                     <% } %>
 
+                    <% const v = valores || {}; %>
+
+                    <!-- Resumen de trayectoria -->
                     <div class="text-center mb-4">
-                        <p class="text-muted mb-1">Distribuye tus 450 puntos de habilidad.</p>
-                        <div class="h5">
-                            Puntos restantes: 
-                            <span id="puntosRestantes" class="badge bg-dark p-2">450</span>
+                        <div class="mb-2">
+                            <span class="badge bg-dark fs-6"><%= trasfondo.nombre %></span>
+                            <span class="badge bg-secondary fs-6">Licencia <%= trasfondo.licencia %></span>
+                            <span class="badge bg-primary fs-6">Reputación <%= trasfondo.reputacion %></span>
+                        </div>
+                        <p class="text-muted mb-1">Distribuye tus <strong><%= trasfondo.puntos %></strong> puntos de habilidad (cada atributo entre <%= attrMin %> y <%= attrMax %>).</p>
+                        <div class="h5" id="panelPuntos"
+                             data-total="<%= trasfondo.puntos %>" data-min="<%= attrMin %>" data-max="<%= attrMax %>">
+                            Puntos restantes:
+                            <span id="puntosRestantes" class="badge bg-dark p-2"><%= trasfondo.puntos %></span>
                         </div>
                     </div>
 
                     <form method="POST" action="/crearPartida/step3" id="formAtributos">
+
+                        <!-- 1. Atributos -->
+                        <h3 class="h5 border-bottom pb-2 mb-3">Habilidades</h3>
                         <div class="row g-3">
-                            <% Object.keys(atributosDefault).forEach(a => { %>
+                            <% atributos.forEach(a => { %>
+                                <% const val = v[a.key] != null ? v[a.key] : attrMin; %>
                                 <div class="col-12 col-md-6 col-lg-4">
-                                    <div class="p-3 border rounded bg-light h-100 d-flex flex-column justify-content-between">
-                                        <label class="form-label fw-bold d-flex justify-content-between mb-2">
-                                            <span class="small text-uppercase"><%= a %></span>
-                                            <span class="text-primary value-indicator"><%= atributosDefault[a] %></span>
+                                    <div class="p-3 border rounded bg-light h-100 d-flex flex-column justify-content-between" data-atributo="<%= a.key %>">
+                                        <label class="form-label fw-bold d-flex justify-content-between mb-1">
+                                            <span class="small text-uppercase"><%= a.label %></span>
+                                            <span class="text-primary value-indicator"><%= val %></span>
                                         </label>
-                                        
-                                        <input type="range" class="form-range atributo-slider" 
-                                               min="0" max="100" 
-                                               value="<%= atributosDefault[a] %>">
-                                        
+                                        <div class="small text-muted mb-2"><%= a.efecto %></div>
+
+                                        <input type="range" class="form-range atributo-slider"
+                                               min="<%= attrMin %>" max="<%= attrMax %>"
+                                               value="<%= val %>" aria-label="<%= a.label %>">
+
                                         <div class="input-group input-group-sm mt-2">
                                             <span class="input-group-text bg-white">Nivel</span>
-                                            <input type="number" class="form-control atributo-input text-center" 
-                                                   name="<%= a %>" 
-                                                   min="0" max="100" 
-                                                   value="<%= atributosDefault[a] %>">
+                                            <input type="number" class="form-control atributo-input text-center"
+                                                   name="<%= a.key %>"
+                                                   min="<%= attrMin %>" max="<%= attrMax %>"
+                                                   value="<%= val %>">
                                         </div>
                                     </div>
+                                </div>
+                            <% }) %>
+                        </div>
+
+                        <!-- 2. Filosofía táctica -->
+                        <h3 class="h5 border-bottom pb-2 mt-5 mb-3">Filosofía táctica</h3>
+                        <p class="small text-muted">Será tu estilo preferido y también la táctica inicial de tu club. Fuera de tu estilo te resentirás según tu adaptabilidad táctica.</p>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-bold" for="estiloJuego">Estilo de juego</label>
+                                <select class="form-select" id="estiloJuego" name="estiloJuego" required>
+                                    <% estilos.forEach(e => { %>
+                                        <option value="<%= e %>" <%= (v.estiloJuego || 'ESTÁNDAR') === e ? 'selected' : '' %>><%= e %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-bold" for="mentalidad">Mentalidad</label>
+                                <select class="form-select" id="mentalidad" name="mentalidad" required>
+                                    <% mentalidades.forEach(m => { %>
+                                        <option value="<%= m %>" <%= (v.mentalidad || 'EQUILIBRADA') === m ? 'selected' : '' %>><%= m.replace(/_/g, ' ') %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 3. Carácter -->
+                        <h3 class="h5 border-bottom pb-2 mt-5 mb-3">Carácter</h3>
+                        <div class="row g-3">
+                            <% personalidades.forEach(p => { %>
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <input type="radio" class="btn-check" name="personalidad" id="pers-<%= p.id %>" value="<%= p.id %>" autocomplete="off"
+                                           <%= (v.personalidad || 'EQUILIBRADO') === p.id ? 'checked' : '' %> required>
+                                    <label class="card pers-card h-100 p-3 w-100" for="pers-<%= p.id %>">
+                                        <div class="fw-bold mb-1"><%= p.nombre %></div>
+                                        <p class="small text-muted mb-2"><%= p.descripcion %></p>
+                                        <% etiquetasPersonalidad.forEach(([k, label]) => { %>
+                                            <div class="d-flex align-items-center gap-2 small">
+                                                <span class="flex-shrink-0" style="width:7.5rem"><%= label %></span>
+                                                <div class="progress flex-grow-1" style="height:5px" role="progressbar" aria-valuenow="<%= p.valores[k] %>" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar" style="width:<%= p.valores[k] %>%"></div>
+                                                </div>
+                                                <span class="text-muted" style="width:1.6rem; text-align:right"><%= p.valores[k] %></span>
+                                            </div>
+                                        <% }) %>
+                                    </label>
                                 </div>
                             <% }) %>
                         </div>

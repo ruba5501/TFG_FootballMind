@@ -1,21 +1,29 @@
 <%- include('partials/head', {title: 'Crear Partida - Perfil'}) %>
 
-<div class="container mt-5">
+<style>
+  .trasfondo-card { cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; border-width: 2px; }
+  .trasfondo-card:hover { transform: translateY(-2px); }
+  .btn-check:checked + .trasfondo-card { border-color: var(--bs-primary); box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .2); background: rgba(13, 110, 253, .04); }
+  .btn-check:focus-visible + .trasfondo-card { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+  .trasfondo-card ul { padding-left: 1.1rem; }
+</style>
+
+<div class="container mt-5 mb-5">
   <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-      
+    <div class="col-12 col-xl-9">
+
       <div class="card shadow-sm">
         <div class="card-header bg-primary text-white text-center py-3">
-          <h1 class="h4 mb-0">Perfil del Entrenador</h1>
+          <h1 class="h4 mb-0">Perfil del Entrenador · Identidad y trayectoria</h1>
         </div>
-        
+
         <div class="card-body p-4">
-          <% if(error) { %>
+          <% if (error) { %>
             <div class="alert alert-danger text-center"><%= error %></div>
           <% } %>
 
-          <form method="POST" action="/crearPartida/step1">
-            
+          <form method="POST" action="/crearPartida/step1" id="formPerfil">
+
             <div class="mb-3">
               <label class="form-label fw-bold">Nombre de la partida</label>
               <input type="text" class="form-control" name="nombrePartida" placeholder="Ej: Mi Carrera 2025" value="<%= datos.nombrePartida || '' %>" required>
@@ -36,37 +44,84 @@
               <div class="col-4">
                 <div class="mb-3">
                   <label class="form-label fw-bold">Edad</label>
-                  <input type="number" class="form-control" name="edad" placeholder="Tu edad" value="<%= datos.edad || '' %>" min="18" max="80" required>
+                  <input type="number" class="form-control" id="edad" name="edad" placeholder="Tu edad" value="<%= datos.edad || '' %>" min="18" max="80" required>
                 </div>
               </div>
-              
+
               <div class="col-8">
                 <div class="mb-3">
                   <label class="form-label fw-bold">Nacionalidad</label>
-                  <select class="form-select" name="nacionalidad" required>
-                    <option value="" disabled selected>Selecciona...</option>
-                    <% const paises = [{n:"Alemania"}, {n:"Argentina"}, {n:"España"}, {n:"Francia"}, {n:"Inglaterra"}, {n:"Italia"}, {n:"Portugal"}, {n:"Uruguay"}, {n:"Brasil"}, {n:"México"}]; // ... (resto de países) %>
-                    <% paises.forEach(p => { %>
-                      <option value="<%= p.n %>" <%= datos.nacionalidad === p.n ? 'selected' : '' %>>
-                        <%= p.n %>
-                      </option>
+                  <select class="form-select" id="nacionalidad" name="nacionalidad" required>
+                    <option value="" disabled <%= datos.nacionalidad ? '' : 'selected' %>>Selecciona...</option>
+                    <% nacionalidades.forEach(p => { %>
+                      <option value="<%= p.n %>" data-idioma="<%= p.idioma %>" <%= datos.nacionalidad === p.n ? 'selected' : '' %>><%= p.n %></option>
                     <% }) %>
                   </select>
                 </div>
               </div>
             </div>
 
+            <!-- Idiomas -->
+            <div class="mb-2">
+              <label class="form-label fw-bold mb-1">Idiomas</label>
+              <div class="small text-muted mb-2">
+                Lengua materna: <span id="idiomaNativo" class="badge bg-secondary">según tu nacionalidad</span>.
+                Añade hasta <%= maxIdiomas %> idiomas más: facilitan la adaptación de los fichajes extranjeros y las ofertas de otras ligas.
+              </div>
+              <div class="d-flex flex-wrap gap-2" id="grupoIdiomas" data-max="<%= maxIdiomas %>">
+                <% const marcados = datos.idiomasExtra || []; %>
+                <% idiomasDisponibles.forEach((i, idx) => { %>
+                  <input type="checkbox" class="btn-check idioma-check" id="idioma-<%= idx %>" name="idiomas" value="<%= i %>" autocomplete="off" <%= marcados.includes(i) ? 'checked' : '' %>>
+                  <label class="btn btn-outline-primary btn-sm" for="idioma-<%= idx %>"><%= i %></label>
+                <% }) %>
+              </div>
+            </div>
+
             <hr class="my-4">
 
-            <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top flex-wrap gap-2">
-                <a href="/opcionPartida" class="btn btn-outline-danger btn-lg px-4" 
-                  onclick="return confirm('¿Estás seguro de que deseas cancelar la creación de la partida?')">
-                    Cancelar
-                </a>
+            <!-- Trayectoria -->
+            <div class="mb-2">
+              <label class="form-label fw-bold mb-1">Trayectoria</label>
+              <div class="small text-muted mb-3">Define tu reputación inicial, tu licencia y cuántos puntos de habilidad podrás repartir en el siguiente paso.</div>
+              <div id="avisoEdad" class="alert alert-warning py-2 small d-none"></div>
 
-                <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm">
-                    Continuar a elección de equipo
-                </button>
+              <div class="row g-3">
+                <% trasfondos.forEach(t => { %>
+                  <div class="col-12 col-md-6">
+                    <input type="radio" class="btn-check trasfondo-radio" name="trasfondo" id="tf-<%= t.id %>" value="<%= t.id %>"
+                           data-min-edad="<%= t.edadMinima %>" data-nombre="<%= t.nombre %>" autocomplete="off"
+                           <%= datos.trasfondo === t.id ? 'checked' : '' %> required>
+                    <label class="card trasfondo-card h-100 p-3 w-100" for="tf-<%= t.id %>">
+                      <div class="fw-bold"><%= t.nombre %></div>
+                      <div class="text-muted fst-italic small mb-2"><%= t.lema %></div>
+                      <div class="mb-2">
+                        <span class="badge bg-dark">Licencia <%= t.licencia %></span>
+                        <span class="badge bg-primary">Reputación <%= t.reputacion %></span>
+                        <span class="badge bg-success"><%= t.puntos %> pts</span>
+                        <span class="badge bg-light text-dark border">Desde <%= t.edadMinima %> años</span>
+                      </div>
+                      <p class="small mb-2"><%= t.descripcion %></p>
+                      <ul class="small mb-0 text-success">
+                        <% t.pros.forEach(x => { %><li><%= x %></li><% }) %>
+                      </ul>
+                      <ul class="small mb-0 text-danger">
+                        <% t.contras.forEach(x => { %><li><%= x %></li><% }) %>
+                      </ul>
+                    </label>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top flex-wrap gap-2">
+              <a href="/opcionPartida" class="btn btn-outline-danger btn-lg px-4"
+                 onclick="return confirm('¿Estás seguro de que deseas cancelar la creación de la partida?')">
+                Cancelar
+              </a>
+
+              <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm">
+                Continuar a elección de equipo
+              </button>
             </div>
           </form>
         </div>
@@ -74,3 +129,5 @@
     </div>
   </div>
 </div>
+
+<script defer src="/js/logicaPerfil.js"></script>

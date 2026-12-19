@@ -41,6 +41,7 @@ const { gestionarSalidas } = require('../service/operacionSalida');
 const { premiarCampeon } = require('../service/finanzas');
 const {procesarStaffIA} = require('../service/iaStaff')
 const finanzas = require('../service/finanzas')
+const { opcionesStep1, opcionesStep3, validarStep1, validarStep3, construirEntrenadorUsuario } = require('../service/entrenadorUsuario');
 
 
 const ligasJson = require('../../base_datos/ligas.json');
@@ -130,32 +131,26 @@ partidaRouter.get('/crearPartida', requireLogin, (req, res) => {
 // Paso 1
 partidaRouter.get('/crearPartida/step1', requireLogin, (req, res) => {
   if (req.query.reset === 'true') {
-      req.session.crearPartida = {}; 
+    req.session.crearPartida = {};
   }
   const datos = req.session.crearPartida || {};
-  res.render('crearPartidaStep1', { datos, error: null });
+  res.render('crearPartidaStep1', { datos, error: null, ...opcionesStep1() });
 });
 
 partidaRouter.post('/crearPartida/step1', requireLogin, (req, res) => {
-  const { nombrePartida, nombreEntrenador, apellidoEntrenador, edad, nacionalidad } = req.body;
+  const { error, datos } = validarStep1(req.body);
 
-  if (!nombrePartida || !nombreEntrenador || !apellidoEntrenador) {
+  if (error) {
     return res.render('crearPartidaStep1', {
-      datos: req.body,
-      error: "Debes rellenar todos los campos obligatorios."
+      datos: { ...req.body, idiomasExtra: [].concat(req.body.idiomas || []) },
+      error,
+      ...opcionesStep1()
     });
   }
 
-  req.session.crearPartida = {
-    nombrePartida,
-    nombreEntrenador,
-    apellidoEntrenador,
-    edad,
-    nacionalidad
-  };
-
+  req.session.crearPartida = datos;
   req.session.save((err) => {
-    if (err) return res.status(500).send("Error en sesión");
+    if (err) return res.status(500).send('Error en sesión');
     res.redirect('/crearPartida/step2');
   });
 });
@@ -205,18 +200,27 @@ partidaRouter.post('/crearPartida/step2', requireLogin, async (req, res) => {
 
 // Paso 3
 partidaRouter.get('/crearPartida/step3', requireLogin, (req, res) => {
-  if (!req.session.crearPartida?.clubSeleccionado)
-    return res.redirect('/crearPartida/step1');
+  const datos = req.session.crearPartida;
+  if (!datos?.clubSeleccionado || !datos.trasfondo) return res.redirect('/crearPartida/step1');
 
   res.render('crearPartidaStep3', {
-    datos: req.session.crearPartida,
+    datos,
     error: null,
-    atributosDefault
+    valores: { ...(datos.atributos || {}), estiloJuego: datos.estiloJuego, mentalidad: datos.mentalidad, personalidad: datos.personalidadId },
+    ...opcionesStep3(datos)
   });
 });
 
 partidaRouter.post('/crearPartida/step3', requireLogin, (req, res) => {
-  req.session.crearPartida.atributos = req.body;
+  const datos = req.session.crearPartida;
+  if (!datos?.clubSeleccionado || !datos.trasfondo) return res.redirect('/crearPartida/step1');
+
+  const { error, datos: nuevos } = validarStep3(req.body, datos);
+  if (error) {
+    return res.render('crearPartidaStep3', { datos, error, valores: req.body, ...opcionesStep3(datos) });
+  }
+
+  Object.assign(req.session.crearPartida, nuevos);
   req.session.save(() => {
     res.redirect('/crearPartida/final');
   });
@@ -226,39 +230,26 @@ partidaRouter.post('/crearPartida/step3', requireLogin, (req, res) => {
 partidaRouter.get('/crearPartida/final', requireLogin, async (req, res) => {
   const datos = req.session.crearPartida;
 
-  if (!datos) return res.redirect('/crearPartida/step1');
+  if (!datos || !datos.atributos || !datos.trasfondo || !datos.clubSeleccionado) return res.redirect('/crearPartida/step1');
 
   try {
-    const atributosCompletos = {
-      nivelFisico: Number(datos.atributos.nivelFisico),
-      nivelTecnico: Number(datos.atributos.nivelTecnico),
-      nivelTactico: Number(datos.atributos.nivelTactico),
-      nivelPortero: Number(datos.atributos.nivelPortero),
-      nivelPsicologico: 40,
-      nivelMedico: 10,
-      nivelRecuperacion: 10,
-      nivelPrevencionLesiones: 10,
-      nivelDeteccion: 20,
-      nivelCantera: Number(datos.atributos.nivelCantera),
-      motivacion: Number(datos.atributos.motivacion),
-      desarrolloJovenes: Number(datos.atributos.desarrolloJovenes),
-      reputacion: Number(datos.atributos.reputacion),
-      experiencia: Number(datos.atributos.experiencia),
-      estiloJuego: 'ESTÁNDAR',
-      mentalidad: 'EQUILIBRADA'
-    };
     const partidaId = new mongoose.Types.ObjectId();
     const entrenadorId = new mongoose.Types.ObjectId();
 
-    const estadios = await cargarEstadios(partidaId, datos.nombrePartida); 
+    const estadios = await cargarEstadios(partidaId, datos.nombrePartida);
     const competiciones = await cargarCompeticiones(partidaId, datos.nombrePartida);
     const clubes = await cargarClubes(partidaId, estadios, competiciones, datos.nombrePartida);
 
     const clubJugador = clubes.find(c => c.nombre === datos.clubSeleccionado);
-    const salarioUsuario = calcularSalarioEmpleado(
-        { tipo: 'entrenadorPrincipal', atributos: atributosCompletos }, 
-        clubJugador.reputacion
-    );
+    if (!clubJugador) throw new Error(`Club no encontrado: ${datos.clubSeleccionado}`);
+
+    const fechaFinContrato = new Date(2026, 5, 30, 23, 59, 59);
+    // Referencia para calcular la fecha de nacimiento: inicio de la temporada (1 jul del año anterior al fin de contrato).
+    // Si Partida guarda su fecha de inicio real, úsala aquí.
+    const fechaInicioPartida = new Date(fechaFinContrato.getFullYear() - 1, 6, 1);
+
+    // Ficha + atributos legacy + personalidad + carrera + licencia + reputación + idiomas + salario
+    const perfilEntrenador = construirEntrenadorUsuario(datos, { club: clubJugador, fechaReferencia: fechaInicioPartida });
 
     const nuevaPartida = await partidaDAO.crearPartida(
       req.session.user._id,
@@ -267,27 +258,32 @@ partidaRouter.get('/crearPartida/final', requireLogin, async (req, res) => {
       entrenadorId,
       partidaId
     );
-    
-    const fechaFinContrato = new Date(2026, 5, 30, 23, 59, 59);
 
     const entrenador = await empleadoDAO.crearEmpleado({
       _id: entrenadorId,
-      partidaId: partidaId,
-      nombre: `${datos.nombreEntrenador} ${datos.apellidoEntrenador}`,
-      edad: datos.edad,
-      nacionalidad: datos.nacionalidad,
-      bandera: `${datos.nacionalidad}.png`,
-      tipo: 'entrenadorPrincipal',
+      partidaId,
+      ...perfilEntrenador,
       clubActual: clubJugador._id,
-      atributos: atributosCompletos,
-      salario: salarioUsuario, 
       estado: 'libre',
-      finContrato: fechaFinContrato,
+      finContrato: fechaFinContrato
     });
 
     await cargarJugadores.generarJugadoresNuevaPartida(partidaId, clubes, datos.nombrePartida, clubJugador._id);
     await generarEmpleadosNuevaPartida(partidaId, clubes, datos.nombrePartida, clubJugador._id);
-    req.setTimeout(0)
+
+    // Táctica inicial del club = filosofía elegida por el entrenador (así no hay penalización de "cambio de estilo" el día 1)
+    await PlanEntrenamiento.updateOne(
+      { partidaId, clubId: clubJugador._id },
+      { $set: { estiloJuego: datos.estiloJuego, mentalidad: datos.mentalidad }, $setOnInsert: { intensidad: 'media' } },
+      { upsert: true }
+    );
+    // Si tu Club guarda también estilo/mentalidad en `tactica`, se actualiza aquí (si el schema no los define, Mongoose los ignora)
+    await Club.updateOne(
+      { _id: clubJugador._id },
+      { $set: { 'tactica.estiloJuego': datos.estiloJuego, 'tactica.mentalidad': datos.mentalidad } }
+    );
+
+    req.setTimeout(0);
     await generarCalendarioTemporada(partidaId, {
       models: { Partida, Competicion, Club, Partido },
       ligasJson
@@ -297,18 +293,18 @@ partidaRouter.get('/crearPartida/final', requireLogin, async (req, res) => {
     req.session.clubId = clubJugador._id.toString();
     req.session.crearPartida = null;
 
-    res.render('crearPartidaFinal', { 
+    res.render('crearPartidaFinal', {
       datos: {
         id: partidaId,
         nombrePartida: datos.nombrePartida,
         nombreEntrenador: entrenador.nombre,
-        clubNombre: clubJugador ? clubJugador.nombre : 'Desconocido'
+        clubNombre: clubJugador.nombre
       }
     });
   } catch (err) {
     console.error(err);
     if (err.informe?.errores) {
-        console.error('Detalle errores temporada:', JSON.stringify(err.informe.errores, null, 2));
+      console.error('Detalle errores temporada:', JSON.stringify(err.informe.errores, null, 2));
     }
     res.status(500).send('Error al crear la partida');
   }
