@@ -47,6 +47,19 @@ const empleadoSchema = new mongoose.Schema({
   // Incluye calidad, experiencia, perfil/etiqueta y, según rol: estiloPreferido, filosofia, regionEspecialidad, paisesConocidos...
   ficha: { type: mongoose.Schema.Types.Mixed, default: {} },
 
+  // ----- MEJORA DEL ENTRENADOR DEL USUARIO (puntos que se ganan al cerrar cada temporada; ver service/mejoraEntrenador.js) -----
+  puntosMejora: { type: Number, min: 0, default: 0 },
+  historialMejoras: [{
+    _id: false,
+    anio: { type: Number, required: true },
+    puntos: { type: Number, default: 0 },
+    motivo: { type: String, default: '' },
+    posicion: { type: Number, default: null },
+    posicionEsperada: { type: Number, default: null },
+    campeon: { type: Boolean, default: false },
+    fecha: { type: Date, default: Date.now }
+  }],
+
   // ----- LEGACY (derivado de `ficha`; mantenido para no romper el resto del juego. Elimínalo cuando migres) -----
   atributos: {
     nivelFisico: { type: Number, min: 0, max: 100, default: 0 },

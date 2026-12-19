@@ -1,0 +1,175 @@
+<%#
+  Plan de desarrollo individual + atributos del jugador.
+  Uso en views/entrenamiento.ejs: include('partials/planesIndividuales', { plantilla, planes, etiquetas, ajustesPlanes })
+  Variables: plantilla (jugadores lean), planes (catalogoPublico()), etiquetas (ETIQUETAS), ajustesPlanes (AJUSTES)
+%>
+<%
+  const CATEGORIAS = { habilidad: 'Habilidad', tiro: 'Tiro', pase: 'Pase', defensa: 'Defensa', fisico: 'Físico', mental: 'Mental', portero: 'Portero' };
+  const POSICIONES = ['POR', 'LD', 'LI', 'DFC', 'CAD', 'CAI', 'MCD', 'MC', 'MCO', 'MD', 'MI', 'ED', 'EI', 'DC', 'SD'];
+  const FAM = ajustesPlanes.familiaridad;
+  const color = function (v) { return v > 80 ? 'text-success' : (v > 60 ? 'text-warning' : 'text-danger'); };
+%>
+<style>
+  #planes-individuales .attr-plan { background: rgba(13, 110, 253, .22); border-left: 3px solid #0d6efd; padding-left: .4rem; }
+</style>
+
+<div class="card mt-4" id="planes-individuales" data-fam-max="<%= FAM.max %>">
+  <div class="card-header">
+    <h5 class="mb-0">Planes de desarrollo individual</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-3">
+      La sesión del equipo y tu cuerpo técnico deciden <strong>cuánta</strong> experiencia gana cada jugador.
+      El plan individual decide <strong>qué</strong> atributos mejoran: aproximadamente el
+      <%= Math.round(ajustesPlanes.pesoEnfoque * 100) %>% de las mejoras irán a los atributos del plan
+      (cuando la sesión entrene un área que los incluya) y el resto se reparte como siempre.
+      También puedes elegir un plan de <strong>otra posición</strong>: al principio sus atributos mejoran más despacio
+      (<%= Math.round(ajustesPlanes.fueraDePosicion.factorEnfoque * 100) %>% del ritmo) y se acercan al ritmo normal conforme
+      el jugador domina la posición. Entrenar esa posición sube su familiaridad y, al llegar a
+      <%= ajustesPlanes.familiaridad.max %>/<%= ajustesPlanes.familiaridad.max %>, pasa a ser posición secundaria.
+      Con <em>Equilibrado</em> no cambia nada. Despliega un jugador para ver sus atributos.
+    </p>
+
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th style="width:2.5rem"></th>
+            <th style="width:3rem">#</th>
+            <th>Jugador</th>
+            <th style="width:4.5rem">Pos.</th>
+            <th style="width:3.5rem" title="Media actual">Media</th>
+            <th style="width:3.5rem" title="Potencial">Pot.</th>
+            <th style="width:19rem">Plan</th>
+            <th>Atributos que potencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% plantilla.forEach(function (j) {
+               const actual = (j.entrenamiento && j.entrenamiento.enfoqueRol) || 'EQUILIBRADO';
+               const posActual = (j.entrenamiento && j.entrenamiento.posicionObjetivo) || '';
+               const mapa = j.familiaridadPosiciones || {};
+               const famJ = {};
+               POSICIONES.forEach(function (p) { famJ[p] = mapa[p] != null ? mapa[p] : (p === j.posicionPrincipal ? FAM.max : FAM.min); });
+               const propias = [j.posicionPrincipal].concat(j.posicionesSecundarias || []);
+               const dominada = function (p) { return propias.includes(p) || famJ[p] >= FAM.umbralDominada; };
+               const esPortero = j.posicionPrincipal === 'POR';
+               const asignables = planes.filter(function (p) { return (p.linea === 'porteros') === esPortero; });
+               const enPosicion = asignables.filter(function (p) { return p.posiciones.some(dominada); });
+               const otras = asignables.filter(function (p) { return !p.posiciones.some(dominada); });
+               const idActual = asignables.some(function (p) { return p.id === actual; }) ? actual : 'EQUILIBRADO';
+               const pm = j.piernaMala || 0;
+               const trabajaPm = !!(j.entrenamiento && j.entrenamiento.trabajarPiernaMala);
+               const media = j.valoracion || 0, pot = j.potencial || 0;
+          %>
+            <tr data-jugador="<%= j._id %>" data-fam="<%= JSON.stringify(famJ) %>">
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1"
+                        data-bs-toggle="collapse" data-bs-target="#attr-<%= j._id %>"
+                        aria-expanded="false" aria-controls="attr-<%= j._id %>" title="Ver atributos">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+              </td>
+              <td class="text-muted"><%= j.dorsal || '' %></td>
+              <td><%= j.nombre %></td>
+              <td><span class="badge bg-secondary"><%= j.posicionPrincipal %></span></td>
+              <td class="fw-bold <%= color(media) %>"><%= media %></td>
+              <td class="fw-bold <%= pot ? color(pot) : 'text-muted' %>"><%= pot || '—' %></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <select class="form-select form-select-sm js-enfoque"
+                          data-id="<%= j._id %>" data-actual="<%= idActual %>"
+                          aria-label="Plan de desarrollo de <%= j.nombre %>">
+                    <option value="EQUILIBRADO" <%= idActual === 'EQUILIBRADO' ? 'selected' : '' %>>Equilibrado (sin enfoque)</option>
+                    <% if (enPosicion.length) { %>
+                      <optgroup label="Tu posición">
+                        <% enPosicion.forEach(function (p) { %>
+                          <option value="<%= p.id %>" <%= idActual === p.id ? 'selected' : '' %>><%= p.nombre %></option>
+                        <% }) %>
+                      </optgroup>
+                    <% } %>
+                    <% if (otras.length) { %>
+                      <optgroup label="Otras posiciones (progreso más lento)">
+                        <% otras.forEach(function (p) { %>
+                          <option value="<%= p.id %>" data-fuera="1" <%= idActual === p.id ? 'selected' : '' %>><%= p.nombre %></option>
+                        <% }) %>
+                      </optgroup>
+                    <% } %>
+                  </select>
+                  <span class="js-estado small" role="status" aria-live="polite"></span>
+                </div>
+                <select class="form-select form-select-sm mt-1 js-posicion <%= idActual === 'EQUILIBRADO' ? 'd-none' : '' %>"
+                        data-actual="<%= posActual %>" aria-label="Posición a entrenar de <%= j.nombre %>"></select>
+                <div class="js-aviso small text-warning mt-1"></div>
+              </td>
+              <td class="js-atributos"></td>
+            </tr>
+            <tr>
+              <td colspan="8" class="p-0 border-0">
+                <div class="collapse" id="attr-<%= j._id %>">
+                  <div class="bg-dark text-white rounded p-3 my-2 border">
+                    <div class="d-flex gap-4 mb-3">
+                      <div>
+                        <span class="small text-white-50 me-1">Media</span>
+                        <span class="fs-5 fw-bold <%= color(media) %>"><%= media %></span>
+                      </div>
+                      <div>
+                        <span class="small text-white-50 me-1">Potencial</span>
+                        <span class="fs-5 fw-bold <%= pot ? color(pot) : 'text-muted' %>"><%= pot || '—' %></span>
+                      </div>
+                    </div>
+
+                    <div class="row row-cols-2 row-cols-lg-3 g-3">
+                      <% Object.keys(CATEGORIAS).forEach(function (cat) {
+                           const entradas = Object.entries((j.atributos && j.atributos[cat]) || {}).filter(function (e) { return e[1] > 0; });
+                           if (!entradas.length) return; %>
+                        <div class="col">
+                          <h6 class="text-uppercase fw-bold text-primary small"><%= CATEGORIAS[cat] %></h6>
+                          <ul class="list-unstyled small mb-0">
+                            <% entradas.forEach(function (e) {
+                                 const ruta = cat + '.' + e[0], valor = e[1]; %>
+                              <li class="d-flex justify-content-between border-bottom py-1" data-ruta="<%= ruta %>">
+                                <span><%= etiquetas[ruta] || e[0] %></span>
+                                <span class="fw-bold <%= color(valor) %>"><%= valor %></span>
+                              </li>
+                            <% }) %>
+                          </ul>
+                        </div>
+                      <% }) %>
+                    </div>
+
+                    <div class="small text-white-50 mt-2">
+                      <span class="d-inline-block attr-plan px-2">Resaltado</span> = atributos que potencia el plan elegido.
+                    </div>
+
+                    <div class="d-flex align-items-center flex-wrap gap-3 mt-3 pt-2 border-top">
+                      <span class="small">Pierna mala:</span>
+                      <span class="text-warning">
+                        <% for (let i = 1; i <= 5; i++) { %>
+                          <i class="bi <%= i <= pm ? 'bi-star-fill' : 'bi-star text-secondary opacity-25' %>"></i>
+                        <% } %>
+                        <span class="text-white small ms-1">(<%= pm %>/5)</span>
+                      </span>
+                      <div class="form-check form-switch mb-0 ms-md-auto">
+                        <input class="form-check-input js-pierna" type="checkbox" role="switch" id="pm-<%= j._id %>"
+                               data-id="<%= j._id %>" <%= trabajaPm ? 'checked' : '' %> <%= pm >= 5 ? 'disabled' : '' %>>
+                        <label class="form-check-label small" for="pm-<%= j._id %>">
+                          Trabajar pierna mala
+                          <span class="text-white-50">(<%= Math.round(ajustesPlanes.probPiernaMala * 100) %>% de sus mejoras técnicas)</span>
+                        </label>
+                      </div>
+                      <span class="js-estado-pm small" role="status" aria-live="polite"></span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script id="planes-data" type="application/json"><%- JSON.stringify(planes).replace(/</g, '\\u003c') %></script>
+<script src="/js/planesIndividuales.js" defer></script>

@@ -1,0 +1,279 @@
+<%
+  // Variables: panel, modoRescate, flash, pestana, user
+  const eur = n => Math.round(n || 0).toLocaleString('es-ES') + ' €';
+  const fch = d => d ? new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+  const anios = n => n + (n === 1 ? ' año' : ' años');
+  const probClase = { 'Alta': 'success', 'Media': 'primary', 'Baja': 'warning', 'Muy baja': 'secondary' };
+  const conf = panel.confianza, d = conf.desglose;
+  const club = panel.club, rescate = panel.despidoPendiente;
+  const ligas = [...new Set(panel.vacantes.map(v => v.ligaNombre).filter(Boolean))].sort();
+  const mono = nombre => (nombre || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+%>
+  <%- include('partials/head', { title: 'Lista de vacantes' }) %>
+<style>
+  /* Todo va acotado a .carrera para no pisar tu styles.css */
+  .carrera { --campo: #1f6f43; --campo-oscuro: #17523a; --palco: #20324a; --alerta: #a8322a; --ambar: #b7791f; --raya: var(--bs-border-color); }
+  .carrera h1, .carrera h2, .carrera h3, .carrera .valor, .carrera .monograma { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
+  .carrera .btn-success { --bs-btn-bg: var(--campo); --bs-btn-border-color: var(--campo); --bs-btn-hover-bg: var(--campo-oscuro); --bs-btn-hover-border-color: var(--campo-oscuro); --bs-btn-active-bg: var(--campo-oscuro); }
+  .carrera .btn-primary { --bs-btn-bg: var(--palco); --bs-btn-border-color: var(--palco); --bs-btn-hover-bg: #172536; --bs-btn-hover-border-color: #172536; }
+  .carrera .panel { background: var(--bs-body-bg); border: 1px solid var(--raya); border-radius: 4px; }
+  .carrera .escudo { width: 44px; height: 44px; object-fit: contain; flex: none; }
+  .carrera .monograma { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--palco); color: #fff; display: grid; place-items: center; font-size: .95rem; }
+  /* Medidor: una franja de césped con la línea de despido marcada */
+  .carrera .medidor { position: relative; height: 22px; border-radius: 3px; background: repeating-linear-gradient(90deg, #cfdcd2 0 28px, #c4d4c8 28px 56px); }
+  .carrera .medidor .nivel { position: absolute; inset: 0 auto 0 0; border-radius: 3px; transition: width .6s ease; }
+  .carrera .medidor .linea { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed var(--alerta); }
+  .carrera .medidor .linea span { position: absolute; top: 100%; left: 0; transform: translateX(-50%); margin-top: 4px; font-size: .75rem; color: var(--alerta); white-space: nowrap; }
+  .carrera .valor { font-size: 3rem; line-height: 1; }
+  .carrera .desglose { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem 1.5rem; }
+  .carrera .desglose dt, .carrera .termino dt { font-weight: 500; font-size: .85rem; color: var(--bs-secondary-color); }
+  .carrera .desglose dd { margin: 0; font-weight: 600; }
+  .carrera .termino dd { margin: 0 0 .25rem; font-weight: 600; }
+  .carrera .pos { color: var(--campo); } .carrera .neg { color: #d9544a; }
+  .carrera .nav-tabs .nav-link { border: 0; border-bottom: 3px solid transparent; font-weight: 500; }
+  .carrera .nav-tabs .nav-link.active { background: none; border-bottom-color: var(--campo); font-weight: 600; }
+  .carrera .oferta { border-left: 4px solid var(--campo); }
+  .carrera .oferta.crisis { border-left-color: var(--ambar); }
+  .carrera table.vacantes th { font-weight: 600; font-size: .85rem; white-space: nowrap; }
+  .carrera table.vacantes td { vertical-align: middle; }
+  .modal-rescate .modal-content { border: 0; border-top: 6px solid var(--alerta); }
+  .modal-rescate .destino { border: 1px solid var(--bs-border-color); border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { .carrera .medidor .nivel { transition: none; } }
+</style>
+<body>
+<%- include('partials/navbar') %>
+<main class="container-xl py-4 carrera">
+
+  <!-- Cabecera: club actual y confianza -->
+  <section class="panel p-3 p-md-4 mb-4">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <% if (club.escudo) { %><img class="escudo" src="/img/escudos/<%= club.escudo %>" alt=""><% } else { %><span class="monograma"><%= mono(club.nombre) %></span><% } %>
+          <div>
+            <h1 class="h4 mb-0"><%= club.nombre %></h1>
+            <div class="text-body-secondary small"><%= panel.empleado.nombre %> · entrenador principal</div>
+          </div>
+        </div>
+        <dl class="termino mb-0">
+          <dt>Contrato hasta</dt><dd><%= fch(panel.empleado.finContrato) %> · <%= eur(panel.empleado.salario) %> al año</dd>
+          <dt>Tu reputación como entrenador</dt><dd><%= Math.round(panel.empleado.reputacion ?? 50) %> / 100</dd>
+        </dl>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <div>
+            <h2 class="h5 mb-1">Confianza de la directiva</h2>
+            <span class="badge text-bg-<%= conf.nivel.color %>"><%= conf.nivel.texto %></span>
+          </div>
+          <div class="valor"><%= Math.round(conf.valor) %><small class="fs-6 fw-normal text-body-secondary"> / 100</small></div>
+        </div>
+        <div class="medidor mb-4" role="progressbar" aria-valuenow="<%= Math.round(conf.valor) %>" aria-valuemin="0" aria-valuemax="100" aria-label="Confianza de la directiva">
+          <div class="nivel bg-<%= conf.nivel.color %>" style="width: <%= Math.max(2, conf.valor) %>%"></div>
+          <div class="linea" style="left: <%= conf.umbral %>%"><span>Por debajo, te despiden</span></div>
+        </div>
+        <% if (d) { %>
+          <p class="small mb-2">Vas <strong><%= d.posicion %>º</strong> y la directiva esperaba el <strong><%= d.posicionEsperada %>º</strong>.</p>
+          <dl class="desglose mb-0">
+            <div><dt>Posición en liga</dt><dd class="<%= d.liga >= 0 ? 'pos' : 'neg' %>"><%= sg(d.liga) %></dd></div>
+            <div><dt>Racha reciente</dt><dd class="<%= d.forma >= 0 ? 'pos' : 'neg' %>"><%= sg(d.forma) %></dd></div>
+            <div><dt>Copa</dt><dd class="<%= d.copa >= 0 ? '' : 'neg' %>"><%= d.copa === 0 ? 'Sin castigo' : sg(d.copa) %></dd></div>
+            <div><dt>Economía</dt><dd class="<%= d.economia >= 0 ? '' : 'neg' %>"><%= d.economia === 0 ? 'Sin castigo' : sg(d.economia) %></dd></div>
+          </dl>
+        <% } else { %>
+          <p class="text-body-secondary small mb-0">La directiva hará su primera valoración esta semana.</p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <% if (flash) { %>
+    <div class="alert alert-<%= flash.tipo %> mb-4" role="alert"><%= flash.texto %></div>
+  <% } %>
+
+  <% if (!modoRescate) { %>
+  <!-- Pestañas -->
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link <%= pestana === 'ofertas' ? 'active' : '' %>" data-bs-toggle="tab" data-bs-target="#tab-ofertas" type="button" role="tab">
+        Ofertas recibidas <% if (panel.ofertasPendientes.length) { %><span class="badge text-bg-success ms-1"><%= panel.ofertasPendientes.length %></span><% } %>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link <%= pestana === 'vacantes' ? 'active' : '' %>" data-bs-toggle="tab" data-bs-target="#tab-vacantes" type="button" role="tab">
+        Vacantes disponibles <span class="badge text-bg-secondary ms-1"><%= panel.vacantes.length %></span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- Ofertas recibidas -->
+    <div class="tab-pane fade <%= pestana === 'ofertas' ? 'show active' : '' %>" id="tab-ofertas" role="tabpanel">
+      <% if (!panel.ofertasPendientes.length) { %>
+        <div class="panel p-4 text-center">
+          <p class="mb-1 fw-semibold">No tienes ofertas ahora mismo.</p>
+          <p class="text-body-secondary mb-0">Los clubes con el banquillo libre te escribirán cuando tu equipo supere lo que espera la directiva o ganes un título.</p>
+        </div>
+      <% } %>
+      <% panel.ofertasPendientes.forEach(o => { %>
+        <article class="panel oferta <%= o.tipo === 'crisis' ? 'crisis' : '' %> p-3 p-md-4 mb-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-5">
+              <h3 class="h5 mb-1"><%= o.clubNombre %></h3>
+              <% if (o.tipo === 'crisis') { %><span class="badge text-bg-warning mb-2">Han destituido a su técnico por ti</span><% } %>
+              <p class="mb-0 small"><%= o.motivo %></p>
+            </div>
+            <dl class="termino col-md-4 mb-0 row row-cols-2 g-0">
+              <div class="col"><dt>Sueldo</dt><dd><%= eur(o.salario) %></dd></div>
+              <div class="col"><dt>Duración</dt><dd><%= anios(o.anios) %></dd></div>
+              <div class="col"><dt>Presupuesto de fichajes</dt><dd><%= eur(o.presupuestoTraspasos) %></dd></div>
+              <div class="col"><dt>Presupuesto salarial</dt><dd><%= eur(o.presupuestoSalarios) %></dd></div>
+            </dl>
+            <div class="col-md-3">
+              <p class="small text-body-secondary mb-2">Responde antes del <%= fch(o.fechaLimite) %></p>
+              <div class="d-flex gap-2">
+                <form method="post" action="/empleo/ofertas/<%= o._id %>/aceptar" onsubmit="return confirm('Vas a dejar <%= club.nombre.replace(/'/g, '’') %> y firmar con <%= o.clubNombre.replace(/'/g, '’') %>. ¿Aceptas?')">
+                  <button class="btn btn-success btn-sm">Aceptar oferta</button>
+                </form>
+                <form method="post" action="/empleo/ofertas/<%= o._id %>/rechazar">
+                  <button class="btn btn-outline-secondary btn-sm">Rechazar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+
+      <% if (panel.ofertasPasadas.length) { %>
+        <h3 class="h6 mt-4 mb-2">Ofertas anteriores</h3>
+        <ul class="list-unstyled small text-body-secondary mb-0">
+          <% panel.ofertasPasadas.forEach(o => { %>
+            <li><%= o.clubNombre %>: <%= { aceptada: 'aceptada', rechazada: 'rechazada', caducada: 'caducó sin respuesta', cubierta: 'el club contrató a otro técnico', descartada: 'retirada al cambiar de club' }[o.estado] || o.estado %> (<%= fch(o.fechaCreacion) %>)</li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+
+    <!-- Vacantes -->
+    <div class="tab-pane fade <%= pestana === 'vacantes' ? 'show active' : '' %>" id="tab-vacantes" role="tabpanel">
+      <% if (panel.esperaCambio > 0) { %>
+        <div class="alert alert-info">Acabas de fichar por tu club: podrás volver a postularte en <%= panel.esperaCambio %> días.</div>
+      <% } %>
+      <div class="row g-2 mb-3">
+        <div class="col-md-5"><input id="buscarClub" class="form-control" type="search" placeholder="Buscar club" aria-label="Buscar club"></div>
+        <div class="col-md-4">
+          <select id="filtroLiga" class="form-select" aria-label="Filtrar por liga">
+            <option value="">Todas las ligas</option>
+            <% ligas.forEach(l => { %><option><%= l %></option><% }) %>
+          </select>
+        </div>
+      </div>
+
+      <% if (!panel.vacantes.length) { %>
+        <div class="panel p-4 text-center"><p class="mb-0 fw-semibold">Ahora mismo no hay banquillos libres en ligas jugables.</p></div>
+      <% } else { %>
+      <div class="panel table-responsive">
+        <table class="table table-hover vacantes mb-0">
+          <thead><tr>
+            <th>Club</th><th class="text-end">Reputación</th><th class="text-end">Presupuesto fichajes</th><th class="text-end">Sueldo estimado</th>
+            <th>Vacante</th><th>Posibilidades</th><th></th>
+          </tr></thead>
+          <tbody id="filasVacantes">
+          <% panel.vacantes.forEach(v => { %>
+            <tr data-nombre="<%= v.nombre.toLowerCase() %>" data-liga="<%= v.ligaNombre %>">
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <% if (v.escudo) { %><img class="escudo" style="width:32px;height:32px" src="<%= v.escudo %>" alt=""><% } else { %><span class="monograma" style="width:32px;height:32px;font-size:.75rem"><%= mono(v.nombre) %></span><% } %>
+                  <div><div class="fw-semibold"><%= v.nombre %></div><div class="small text-body-secondary"><%= v.ligaNombre %></div></div>
+                </div>
+              </td>
+              <td class="text-end"><%= v.reputacion %></td>
+              <td class="text-end"><%= eur(v.presupuestoTraspasos) %></td>
+              <td class="text-end"><%= eur(v.salarioEstimado) %> <span class="text-body-secondary small">· <%= anios(v.aniosEstimados) %></span></td>
+              <td class="small"><%= v.diasVacante > 0 ? 'Hace ' + v.diasVacante + ' días' : 'Reciente' %><% if (v.interino) { %><br><span class="text-body-secondary">Interino: <%= v.interino %></span><% } %></td>
+              <td>
+                <span class="badge text-bg-<%= probClase[v.probabilidad] %>" title="<%= v.razones.join(' ') %>"><%= v.probabilidad %></span>
+              </td>
+              <td class="text-end">
+                <% if (v.bloqueadoHasta) { %>
+                  <span class="small text-body-secondary">Te rechazó. Reintento: <%= fch(v.bloqueadoHasta) %></span>
+                <% } else { %>
+                  <form method="post" action="/empleo/vacantes/<%= v.id %>/postular" onsubmit="return confirm('Si el club te acepta, dejarás <%= club.nombre.replace(/'/g, '’') %> de inmediato. ¿Enviar candidatura a <%= v.nombre.replace(/'/g, '’') %>?')">
+                    <button class="btn btn-primary btn-sm" <%= panel.esperaCambio > 0 ? 'disabled' : '' %>>Presentar candidatura</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <p class="small text-body-secondary mt-2">Las posibilidades comparan tu reputación, tu licencia y tu trayectoria con las del club. Pasa el cursor sobre la etiqueta para ver por qué.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (panel.historial.length) { %>
+    <section class="mt-5">
+      <h2 class="h6 mb-2">Tu trayectoria reciente</h2>
+      <ul class="list-unstyled small mb-0">
+        <% panel.historial.forEach(h => { %><li class="mb-1"><span class="text-body-secondary"><%= fch(h.fecha) %></span> · <%= h.detalle %></li><% }) %>
+      </ul>
+    </section>
+  <% } %>
+  <% } %>
+</main>
+
+<% if (modoRescate && rescate) { %>
+<!-- Pantalla obligatoria tras un despido: no se puede cerrar -->
+<div class="modal fade modal-rescate carrera" id="modalRescate" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="tituloRescate" aria-modal="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header flex-column align-items-start">
+        <h2 class="h4 mb-1" id="tituloRescate"><%= rescate.clubAnteriorNombre %> te ha destituido</h2>
+        <p class="mb-0 text-body-secondary"><%= rescate.motivo %></p>
+      </div>
+      <div class="modal-body">
+        <p class="fw-semibold">Estos clubes tienen el banquillo libre y quieren contar contigo. Elige tu próximo destino.</p>
+        <% rescate.opciones.forEach(o => { %>
+          <form method="post" action="/empleo/rescate/elegir" class="destino p-3 mb-2">
+            <input type="hidden" name="clubId" value="<%= o.club %>">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <div class="fw-semibold"><%= o.clubNombre %></div>
+                <div class="small text-body-secondary"><%= o.ligaNombre %> · reputación <%= o.reputacion %></div>
+                <% if (o.forzada) { %><span class="badge text-bg-warning mt-1">Vacante recién abierta</span><% } %>
+              </div>
+              <div class="col-md-4 small">
+                <div><strong><%= eur(o.salario) %></strong> al año · <%= anios(o.anios) %></div>
+                <div class="text-body-secondary">Fichajes <%= eur(o.presupuestoTraspasos) %></div>
+              </div>
+              <div class="col-md-3 text-md-end"><button class="btn btn-success btn-sm">Firmar con <%= o.clubNombre %></button></div>
+            </div>
+          </form>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<script>
+  // Modal de rescate: se abre solo y no se puede cerrar
+  const modalRescate = document.getElementById('modalRescate');
+  if (modalRescate) new bootstrap.Modal(modalRescate).show();
+
+  // Filtros de vacantes
+  const buscar = document.getElementById('buscarClub'), liga = document.getElementById('filtroLiga');
+  function filtrar() {
+    const q = (buscar.value || '').trim().toLowerCase(), l = liga.value;
+    document.querySelectorAll('#filasVacantes tr').forEach(tr => {
+      tr.hidden = !(tr.dataset.nombre.includes(q) && (!l || tr.dataset.liga === l));
+    });
+  }
+  if (buscar) { buscar.addEventListener('input', filtrar); liga.addEventListener('change', filtrar); }
+</script>
+</body>
+</html>

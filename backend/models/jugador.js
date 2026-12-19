@@ -206,7 +206,14 @@ const jugadorSchema = new mongoose.Schema({
       tecnico: { type: Number, default: 0 },
       tactico: { type: Number, default: 0 },
       portero: { type: Number, default: 0 }
-    }
+    },
+    // Plan de desarrollo individual (catálogo en config/planesIndividuales.js).
+    // 'EQUILIBRADO' = comportamiento clásico. Sin enum a propósito: un id retirado del catálogo se trata como EQUILIBRADO.
+    enfoqueRol: { type: String, default: 'EQUILIBRADO', trim: true },
+    // Si está activo, una parte de las mejoras técnicas se destina a la pierna mala (ver AJUSTES.probPiernaMala)
+    trabajarPiernaMala: { type: Boolean, default: false },
+    // Posición cuya familiaridad se entrena con el plan elegido (debe ser una de las posiciones del plan; null = ninguna)
+    posicionObjetivo: { type: String, default: null }
   },
 
   mercado: {

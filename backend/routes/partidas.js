@@ -18,6 +18,7 @@ const Empleado = require('../models/empleado');
 const InformeOjeo = require('../models/informeOjeo');
 
 const SESIONES = require('../config/sesiones');
+const PLANES = require('../config/planesIndividuales');
 
 const { simularPartidosPendientes } = require('./juego');
 
@@ -42,9 +43,12 @@ const { premiarCampeon } = require('../service/finanzas');
 const {procesarStaffIA} = require('../service/iaStaff')
 const finanzas = require('../service/finanzas')
 const { opcionesStep1, opcionesStep3, validarStep1, validarStep3, construirEntrenadorUsuario } = require('../service/entrenadorUsuario');
+const carreraManager = require('../service/carreraManager');
 
 
 const ligasJson = require('../../base_datos/ligas.json');
+
+const modelosCarrera = { Partida, Club, Empleado, Competicion, Partido }
 
 function obtenerLigasYClubesCompletos() {
   const clubesBase = JSON.parse(fs.readFileSync(path.join(__dirname, '../../dist/clubes.json'), 'utf8'));
@@ -117,6 +121,26 @@ const atributosDefault = {
   experiencia: 0
 };
 
+async function jugadorDelClubUsuario(req, res) {
+    const partidaId = req.session.partidaId;
+    if (!partidaId) { res.status(400).json({ ok: false, error: 'No hay partida activa.' }); return null; }
+    if (!mongoose.isValidObjectId(req.params.id)) { res.status(400).json({ ok: false, error: 'Jugador no válido.' }); return null; }
+
+    const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
+    if (!partida) { res.status(404).json({ ok: false, error: 'Partida no encontrada.' }); return null; }
+
+    // La partida debe ser del usuario en sesión (si el documento guarda su propietario)
+    const propietario = partida.usuarioId?._id || partida.usuarioId;
+    if (propietario && String(propietario) !== String(req.session.user._id)) {
+        res.status(403).json({ ok: false, error: 'Esta partida no te pertenece.' }); return null;
+    }
+
+    const jugador = await Jugador.findOne({
+        _id: req.params.id, partidaId, clubActual: partida.clubSeleccionado._id, estadoClub: { $nin: ['retirado', 'libre'] }
+    }).select('posicionPrincipal posicionesSecundarias piernaMala familiaridadPosiciones').lean();
+    if (!jugador) { res.status(404).json({ ok: false, error: 'Ese jugador no pertenece a tu club.' }); return null; }
+    return jugador;
+}
 // Selección de partidas existentes
 partidaRouter.get('/opcionPartida', requireLogin, async(req, res) => {
   const totalPartidas = await Partida.countDocuments({ usuarioId: req.session.user._id });
@@ -525,6 +549,11 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         await finanzas.procesarMes(partidaId, fechaDia);
         await gestionarSalidas(partidaId, clubUsuarioId, fechaDia);
 
+        const carrera = await carreraManager.procesarCarreraDia({
+          models: modelosCarrera, partidaId, fecha: fechaDia, clubUsuarioId, deps: { anioTemporada }
+        });
+        if (carrera.despido) return res.redirect('/empleo/rescate');
+
         res.redirect('/inicioJuego/' + partidaId);
     } catch (error) {
         console.error('Error al avanzar fecha:', error);
@@ -554,6 +583,8 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
             const fechaInicio = new Date(partida.fechaActual);
             const fechaFin = new Date(proximoPartido.fecha);
             const diasSaltados = calcularDiferenciaDias(fechaInicio, fechaFin);
+
+            let despedido = false, fechaCorte = null;
 
             for (let i = 0; i < diasSaltados; i++) {
                 const fechaSimulada = new Date(fechaInicio);
@@ -593,6 +624,16 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
 
                 await finanzas.procesarMes(partidaId, fechaSimulada);
                 await gestionarSalidas(partidaId, clubUsuarioId, fechaSimulada);
+
+                const carrera = await carreraManager.procesarCarreraDia({
+                  models: modelosCarrera, partidaId, fecha: fechaSimulada, clubUsuarioId, deps: { anioTemporada }
+                });
+                if (carrera.despido) { despedido = true; fechaCorte = new Date(fechaSimulada); fechaCorte.setDate(fechaCorte.getDate() + 1); break; }
+            }
+
+            if (despedido) {
+              await Partida.findByIdAndUpdate(partidaId, { fechaActual: fechaCorte });
+              return res.redirect('/empleo/rescate');
             }
 
             if (diasSaltados > 0) {
@@ -629,11 +670,19 @@ partidaRouter.get('/entrenamiento', requireLogin, async (req, res) => {
             return { fecha, clave: clave(fecha), elegida: plan.dias?.[clave(fecha)] || '', ...sugerir(fecha, fechas) };
         });
 
+        const plantilla = await Jugador.find({
+            partidaId, clubActual: clubId, estadoClub: { $nin: ['retirado', 'libre'] }
+        }).select('nombre dorsal posicionPrincipal posicionesSecundarias atributos valoracion potencial piernaMala familiaridadPosiciones ' +
+              'entrenamiento.enfoqueRol entrenamiento.posicionObjetivo entrenamiento.trabajarPiernaMala').sort({ posicionPrincipal: 1, dorsal: 1 }).lean();
+
         res.render('entrenamiento', {
             partida, user: req.session.user, plan, dias, SESIONES,
             estilos: Empleado.schema.path('atributos.estiloJuego').enumValues,
             mentalidades: Empleado.schema.path('atributos.mentalidad').enumValues,
-            guardado: req.query.guardado === '1'
+            guardado: req.query.guardado === '1',
+            plantilla, planes: PLANES.catalogoPublico(),
+            etiquetas: PLANES.ETIQUETAS,
+            ajustesPlanes: PLANES.AJUSTES
         });
     } catch (error) {
         console.error('Error al leer el entrenamiento:', error);
@@ -673,5 +722,62 @@ partidaRouter.post('/entrenamiento', requireLogin, async (req, res) => {
     }
 });
 
+// Plan de desarrollo individual
+partidaRouter.post('/jugador/:id/enfoque-entrenamiento', requireLogin, async (req, res) => {
+    try {
+        const jugador = await jugadorDelClubUsuario(req, res);
+        if (!jugador) return;
 
+        const enfoqueRol = String(req.body.enfoqueRol || PLANES.ENFOQUE_DEFECTO);
+        const plan = PLANES.getPlan(enfoqueRol); // null si es EQUILIBRADO o desconocido
+        let posicionObjetivo = null;
+
+        if (enfoqueRol !== PLANES.ENFOQUE_DEFECTO) {
+            if (!PLANES.esPlanAsignable(enfoqueRol, jugador)) {
+                return res.status(400).json({ ok: false, error: 'Ese plan no está disponible para este jugador.' });
+            }
+            if (Object.prototype.hasOwnProperty.call(req.body, 'posicionObjetivo')) {
+                const pos = String(req.body.posicionObjetivo);
+                if (pos && !plan.posiciones.includes(pos)) {
+                    return res.status(400).json({ ok: false, error: 'Esa posición no pertenece al plan.' });
+                }
+                posicionObjetivo = pos || null;
+            } else {
+                posicionObjetivo = PLANES.posicionObjetivoPorDefecto(plan, jugador);
+            }
+        }
+
+        await Jugador.updateOne({ _id: jugador._id }, {
+            $set: { 'entrenamiento.enfoqueRol': enfoqueRol, 'entrenamiento.posicionObjetivo': posicionObjetivo }
+        });
+        res.json({
+            ok: true, enfoqueRol, posicionObjetivo,
+            fueraDePosicion: plan ? !PLANES.esPlanCompatible(enfoqueRol, jugador) : false,
+            plan: plan ? PLANES.planPublico(plan) : null
+        });
+    } catch (error) {
+        console.error('Error al guardar el enfoque de entrenamiento:', error);
+        res.status(500).json({ ok: false, error: 'Error interno.' });
+    }
+});
+
+// Trabajar la pierna mala (activar / desactivar)
+partidaRouter.post('/jugador/:id/pierna-mala-entrenamiento', requireLogin, async (req, res) => {
+    try {
+        const jugador = await jugadorDelClubUsuario(req, res);
+        if (!jugador) return;
+
+        const activar = req.body.trabajarPiernaMala === '1';
+        if (activar && (jugador.piernaMala ?? 0) >= 5) {
+            return res.status(400).json({ ok: false, error: 'La pierna mala ya está al máximo.' });
+        }
+        await Jugador.updateOne({ _id: jugador._id }, { $set: { 'entrenamiento.trabajarPiernaMala': activar } });
+        res.json({ ok: true, trabajarPiernaMala: activar });
+    } catch (error) {
+        console.error('Error al guardar el trabajo de pierna mala:', error);
+        res.status(500).json({ ok: false, error: 'Error interno.' });
+    }
+});
+
+express.urlencoded({ extended: true });
 module.exports = partidaRouter;
