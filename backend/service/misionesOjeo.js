@@ -4,9 +4,12 @@
  *   service/ojeoCriterios.js (nivel, bonus, puntuación, selección)  y  service/generadorCamadas.js (fábricas de jugadores).
  *
  * procesarDiaOjeo() se llama una vez por cada día simulado y hace, en este orden:
- *   1. resolverMisiones      ojeador / ojeadorCantera / jefeOjeadores cuya fechaRegreso ya llegó → estado 'libre' + InformeOjeo.
+ *   1. resolverMisiones      ojeador / jefeOjeadores cuya fechaRegreso ya llegó → estado 'libre' + InformeOjeo.
+ *                            · ojeador de un club MATRIZ  → jugadores de primer equipo (ojeoAdulto).
+ *                            · ojeador de un FILIAL (club.esFilial) → promesas 15-17 (ojeoCantera); el informe se archiva en la matriz.
  *   2. informesMensuales     día 1 de cada mes: informe de "oportunidades de mercado" del jefeOjeadores (club del usuario).
- *   3. entrenadoresCantera   cada semana: XP extra a los sub-20 del club y su filial + profesionalidad.
+ *   3. entrenadoresFilial    cada semana: el entrenadorPrincipal del FILIAL da XP extra y profesionalidad a los sub-20 del filial y de su matriz.
+ *   4. convocatoriasMatriz   cada semana, solo si el usuario dirige un FILIAL: su matriz (IA) convoca 1 partido o asciende jugadores.
  *
  * Idempotencia: una misión se "reclama" con un updateOne atómico (enMision → libre) antes de generar nada; el informe mensual
  * tiene índice único (club, mes); la semana de cantera se reclama en Partida.ojeo.ultimaSemanaCantera.
@@ -15,7 +18,7 @@
  * models = { Jugador, Empleado, Club, Partida, InformeOjeo }
  */
 const mongoose = require('mongoose');
-const { crearRng } = require('../lib/rngSemillaJugEmp');
+const { crearRng, clamp } = require('../lib/rngSemillaJugEmp');
 const B = require('../config/balance');
 const eco = require('../generador/economia');
 const { asignarDorsal } = require('./alineacion');
@@ -37,7 +40,7 @@ function crearEntorno({ models, partidaId, fecha, clubUsuarioId, opciones }) {
     models, partidaId, f, clubUsuarioId, pidNativo: idNativo(partidaId), col: Partida.collection,
     rng: crearRng(opciones.semilla != null ? opciones.semilla : `ojeo:${partidaId}:${C.claveDia(f)}`),
     resumen: { fecha: f, misiones: [], informesMensuales: [], cantera: null, buzon: [], errores: [] },
-    _nombres: null, _filiales: new Map(), _ocupados: new Map()
+    _nombres: null, _ocupados: new Map()
   };
 
   /** ctx.nombresUsados: nombres de Jugador + Empleado de la partida, cargados una sola vez por pasada (y compartidos entre misiones). */
@@ -57,18 +60,10 @@ function crearEntorno({ models, partidaId, fecha, clubUsuarioId, opciones }) {
     return acertados(r) === 1;
   };
 
-  /** Filial / cantera virtual del club (se prefiere la filial real). */
-  E.filialDe = async (club) => {
-    const k = sid(club._id);
-    if (!E._filiales.has(k)) {
-      const fs = await Club.find({ partidaId, clubMatriz: club._id, esFilial: true }).select('_id nombre esCanteraVirtual').lean();
-      E._filiales.set(k, fs.find((c) => !c.esCanteraVirtual) || fs[0] || null);
-    }
-    return E._filiales.get(k);
-  };
-  E.ocupados = async (filialId) => {
-    const k = sid(filialId);
-    if (!E._ocupados.has(k)) E._ocupados.set(k, new Set((await Jugador.find({ partidaId, clubActual: filialId }).select('dorsal').lean()).map((j) => j.dorsal).filter(Boolean)));
+  /** Dorsales ocupados de un club (filial o matriz). */
+  E.ocupados = async (clubId) => {
+    const k = sid(clubId);
+    if (!E._ocupados.has(k)) E._ocupados.set(k, new Set((await Jugador.find({ partidaId, clubActual: clubId }).select('dorsal').lean()).map((j) => j.dorsal).filter(Boolean)));
     return E._ocupados.get(k);
   };
 
@@ -141,13 +136,18 @@ async function ojeoAdulto(E, ctx, emp, club, pais, nivel, criterio, bonus, cread
   return { hallazgos, generados: docs.length, cupoAgotado };
 }
 
-// ---------- Ojeo de cantera (ojeadorCantera) ----------
-async function ojeoCantera(E, ctx, emp, club, pais, nivel, criterio, bonus, creados) {
+// ---------- Ojeo de cantera (ojeador cuyo clubActual es un FILIAL) ----------
+/** Prob. de que un hallazgo de cantera sea un juvenil generado: interpolada con el nivel del ojeador (REGENS.OJEO.PROB_JUVENIL_GENERADO). */
+const probJuvenilGenerado = (nivel) => { const [a, b] = B.REGENS.OJEO.PROB_JUVENIL_GENERADO; return a + (b - a) * clamp(nivel / 100, 0, 1); };
+
+/** @param club   club que recibe el informe y paga (la MATRIZ del filial; si no la tiene, el propio filial)
+ *  @param filial club del empleado: los juveniles descubiertos se incorporan a su plantilla */
+async function ojeoCantera(E, ctx, emp, club, filial, pais, nivel, criterio, bonus, creados) {
   const { Jugador, Club } = E.models;
   const rng = ctx.rng;
   const cc = await E.contextoClub(club);
   const nProm = C.numeroInforme(rng, M.INFORME_CANTERA, bonus);
-  const pGen = camadas.probabilidadHallazgoOjeo('ojeadorCantera', nivel);   // 70-80 % por promesa: juvenil nuevo
+  const pGen = probJuvenilGenerado(nivel);   // 70-80 % por promesa: juvenil nuevo
 
   let nGen = 0, cupoAgotado = false;
   for (let i = 0; i < nProm; i++) if (rng.chance(pGen)) { if (await E.reservarCupo()) nGen++; else cupoAgotado = true; }
@@ -164,25 +164,24 @@ async function ojeoCantera(E, ctx, emp, club, pais, nivel, criterio, bonus, crea
   });
   const elegidos = C.seleccionar(rng, candidatos, nProm - nGen, criterio);
 
-  // Nuevos: juveniles a prueba en la cantera del club (si no tiene, quedan libres en el radar)
-  const filial = await E.filialDe(club);
+  // Nuevos: juveniles a prueba en la plantilla del filial del ojeador
   const nuevos = [];
   for (let i = 0; i < nGen; i++) {
     const j = camadas.generarJuvenilOjeado(ctx, pais, nivel);
     j.partidaId = E.partidaId;
-    if (filial) await fichaACantera(E, ctx, j, club, filial);
+    await fichaACantera(E, ctx, j, club, filial);
     nuevos.push(j);
   }
   const docs = nuevos.length ? await Jugador.insertMany(nuevos) : [];
   docs.forEach((d) => creados.jugadores.push(d._id));
-  if (filial && docs.length) {
+  if (docs.length) {
     await Club.updateOne({ _id: filial._id }, { $push: { plantilla: { $each: docs.map((d) => d._id) } } });
     creados.filialId = filial._id;
   }
 
   const hallazgos = [
     ...elegidos.map((c) => hallazgoDe(c.j, 'juvenilExistente', c)),
-    ...docs.map((d) => hallazgoDe(d, 'juvenilNuevo', C.puntuarPromesa(d), { incorporado: !!filial }))
+    ...docs.map((d) => hallazgoDe(d, 'juvenilNuevo', C.puntuarPromesa(d), { incorporado: true }))
   ].sort((a, b) => b.afinidad - a.afinidad);
   return { hallazgos, generados: docs.length, cupoAgotado };
 }
@@ -199,8 +198,12 @@ async function resolverMision(E, emp) {
 
   const base = { empleadoId: emp._id, nombre: emp.nombre, tipo: emp.tipo, pais: emp.paisDestino };
   if (!M.TIPOS.includes(emp.tipo) || !emp.clubActual || !emp.paisDestino) return { ...base, informeId: null, sinInforme: true };
-  const club = (await Club.find({ _id: emp.clubActual }).lean())[0];
-  if (!club) return { ...base, informeId: null, sinInforme: true };
+  const clubEmp = (await Club.find({ _id: emp.clubActual }).lean())[0];
+  if (!clubEmp) return { ...base, informeId: null, sinInforme: true };
+  // Ojeador de un filial: ojea promesas para el filial, pero el informe y la reputación/presupuesto son de la matriz (donde lo lee el usuario)
+  const esFilial = clubEmp.esFilial === true;
+  const matriz = esFilial && clubEmp.clubMatriz ? (await Club.find({ _id: clubEmp.clubMatriz }).lean())[0] : null;
+  const club = matriz || clubEmp;
 
   const creados = { jugadores: [], filialId: null };
   try {
@@ -211,8 +214,8 @@ async function resolverMision(E, emp) {
     const criterio = C.criterio(emp, bonus, meses);
     const ctx = { rng: E.rng.fork(`mision:${emp._id}:${C.claveDia(E.f)}`), fechaPartida: E.f, nombresUsados: await E.nombres() };
 
-    const r = emp.tipo === 'ojeadorCantera'
-      ? await ojeoCantera(E, ctx, emp, club, pais, nivel, criterio, bonus, creados)
+    const r = esFilial
+      ? await ojeoCantera(E, ctx, emp, club, clubEmp, pais, nivel, criterio, bonus, creados)
       : await ojeoAdulto(E, ctx, emp, club, pais, nivel, criterio, bonus, creados);
 
     const informe = await InformeOjeo.create({
@@ -220,7 +223,7 @@ async function resolverMision(E, emp) {
       paisDestino: pais, fecha: E.f, fechaInicioMision: emp.fechaInicioMision || null, duracionMeses: meses || null,
       bonus, nivelDeteccion: Math.round(nivel), criterio: Math.round(criterio * 100), hallazgos: r.hallazgos
     });
-    const resultado = { ...base, informeId: informe._id, clubId: club._id, hallazgos: r.hallazgos.length, generados: r.generados, cupoAgotado: r.cupoAgotado, bonus: bonus.total };
+    const resultado = { ...base, informeId: informe._id, clubId: club._id, desdeFilial: esFilial, hallazgos: r.hallazgos.length, generados: r.generados, cupoAgotado: r.cupoAgotado, bonus: bonus.total };
     if (E.clubUsuarioId && sid(club._id) === sid(E.clubUsuarioId)) {
       E.resumen.buzon.push({ tipo: 'informeOjeo', informeId: informe._id, clubId: club._id, titulo: `${emp.nombre} vuelve de ${pais} con ${r.hallazgos.length} recomendaciones` });
     }
@@ -287,20 +290,32 @@ async function informesMensuales(E) {
   }
 }
 
-// ---------- 3. Entrenadores de cantera (semanal) ----------
-async function entrenadoresCantera(E) {
+// ---------- 3. Entrenador principal del FILIAL (semanal) ----------
+/**
+ * El entrenadorPrincipal cuyo clubActual es el filial reparte XP extra y sube la profesionalidad de los sub-20 del filial y de su matriz.
+ * (Si el usuario dirige el filial, él ocupa ese puesto y no hay Empleado: no hay bonus. Si hay varios filiales de una matriz, manda el real.)
+ */
+async function entrenadoresFilial(E) {
   if (!C.esDiaCantera(E.f)) return;
   const { Empleado, Club, Jugador } = E.models;
-  const T = M.ENTRENADOR_CANTERA;
+  const T = M.ENTRENADOR_FILIAL;
   const claim = await E.col.updateOne({ _id: E.pidNativo, 'ojeo.ultimaSemanaCantera': { $ne: C.claveDia(E.f) } }, { $set: { 'ojeo.ultimaSemanaCantera': C.claveDia(E.f) } });
   if (acertados(claim) !== 1) return;
 
-  const coaches = await Empleado.find({ partidaId: E.partidaId, tipo: 'entrenadorCantera', estado: 'libre', clubActual: { $ne: null } }).select('_id clubActual ficha').lean();
+  const filiales = await Club.find({ partidaId: E.partidaId, esFilial: true }).select('_id clubMatriz esCanteraVirtual').lean();
+  if (!filiales.length) return;
+  const coaches = await Empleado.find({
+    partidaId: E.partidaId, tipo: 'entrenadorPrincipal', estado: 'libre', clubActual: { $in: filiales.map((f) => f._id) }
+  }).select('_id clubActual ficha').lean();
   if (!coaches.length) return;
-  const matrizIds = coaches.map((c) => c.clubActual);
-  const filiales = await Club.find({ partidaId: E.partidaId, esFilial: true, clubMatriz: { $in: matrizIds } }).select('_id clubMatriz').lean();
-  const coachDeClub = new Map(coaches.map((c) => [sid(c.clubActual), c]));
-  for (const fl of filiales) { const c = coachDeClub.get(sid(fl.clubMatriz)); if (c) coachDeClub.set(sid(fl._id), c); }
+
+  const coachDeFilial = new Map(coaches.map((c) => [sid(c.clubActual), c]));
+  const coachDeClub = new Map();   // filial._id → coach  y  matriz._id → coach
+  for (const fl of filiales) { const c = coachDeFilial.get(sid(fl._id)); if (c) coachDeClub.set(sid(fl._id), c); }
+  for (const fl of [...filiales].sort((a, b) => Number(!!b.esCanteraVirtual) - Number(!!a.esCanteraVirtual))) {   // reales primero
+    const c = coachDeFilial.get(sid(fl._id));
+    if (c && fl.clubMatriz && !coachDeClub.has(sid(fl.clubMatriz))) coachDeClub.set(sid(fl.clubMatriz), c);
+  }
 
   const jugadores = await Jugador.find({
     partidaId: E.partidaId, clubActual: { $in: [...coachDeClub.keys()] }, estadoClub: { $in: ['primerEquipo', 'cantera', 'cedido'] }
@@ -313,7 +328,9 @@ async function entrenadoresCantera(E) {
     if (edad >= T.EDAD_MAX + 1) continue;
     const coach = coachDeClub.get(sid(j.clubActual));
     const fi = coach.ficha || {};
-    const nivel = 0.6 * num(fi.desarrolloJovenes, 40) + 0.4 * num(fi.pedagogia, 40);
+    const desarrollo = num(fi.desarrolloJovenes, 40);
+    const pedagogia = num(fi.pedagogia, desarrollo);   // partidas antiguas: el principal no tenía `pedagogia`
+    const nivel = 0.6 * desarrollo + 0.4 * pedagogia;
     const xp = (T.XP_BASE + T.XP_POR_NIVEL * nivel) * (1 + T.XP_BONUS_EDAD * Math.max(0, T.EDAD_MAX - edad));
     const reparto = j.posicionPrincipal === 'POR' ? T.REPARTO.portero : T.REPARTO.campo;
     const inc = {};
@@ -321,7 +338,7 @@ async function entrenadoresCantera(E) {
     ops.push({ updateOne: { filter: { _id: j._id }, update: { $inc: inc } } });
     xpTotal += xp; n++;
 
-    const disciplina = 0.5 * num(fi.disciplina, 40) + 0.5 * num(fi.pedagogia, 40);
+    const disciplina = 0.5 * num(fi.disciplina, 40) + 0.5 * pedagogia;
     const rngJ = E.rng.fork(`prof:${C.claveDia(E.f)}:${j._id}`);
     if (rngJ.chance(T.PROFESIONALIDAD.PROB_BASE + T.PROFESIONALIDAD.PROB_POR_NIVEL * (disciplina / 100))) {
       ops.push({ updateOne: { filter: { _id: j._id, 'personalidad.profesionalidad': { $lt: T.PROFESIONALIDAD.CAP } }, update: { $inc: { 'personalidad.profesionalidad': 1 } } } });
@@ -329,7 +346,93 @@ async function entrenadoresCantera(E) {
     }
   }
   if (ops.length) await Jugador.bulkWrite(ops);
-  E.resumen.cantera = { entrenadores: coaches.length, jugadores: n, xpTotal: Math.round(xpTotal), subidasProfesionalidad: subidasProf };
+  E.resumen.cantera = { entrenadores: new Set(coaches.map((c) => sid(c._id))).size, jugadores: n, xpTotal: Math.round(xpTotal), subidasProfesionalidad: subidasProf };
+}
+
+// ---------- 4. Matriz (IA) ↔ filial del USUARIO ----------
+const REFS_TACTICA = ['capitan', 'penaltis', 'faltasIzquierda', 'faltasDerecha', 'faltasLejanas', 'cornersIzquierda', 'cornersDerecha'];
+
+/** Convocatoria de 1 partido o ascenso definitivo de un jugador del filial. Devuelve true si se aplicó. */
+async function reservarAscenso(E) {
+  const F = M.FILIAL, anioT = C.anioTemporada(E.f);
+  await E.col.updateOne({ _id: E.pidNativo, 'ojeo.anioAscensos': { $ne: anioT } }, { $set: { 'ojeo.anioAscensos': anioT, 'ojeo.ascensosFilial': 0 } });
+  const r = await E.col.updateOne({ _id: E.pidNativo, 'ojeo.anioAscensos': anioT, 'ojeo.ascensosFilial': { $lt: F.MAX_ASCENSOS_TEMPORADA } }, { $inc: { 'ojeo.ascensosFilial': 1 } });
+  return acertados(r) === 1;
+}
+
+async function ascenderJugador(E, rng, j, matriz, filial) {
+  const { Jugador, Club } = E.models;
+  const anios = eco.aniosContratoJugador(rng, { edad: j.edad, esFilial: false, ca: j.valoracion, repClub: num(matriz.reputacion) });
+  const ocupados = await E.ocupados(matriz._id);
+  const dorsal = asignarDorsal(rng, j.posicionPrincipal, 'suplente', ocupados);
+  ocupados.add(dorsal);
+  const salario = eco.salarioJugador({ ca: j.valoracion, pa: j.potencial, edad: j.edad, repClub: num(matriz.reputacion), ambicion: j.ambicion != null ? j.ambicion : 50, esFilial: false, pais: matriz.pais });
+  const finContrato = eco.finContrato(E.f, anios);
+  await Jugador.updateOne({ _id: j._id }, { $set: {
+    clubActual: matriz._id, estadoClub: 'primerEquipo', rolEquipo: 'suplente', 'mercado.transferible': false, dorsal, salario, finContrato, fechaFinContratoOriginal: finContrato,
+    fechaUltimoFichaje: E.f, convocatoria: null
+  } });
+  await Club.updateOne({ _id: filial._id }, { $pull: { plantilla: j._id, 'tactica.titulares': j._id, 'tactica.suplentes': j._id, 'tactica.reservas': j._id } });
+  for (const ref of REFS_TACTICA) await Club.updateOne({ _id: filial._id, [`tactica.${ref}`]: j._id }, { $set: { [`tactica.${ref}`]: null } });
+  // Igual que meterEnClub/ajustarSueldos del mercado: reservas + fuera de objetivos, y el margen salarial pasa del filial a la matriz
+  await Club.updateOne({ _id: matriz._id }, { $addToSet: { plantilla: j._id, 'tactica.reservas': j._id }, $pull: { listaObjetivos: j._id }, $inc: { presupuestoSalarios: -salario } });
+  await Club.updateOne({ _id: filial._id }, { $inc: { presupuestoSalarios: num(j.salario) } });
+}
+
+async function convocatoriasMatriz(E) {
+  if (!E.clubUsuarioId) return;
+  const { Jugador, Club } = E.models;
+  // Caducidad de seguridad de convocatorias que el motor de partidos no consumió
+  await Jugador.updateMany({ partidaId: E.partidaId, 'convocatoria.expira': { $lte: E.f } }, { $set: { convocatoria: null } });
+  if (!C.esDiaMatrizFilial(E.f)) return;
+
+  const filial = (await Club.find({ _id: E.clubUsuarioId }).select('_id nombre esFilial clubMatriz').lean())[0];
+  if (!filial || !filial.esFilial || !filial.clubMatriz) return;
+  const matriz = (await Club.find({ _id: filial.clubMatriz }).select('_id nombre reputacion pais').lean())[0];
+  if (!matriz) return;
+
+  const claim = await E.col.updateOne({ _id: E.pidNativo, 'ojeo.ultimaSemanaFilial': { $ne: C.claveDia(E.f) } }, { $set: { 'ojeo.ultimaSemanaFilial': C.claveDia(E.f) } });
+  if (acertados(claim) !== 1) return;
+
+  const F = M.FILIAL, rng = E.rng.fork(`matrizFilial:${C.claveDia(E.f)}`);
+  const primer = await Jugador.find({ partidaId: E.partidaId, clubActual: matriz._id, estadoClub: { $in: ['primerEquipo', 'cedido'] } }).select('posicionPrincipal valoracion').lean();
+  const perfil = C.perfilClub(primer, matriz, E.f);
+  const enPlantilla = primer.length;
+  const convocadosYa = await Jugador.countDocuments({ partidaId: E.partidaId, 'convocatoria.clubId': matriz._id });   // jugadores del filial ya convocados
+
+  const cantera = await Jugador.find({
+    partidaId: E.partidaId, clubActual: filial._id, estadoClub: { $in: ['cantera', 'primerEquipo'] }, 'convocatoria.clubId': { $exists: false }
+  }).select('nombre edad posicionPrincipal valoracion potencial ambicion salario convocatoria').lean();
+
+  // Referencia: el jugador nº PROFUNDIDAD de su posición en la matriz (si no hay suficientes, la media del equipo)
+  const refDe = (j) => { const l = perfil.porPos[j.posicionPrincipal] || []; const p = M.NECESIDAD.PROFUNDIDAD[j.posicionPrincipal] || 2; return l.length >= p ? l[p - 1] : perfil.nivel - 8; };
+  const cand = cantera.filter((j) => !j.convocatoria).map((j) => ({ j, d: num(j.valoracion) - refDe(j) })).sort((a, b) => b.d - a.d);
+
+  const avisos = [];
+  // 1) Ascenso definitivo
+  const asc = cand.find((c) => num(c.j.edad) <= F.EDAD_MAX_ASCENSO && c.d >= F.MARGEN_ASCENSO);
+  if (asc && enPlantilla < F.MAX_PLANTILLA_MATRIZ && rng.chance(F.PROB_ASCENSO) && await reservarAscenso(E)) {
+    await ascenderJugador(E, rng, asc.j, matriz, filial);
+    avisos.push({ tipo: 'ascensoFilial', clubId: filial._id, jugadorId: asc.j._id, titulo: `${matriz.nombre} asciende a ${asc.j.nombre} al primer equipo` });
+    cand.splice(cand.indexOf(asc), 1);
+  }
+  // 2) Convocatoria para 1 partido
+  const conv = cand.find((c) => c.d >= F.MARGEN_CONVOCATORIA);
+  if (conv && convocadosYa < F.MAX_CONVOCADOS && rng.chance(F.PROB_CONVOCATORIA)) {
+    const expira = new Date(E.f); expira.setDate(expira.getDate() + F.CONVOCATORIA_DIAS);
+    await Jugador.updateOne({ _id: conv.j._id }, { $set: { convocatoria: { clubId: matriz._id, desde: E.f, expira, partidosRestantes: 1 } } });
+    avisos.push({ tipo: 'convocatoriaFilial', clubId: filial._id, jugadorId: conv.j._id, titulo: `${matriz.nombre} convoca a ${conv.j.nombre} para su próximo partido` });
+  }
+  E.resumen.buzon.push(...avisos);
+}
+
+/** Jugadores del filial convocados temporalmente por la matriz (para que alineación/motor los vea disponibles en el primer equipo y no en el filial). */
+async function convocadosDe(models, partidaId, matrizId) {
+  return models.Jugador.find({ partidaId, 'convocatoria.clubId': matrizId }).select('_id clubActual convocatoria').lean();
+}
+/** Llamar tras jugar la matriz un partido: cierra las convocatorias de ese club (1 partido). */
+async function consumirConvocatorias(models, partidaId, matrizId) {
+  return models.Jugador.updateMany({ partidaId, 'convocatoria.clubId': matrizId }, { $set: { convocatoria: null } });
 }
 
 // ---------- API ----------
@@ -340,10 +443,10 @@ async function entrenadoresCantera(E) {
  */
 async function procesarDiaOjeo({ models, partidaId, fecha, clubUsuarioId = null, opciones = {} }) {
   const E = crearEntorno({ models, partidaId, fecha, clubUsuarioId, opciones });
-  for (const [paso, fn] of [['misiones', resolverMisiones], ['informesMensuales', informesMensuales], ['entrenadoresCantera', entrenadoresCantera]]) {
+  for (const [paso, fn] of [['misiones', resolverMisiones], ['informesMensuales', informesMensuales], ['entrenadoresFilial', entrenadoresFilial], ['convocatoriasMatriz', convocatoriasMatriz]]) {
     try { await fn(E); } catch (err) { E.resumen.errores.push({ paso, mensaje: err.message }); }
   }
   return E.resumen;
 }
 
-module.exports = { procesarDiaOjeo };
+module.exports = { procesarDiaOjeo, convocadosDe, consumirConvocatorias };

@@ -2,7 +2,6 @@ const CARGOS = {
   entrenadorPrincipal: 'Entrenador principal', segundoEntrenador: 'Segundo entrenador', preparadorFisico: 'Preparador físico',
   preparadorTecnico: 'Preparador técnico', preparadorTactico: 'Preparador táctico', preparadorPorteros: 'Preparador de porteros',
   psicologo: 'Psicólogo', medico: 'Médico', fisio: 'Fisio', ojeador: 'Ojeador', jefeOjeadores: 'Jefe de ojeadores',
-  ojeadorCantera: 'Ojeador de cantera', entrenadorCantera: 'Entrenador de cantera',
   directorDeportivo: 'Director deportivo', directorFinanciero: 'Director financiero'
 };
 const fecha = d => d ? new Date(d).toLocaleDateString('es-ES', { timeZone: 'UTC' }) : '—';
@@ -23,7 +22,7 @@ function prepararEmpleado(doc, fechaActual) {
     negociando: Boolean(n),
     // mismos argumentos y orden que espera NegociarContrato()
     negociacion: n ? [n.ofertaSueldo, n.contraofertaSueldo, n.contraofertaAños, n.contraofertaRol, n.contraofertaPrima,
-      n.ofertaAnios, n.rolPrometido, n.clausulaRescision, n.PrimaContrato].map(x => String(x || '')) : []
+      n.ofertaAnios, n.rolPrometido, n.clausulaRescision, n.PrimaContrato ?? n.primaContrato].map(x => String(x || '')) : []
   };
 }
 module.exports = { prepararEmpleado, CARGOS, fecha, euros };

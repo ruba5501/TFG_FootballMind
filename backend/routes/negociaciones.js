@@ -8,6 +8,7 @@ const Club = require('../models/club');
 const Jugador = require('../models/jugador');
 const Empleado = require('../models/empleado');
 const Negociacion = require('../models/negociacion');
+const { filialDe } = require('../service/staffFilial');
 const IAFichajesCPU = require('../service/IAFichajesCPU');
 const finanzas = require('../service/finanzas');
 const { deportivoDe, calidad: calidadDe } = require('../service/staff');
@@ -125,10 +126,17 @@ async function contratoEmpleado(req, res) {
     const empleado = await buscar(Empleado, req.params.id);
     const { partida, miClubId, fecha, redirect } = await partidaActual(req, empleado.partidaId);
     const miClub = await clubesDAO.buscarClubPorId(miClubId);
+    // Si diriges un FILIAL no contratas ni renuevas staff: lo gestiona la IA del club matriz
+    if (miClub.esFilial) throw regla('El staff del filial lo gestiona la IA del club matriz');
     const [sueldo, anios, prima, clausula] = ['sueldo', 'anios', 'prima', 'clausula'].map(k => Number(req.body[k]) || 0);
     const rol = req.body.rol;
     // Lo decide el servidor, no el formulario
-    const renovacion = String(empleado.clubActual) === String(miClubId);
+    // Una renovación puede ser de alguien de tu club o de tu FILIAL/cantera (se queda donde está, pero paga la matriz).
+    // Los fichajes NUEVOS para el filial no pasan por aquí: usan POST /empleados/filial/contratar/:id.
+    const filial = await filialDe(Club, partida._id, miClubId);
+    const enMiFilial = !!filial && String(empleado.clubActual) === String(filial._id);
+    const renovacion = enMiFilial || String(empleado.clubActual) === String(miClubId);
+    const destinoId = enMiFilial ? filial._id : miClubId;   // club donde trabaja (y donde queda) el empleado
     if (empleado.estado === 'jubilado') throw regla('Ese empleado está jubilado');
     if (!(sueldo > 0 && anios > 0 && anios <= 5 && prima >= 0 && clausula >= 0)) throw regla('Importes no válidos');
 
@@ -154,14 +162,15 @@ async function contratoEmpleado(req, res) {
         const anterior = empleado.clubActual;
 
         await Empleado.findByIdAndUpdate(empleado._id, {
-            clubActual: miClubId, salario: sueldo, tipo: rol,
+            clubActual: destinoId, salario: sueldo, tipo: rol,
             finContrato: new Date(Date.UTC(anioBase + anios, 5, 30, 12)), clausulaRescision: clausula
         });
         if (!renovacion && anterior) {
             await Club.findByIdAndUpdate(anterior, { $pull: { empleados: empleado._id }, $inc: { presupuestoSalarios: empleado.salario || 0 } });
         }
+        await Club.findByIdAndUpdate(destinoId, { $addToSet: { empleados: empleado._id } });
+        // El dinero (prima y margen salarial) siempre sale de la matriz, también en renovaciones del filial
         await Club.findByIdAndUpdate(miClubId, {
-            $addToSet: { empleados: empleado._id },
             $pull: { listaObjetivosEmpleados: empleado._id },
             $inc: { presupuestoTraspasos: -prima, presupuestoSalarios: -subida }
         });

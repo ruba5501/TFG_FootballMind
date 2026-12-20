@@ -16,6 +16,8 @@ const Empleado = require('../models/empleado');
 //service
 const { FORMACIONES } = require('../service/cargarFormaciones');
 const iaStaff = require('../service/iaStaff');
+const { convocadosDe, consumirConvocatorias } = require('../service/misionesOjeo');
+
 
 // Motor
 const { simularPartido, simularTramoMinutos, construirVistas } = require('../engine/motorJuego');
@@ -128,8 +130,6 @@ async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
         partido.formacionLocal = convocatoriaLocal.formacion || '4-3-3';
         partido.formacionVisitante = convocatoriaVisitante.formacion || '4-3-3';
 
-        
-
         if (resultado.ganadorPenaltis) {
             partido.ganadorPenaltis = resultado.ganadorPenaltis;
             partido.marcadorTanda = {
@@ -142,7 +142,11 @@ async function simularPartidosPendientes(partidaId, fecha, clubUsuarioId) {
         }
 
         partido.jugado = true;
-        return partido.save();  
+        await partido.save();
+        await Promise.all([
+            consumirConvocatorias({ Jugador }, partido.partidaId, partido.equipoLocal._id),
+            consumirConvocatorias({ Jugador }, partido.partidaId, partido.equipoVisitante._id)
+        ]);
     });
 
     await Promise.all(promesasSimulacion);
@@ -178,11 +182,17 @@ async function seleccionarConvocatoriaIA(clubId, rivalReputacion, competicionId)
         mentalidad: 'EQUILIBRADA' 
     };
 
-    // 1. Obtener los dos bloques de jugadores en paralelo para optimizar
-    const [plantillaPrimerEquipo, filial] = await Promise.all([
+    // 1. Obtener los bloques de jugadores en paralelo para optimizar
+    const [plantillaPrimerEquipo, filial, convocadosMatriz] = await Promise.all([
         Jugador.find({ clubActual: clubId }),
-        Club.findOne({ clubMatriz: clubId }).populate('plantilla')
+        Club.findOne({ partidaId: club.partidaId, clubMatriz: clubId, esFilial: true }).populate('plantilla'),
+        convocadosDe({ Jugador }, club.partidaId, clubId)
     ]);
+
+    const idsConvocados = convocadosMatriz.map(c => c._id);
+    const jugadoresConvocados = idsConvocados.length
+        ? await Jugador.find({ _id: { $in: idsConvocados } })
+        : [];
 
     // Helper para filtrar sanos y disponibles
     const filtrarDisponibles = (jugadores, formaMinima) => {
@@ -197,8 +207,13 @@ async function seleccionarConvocatoriaIA(clubId, rivalReputacion, competicionId)
         });
     };
 
-    // 2. Filtrar disponibles de ambos conjuntos
-    const primerEquipoSanos = filtrarDisponibles(plantillaPrimerEquipo, 40);
+    // 2. Filtrar disponibles de ambos conjuntos (evitando duplicados con convocados)
+    const mapaPrimerEquipo = new Map();
+    for (const j of [...plantillaPrimerEquipo, ...jugadoresConvocados]) {
+        mapaPrimerEquipo.set(j._id.toString(), j);
+    }
+
+    const primerEquipoSanos = filtrarDisponibles([...mapaPrimerEquipo.values()], 40);
     const canteranosSanos = filial && filial.plantilla ? filtrarDisponibles(filial.plantilla, 50) : [];
 
     // Marcamos a los canteranos para identificarlos después si entran en la lista final
@@ -292,7 +307,7 @@ async function seleccionarConvocatoriaIA(clubId, rivalReputacion, competicionId)
         await clubesDAO.convocarCanterano(clubId, canterano._id);
     }
 
-        const tac = await iaStaff.resolverTacticaIA({ Empleado, club });
+    const tac = await iaStaff.resolverTacticaIA({ Empleado, club });
 
     return { 
         titulares, 
@@ -303,7 +318,6 @@ async function seleccionarConvocatoriaIA(clubId, rivalReputacion, competicionId)
         tacticaFija: tac.tacticaFija,
         tecnicoInterino: tac.interino
     };
-
 }
 
 // RUTA PARA SIMULAR EL PARTIDO RAPIDO
@@ -407,7 +421,6 @@ router.get('/jugar_rapido/:idPartido', requireLogin, async (req, res) => {
                 );
             }
 
-
             await Promise.all(promesasConvocatoria);
             
             let opcionesEliminatoria = { esVuelta: false, esIda: false };
@@ -463,7 +476,9 @@ router.get('/jugar_rapido/:idPartido', requireLogin, async (req, res) => {
             await partido.save();
             await Promise.all([
                 clubesDAO.limpiarConvocados(partido.equipoLocal._id),
-                clubesDAO.limpiarConvocados(partido.equipoVisitante._id)
+                clubesDAO.limpiarConvocados(partido.equipoVisitante._id),
+                consumirConvocatorias({ Jugador }, partido.partidaId, partido.equipoLocal._id),
+                consumirConvocatorias({ Jugador }, partido.partidaId, partido.equipoVisitante._id)
             ]);
 
             if (partido._id.toString() === partidoId) {
@@ -540,7 +555,7 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 title: 'Partido en Directo - En Curso',  
                 partida: partidaJuego,
                 local: req.session.partidoEnVivo.local,
-                visitor: req.session.partidoEnVivo.visitante, // Nota: abajo guardabas restoJornadaIa con 'visitor', asegúrate de que tu vista use el nombre correcto
+                visitor: req.session.partidoEnVivo.visitante,
                 visitante: req.session.partidoEnVivo.visitante,
                 partidoBBDD: partidoUsuario,
                 esLocalUser: esLocalUsuario,
@@ -557,7 +572,6 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
         const partidoUsuario = await Partido.findById(partidoId).populate('equipoLocal equipoVisitante');
         if (!partidoUsuario) return res.status(404).send("Partido no encontrado.");
 
-        // SOLUCIÓN VELOCIDAD Y ASIGNACIÓN: Buscamos la partida y el club del USUARIO en paralelo de forma limpia
         const [partidaJuego, clubUsuarioReal] = await Promise.all([
             Partida.findById(partidoUsuario.partidaId).populate('clubSeleccionado'),
             Club.findById(clubUsuarioId).populate('tactica.titulares').populate('tactica.suplentes')
@@ -567,7 +581,6 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
             return res.status(404).send("Club del usuario no encontrado en la base de datos.");
         }
 
-        // Extraemos de forma segura los arrays tácticos usando encadenamiento opcional
         const titularesUsuario = clubUsuarioReal.tactica?.titulares || [];
         const suplentesUsuario = clubUsuarioReal.tactica?.suplentes || [];
         const convocadosUsuario = [...titularesUsuario, ...suplentesUsuario];
@@ -576,7 +589,6 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
         const estiloBaseUser = clubUsuarioReal.tactica?.estiloJuego || 'ESTÁNDAR';
         const mentalidadBaseUser = clubUsuarioReal.tactica?.mentalidad || 'EQUILIBRADA';
 
-        // Control de bajas y sanciones
         const tieneBajasConvocadas = convocadosUsuario.some(jugador => {
             if (!jugador) return false;
             const lesionado = jugador.estado?.lesion !== null && jugador.estado?.lesion !== undefined;
@@ -621,7 +633,6 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
             const esLocalUsuario = partido.equipoLocal._id.toString() === clubUsuarioId;
             const esVisitanteUsuario = partido.equipoVisitante._id.toString() === clubUsuarioId;
 
-            // Procesamos convocatorias cruzadas en paralelo
             const promesasConvocatoria = [];
 
             if (esLocalUsuario) {
@@ -645,7 +656,6 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 );
             }
 
-
             if (esVisitanteUsuario) {
                 equipoVisitanteData.jugadores = titularesUsuario;
                 equipoVisitanteData.suplentes = suplentesUsuario;
@@ -667,10 +677,8 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 );
             }
 
-
             await Promise.all(promesasConvocatoria);
 
-            // Verificación de ida y vuelta...
             let opcionesEliminatoria = { esVuelta: false, esIda: false };
             if (partido.tipo === 'ELIMINATORIA') {
                 const partidoIda = await Partido.findOne({
@@ -688,7 +696,6 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 }
             }
 
-            // Guardamos datos si es el partido del usuario, si no, lo simulamos ya
             if (partido._id.toString() === partidoId) {
                 equipoLocalUsuario = equipoLocalData;
                 equipoVisitanteUsuario = equipoVisitanteData;
@@ -700,6 +707,10 @@ router.get('/jugar_partido/:idPartido', requireLogin, async (req, res) => {
                 partido.golesVisitante = resultadoIA.marcador.visitante;
                 partido.jugado = true;
                 await partido.save();
+                await Promise.all([
+                    consumirConvocatorias({ Jugador }, partido.partidaId, partido.equipoLocal._id),
+                    consumirConvocatorias({ Jugador }, partido.partidaId, partido.equipoVisitante._id)
+                ]);
 
                 partidosIADeHoy.push({
                     partidoId: partido._id,
@@ -761,7 +772,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
             return res.json({ terminado: true, marcador: sim.estadoMarcador });
         }
 
-        // Inicialización y persistencia de variables de control del flujo en la sesión
         if (sim.tiempoAnadido === undefined) sim.tiempoAnadido = 0;
         if (sim.minutoAdicionalActual === undefined) sim.minutoAdicionalActual = 0;
         if (sim.estadoPausa === undefined) sim.estadoPausa = null; 
@@ -783,7 +793,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         if (sim.tandaPenaltis.activo) {
             let tp = sim.tandaPenaltis;
             
-            // Si la tanda ya ha finalizado pero se llama de nuevo al endpoint
             if (tp.finalizada) {
                 sim.completado = true;
                 req.session.partidoEnVivo = sim;
@@ -793,7 +802,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
             const local = sim.local;
             const visitante = sim.visitante;
 
-            // Ordenamos tiradores por la estadística de lanzamiento de penaltis
             const tiradoresLocal = [...local.jugadores].sort((a,b) => (b.atributos?.tiro?.lanzamientoPenaltis ?? 50) - (a.atributos?.tiro?.lanzamientoPenaltis ?? 50));
             const tiradoresVisitante = [...visitante.jugadores].sort((a,b) => (b.atributos?.tiro?.lanzamientoPenaltis ?? 50) - (a.atributos?.tiro?.lanzamientoPenaltis ?? 50));
 
@@ -817,7 +825,7 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                 }
                 
                 sim.estadoMarcador.eventos.push(eventoPenalti);
-                tp.turnoLocal = false; // El próximo tiro le corresponde al visitante
+                tp.turnoLocal = false;
             } else {
                 const tVisitante = tiradoresVisitante[(tp.ronda - 1) % tiradoresVisitante.length];
                 const golVisitante = ejecutarPenaltiIndividual(tVisitante, porLocal);
@@ -832,16 +840,14 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                 }
                 
                 sim.estadoMarcador.eventos.push(eventoPenalti);
-                tp.turnoLocal = true; // El próximo tiro vuelve al local
+                tp.turnoLocal = true;
             }
 
-            // Comprobación de condiciones matemáticas de finalización de la tanda
             const tirosRestantesLocal = 5 - tp.disparosLocal.length;
             const tirosRestantesVisitante = 5 - tp.disparosVisitante.length;
 
             let ganadorEstablecido = false;
 
-            // Fase inicial de 5 penaltis por bando
             if (tp.disparosLocal.length <= 5 && tp.disparosVisitante.length <= 5) {
                 if (tp.golesLocal > tp.golesVisitante + tirosRestantesVisitante) {
                     tp.finalizada = true;
@@ -849,14 +855,11 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                 } else if (tp.golesVisitante > tp.golesLocal + tirosRestantesLocal) {
                     tp.finalizada = true;
                     ganadorEstablecido = true;
-                } else if (tp.disparosLocal.length === 5 && tp.disparosVisitante.length === 5 && tp.golesLocal === tp.golesVisitante) {
-                    // Muerte súbita habilitada: Empate a 5 tiros, la tanda continúa
                 } else if (tp.disparosLocal.length === 5 && tp.disparosVisitante.length === 5 && tp.golesLocal !== tp.golesVisitante) {
                     tp.finalizada = true;
                     ganadorEstablecido = true;
                 }
             } 
-            // Fase de muerte súbita (ronda > 5)
             else if (tp.disparosLocal.length === tp.disparosVisitante.length) {
                 if (tp.golesLocal !== tp.golesVisitante) {
                     tp.finalizada = true;
@@ -876,13 +879,16 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                     texto: `🏆 ¡Tanda de penaltis terminada! Ganador: ${tp.golesLocal > tp.golesVisitante ? local.nombre : visitante.nombre}.`
                 });
 
-                // Guardado final del partido en BBDD
                 const partidoBBDD = await Partido.findById(idPartido);
                 if (partidoBBDD) {
                     partidoBBDD.golesLocal = sim.estadoMarcador.golesLocal;
                     partidoBBDD.golesVisitante = sim.estadoMarcador.golesVisitante;
                     partidoBBDD.jugado = true;
                     await partidoBBDD.save();
+                    await Promise.all([
+                        consumirConvocatorias({ Jugador }, partidoBBDD.partidaId, partidoBBDD.equipoLocal),
+                        consumirConvocatorias({ Jugador }, partidoBBDD.partidaId, partidoBBDD.equipoVisitante)
+                    ]);
                 }
             }
 
@@ -906,7 +912,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         let minutoHito = sim.enProrroga ? 105 : 45;
         const requiereProrroga = sim.tipo === 'FINAL' || sim.tipo === 'ELIMINATORIA';
 
-        // Gestión de las reanudaciones tras pausas de tiempos (Descansos)
         if (sim.estadoPausa === 'DESCANSO') {
             sim.estadoPausa = null;
             sim.tiempoAnadido = 0;
@@ -930,7 +935,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         let simulandoMinutoEfectivo = sim.minutoActual;
         let esDescuentoActivo = false;
 
-        // Cálculos para determinar si estamos en tiempo de descuento
         if (sim.minutoActual === minutoHito || sim.minutoActual === limiteMinutos) {
             if (sim.tiempoAnadido === 0) {
                 sim.tiempoAnadido = Math.floor(Math.random() * 4) + 1; 
@@ -981,7 +985,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
         let eventoOcurrido = eventosMinuto[0] || null;
 
         // --- 3.5 LÓGICA DE SUSTITUCIONES EN DIFERIDO (BALÓN PARADO) ---
-        // El balón se considera detenido si ocurre una jugada ('GOL' u 'OCASION') o si finaliza un tiempo
         const esFinDeTiempo = (sim.minutoActual === minutoHito || sim.minutoActual === limiteMinutos) && (sim.minutoAdicionalActual === sim.tiempoAnadido);
         const juegoInterrumpido = (eventoOcurrido !== null) || esFinDeTiempo;
 
@@ -1071,6 +1074,10 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
                 partidoBBDD.golesVisitante = sim.estadoMarcador.golesVisitante;
                 partidoBBDD.jugado = true;
                 await partidoBBDD.save();
+                await Promise.all([
+                    consumirConvocatorias({ Jugador }, partidoBBDD.partidaId, partidoBBDD.equipoLocal),
+                    consumirConvocatorias({ Jugador }, partidoBBDD.partidaId, partidoBBDD.equipoVisitante)
+                ]);
             }
         }
 
@@ -1096,7 +1103,6 @@ router.post('/partido-en-vivo/:idPartido/tick', requireLogin, async (req, res) =
             jugadoresVisitante: jugadoresVisitanteActualizados
         });
 
-
     } catch (error) {
         console.error("Error al simular tick del partido:", error);
         return res.status(500).json({ success: false, message: "Error interno del motor." });
@@ -1108,33 +1114,26 @@ router.get('/partido/:idPartido/tactica', requireLogin, async (req, res) => {
     try {
         const partidoId = req.params.idPartido;
 
-        // Validar que exista el partido en la base de datos
         const partidoUsuario = await Partido.findById(partidoId).populate('equipoLocal equipoVisitante');
         if (!partidoUsuario) return res.status(404).send("Partido no encontrado.");
 
-        // Recuperar los datos del partido en vivo desde la sesión
         const partidoEnVivo = req.session.partidoEnVivo;
         if (!partidoEnVivo || partidoEnVivo.partidoId !== partidoId) {
-            // Si por alguna razón se limpia la sesión, lo mandamos de vuelta a recargar el partido
             return res.redirect(`/jugar_partido/${partidoId}`);
         }
 
-        // Determinar cuál es el equipo del usuario en este partido
         const clubUsuarioId = req.session.clubId; 
         const esLocalUsuario = partidoUsuario.equipoLocal._id.toString() === clubUsuarioId;
-
-        // ¡IMPORTANTE! Extraemos los jugadores directamente de la SESIÓN actual del partido,
-        // así si ya ha hecho cambios durante el partido, se mantienen en la pizarra.
         const equipoUser = esLocalUsuario ? partidoEnVivo.local : partidoEnVivo.visitante;
 
         res.render('partidoTactica', {
             title: 'Ajustes Tácticos - ' + equipoUser.nombre,
             partidoBBDD: partidoUsuario,
-            equipoUser: equipoUser, // Contiene { id, nombre, jugadores, suplentes } extraídos de la sesión
+            equipoUser: equipoUser,
             tacticaInicial: equipoUser.formacion || '4-3-3',
             estiloInicial: equipoUser.estiloJuego || 'ESTÁNDAR',
             mentalidadInicial: equipoUser.mentalidad || 'EQUILIBRADA',
-            formaciones: FORMACIONES // Asegúrate de que FORMACIONES esté accesible en este archivo
+            formaciones: FORMACIONES
         });
 
     } catch (error) {
@@ -1147,7 +1146,7 @@ router.get('/partido/:idPartido/tactica', requireLogin, async (req, res) => {
 router.post('/partido/:idPartido/tactica', requireLogin, async (req, res) => {
     try {
         const partidoId = req.params.idPartido;
-        const { formacion, estiloJuego, mentalidad, titulares } = req.body; // 'titulares' es un array de 11 IDs en orden
+        const { formacion, estiloJuego, mentalidad, titulares } = req.body;
 
         const partidoEnVivo = req.session.partidoEnVivo;
         if (!partidoEnVivo || partidoEnVivo.partidoId !== partidoId) {
@@ -1158,12 +1157,10 @@ router.post('/partido/:idPartido/tactica', requireLogin, async (req, res) => {
         const esLocal = partidoEnVivo.local.id.toString() === clubUsuarioId;
         const equipoAEditar = esLocal ? 'local' : 'visitante';
 
-        // 1. Aplicar tácticas colectivas inmediatas
         partidoEnVivo[equipoAEditar].formacion = formacion;
         partidoEnVivo[equipoAEditar].estiloJuego = estiloJuego;
         partidoEnVivo[equipoAEditar].mentalidad = mentalidad;
 
-        // Todos los jugadores para buscar por ID
         const todosLosJugadoresDisponibles = [
             ...partidoEnVivo[equipoAEditar].jugadores,
             ...partidoEnVivo[equipoAEditar].suplentes
@@ -1173,44 +1170,27 @@ router.post('/partido/:idPartido/tactica', requireLogin, async (req, res) => {
             partidoEnVivo.cambiosPendientes = [];
         }
 
-        // Recuperamos los IDs actuales de los que ya están en el campo
         const titularesActualesIds = partidoEnVivo[equipoAEditar].jugadores.map(j => j ? j._id.toString() : null);
-
-        // Creamos un nuevo array provisional para reordenar el once inicial de forma inmediata
-        // Lo inicializamos con el tamaño del array que nos manda el cliente
         let nuevoOnceInicial = new Array(titulares.length).fill(null);
 
-        // --- FASE 1: PROCESAR INTERCAMBIOS POSICIONALES (Entre jugadores que ya juegan) ---
         titulares.forEach((nuevoId, index) => {
             if (!nuevoId || nuevoId === 'vacio') return;
-            
-            // ¿Este jugador ya estaba jugando en el campo antes de abrir la pantalla de táctica?
             const yaEstabaEnElCampo = titularesActualesIds.includes(nuevoId.toString());
-
             if (yaEstabaEnElCampo) {
-                // Buscamos el objeto completo del jugador que ya estaba en el campo
                 const jugadorObjeto = partidoEnVivo[equipoAEditar].jugadores.find(j => j && j._id.toString() === nuevoId.toString());
-                // Lo posicionamos inmediatamente en su nuevo puesto táctico en el campo
                 nuevoOnceInicial[index] = jugadorObjeto;
             }
         });
 
-        // --- FASE 2: PROCESAR SUSTITUCIONES REALES (Jugador que entra del banquillo) ---
         titulares.forEach((nuevoId, index) => {
             if (!nuevoId || nuevoId === 'vacio') return;
-
-            // Si esta posición del nuevo Once ya fue ocupada en la FASE 1 por un intercambio interno, pasamos de largo
             if (nuevoOnceInicial[index] !== null) return;
 
-            // Si llegamos aquí, significa que en esta posición ('index') el usuario puso un ID que viene del banquillo.
-            // Averiguamos quién estaba jugando originalmente en esa posición exacta
             const idActualEnEsePuesto = titularesActualesIds[index];
-            
             const jugadorQueSale = todosLosJugadoresDisponibles.find(j => j && j._id.toString() === idActualEnEsePuesto);
             const jugadorQueEntra = todosLosJugadoresDisponibles.find(j => j && j._id.toString() === nuevoId.toString());
 
             if (jugadorQueSale && jugadorQueEntra) {
-                // Evitamos duplicar la petición si ya estaba en cola
                 const yaExiste = partidoEnVivo.cambiosPendientes.some(c => 
                     c.equipo === equipoAEditar && 
                     c.saleId === jugadorQueSale._id.toString() && 
@@ -1224,20 +1204,15 @@ router.post('/partido/:idPartido/tactica', requireLogin, async (req, res) => {
                         saleNombre: jugadorQueSale.nombre,
                         entraId: jugadorQueEntra._id.toString(),
                         entraNombre: jugadorQueEntra.nombre,
-                        puestoIndex: index // Guardamos el índice donde debe meterse cuando el motor procese el tick
+                        puestoIndex: index
                     });
                 }
 
-                // Mientras se procesa la sustitución en el siguiente minuto del motor de juego,
-                // mantenemos al jugador actual en el campo para que el partido no se quede con un hueco vacío
                 nuevoOnceInicial[index] = jugadorQueSale;
             }
         });
 
-        // 3. Sobrescribimos el array de jugadores en el campo reflejando los cambios posicionales instantáneos
         partidoEnVivo[equipoAEditar].jugadores = nuevoOnceInicial;
-
-        // Guardamos todo el estado actualizado en la sesión del servidor
         req.session.partidoEnVivo = partidoEnVivo;
 
         res.json({ success: true, redirectUrl: `/jugar_partido/${partidoId}` });
@@ -1252,21 +1227,17 @@ router.get('/competicion/:idCompeticion/clasificacion', requireLogin, async (req
     try {
         const idCompeticion = req.params.idCompeticion;
         
-        // 1. Buscar todos los partidos JUGADOS de esta competición
         const partidos = await Partido.find({ 
             competicionId: idCompeticion, 
             jugado: true 
         }).populate('equipoLocal equipoVisitante');
 
-        // 2. Objeto temporal para ir sumando los puntos
         const tabla = {};
 
         partidos.forEach(p => {
-            // Inicializar equipos en la tabla si no existen
             if (!tabla[p.equipoLocal._id]) tabla[p.equipoLocal._id] = { club: p.equipoLocal, pts: 0, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0 };
             if (!tabla[p.equipoVisitante._id]) tabla[p.equipoVisitante._id] = { club: p.equipoVisitante, pts: 0, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0 };
 
-            // Sumar Partidos Jugados (PJ), Goles a Favor (GF) y Goles en Contra (GC)
             tabla[p.equipoLocal._id].pj += 1;
             tabla[p.equipoVisitante._id].pj += 1;
             
@@ -1275,7 +1246,6 @@ router.get('/competicion/:idCompeticion/clasificacion', requireLogin, async (req
             tabla[p.equipoVisitante._id].gf += p.golesVisitante;
             tabla[p.equipoVisitante._id].gc += p.golesLocal;
 
-            // Calcular Puntos (PTS) y Victorias/Empates/Derrotas
             if (p.golesLocal > p.golesVisitante) {
                 tabla[p.equipoLocal._id].pts += 3;
                 tabla[p.equipoLocal._id].pg += 1;
@@ -1292,10 +1262,9 @@ router.get('/competicion/:idCompeticion/clasificacion', requireLogin, async (req
             }
         });
 
-        // 3. Convertir el objeto a Array y ordenarlo por puntos (y diferencia de goles)
         let clasificacion = Object.values(tabla).sort((a, b) => {
-            if (b.pts !== a.pts) return b.pts - a.pts; // Mayor puntuación
-            return (b.gf - b.gc) - (a.gf - a.gc);     // Diferencia de goles
+            if (b.pts !== a.pts) return b.pts - a.pts;
+            return (b.gf - b.gc) - (a.gf - a.gc);
         });
 
         res.render('clasificacion', { clasificacion });
@@ -1304,18 +1273,17 @@ router.get('/competicion/:idCompeticion/clasificacion', requireLogin, async (req
         res.status(500).send("Error al cargar la clasificación");
     }
 });
+
 // Ruta para ver las Estadísticas del Club
 router.get('/estadisticas', requireLogin, async (req, res) => {
     try {
         const partidaId = req.session.partidaId;
-        // Hacemos populate anidado para traernos a los jugadores de la plantilla
         const partida = await Partida.findById(partidaId).populate({
             path: 'clubSeleccionado',
             populate: { path: 'plantilla' }
         });
         const clubUsuario = partida.clubSeleccionado;
 
-        // --- 1. ESTADÍSTICAS DE FORMACIONES ---
         const partidosJugados = await Partido.find({
             partidaId: partidaId,
             jugado: true,
@@ -1353,8 +1321,6 @@ router.get('/estadisticas', requireLogin, async (req, res) => {
             }
         });
 
-        // --- 2. RENDIMIENTO INDIVIDUAL (TOP 5) ---
-        // Sumamos los stats de todas las competiciones para cada jugador
         const statsJugadores = clubUsuario.plantilla.map(jugador => {
             let tGoles = 0, tAsistencias = 0, tMinutos = 0, tPj = 0, sumaNotas = 0;
             
@@ -1363,7 +1329,7 @@ router.get('/estadisticas', requireLogin, async (req, res) => {
                 tAsistencias += s.asistencias;
                 tMinutos += s.minutos;
                 tPj += s.pj;
-                sumaNotas += (s.notaMedia * s.pj); // Ponderamos la nota por los partidos jugados
+                sumaNotas += (s.notaMedia * s.pj);
             });
 
             let notaMediaGlobal = tPj > 0 ? (sumaNotas / tPj).toFixed(2) : 0;
@@ -1379,7 +1345,6 @@ router.get('/estadisticas', requireLogin, async (req, res) => {
             };
         });
 
-        // Ordenamos y sacamos los Top 5 de cada categoría
         const topGoleadores = [...statsJugadores].filter(j => j.goles > 0).sort((a, b) => b.goles - a.goles).slice(0, 5);
         const topAsistentes = [...statsJugadores].filter(j => j.asistencias > 0).sort((a, b) => b.asistencias - a.asistencias).slice(0, 5);
         const topMinutos = [...statsJugadores].filter(j => j.minutos > 0).sort((a, b) => b.minutos - a.minutos).slice(0, 5);
@@ -1401,6 +1366,7 @@ router.get('/estadisticas', requireLogin, async (req, res) => {
         res.status(500).send("Error al cargar la página de estadísticas");
     }
 });
+
 router.get('/clasificacion/:competicionId', requireLogin, async (req, res) => {
     try {
         const competicionId = req.params.competicionId;
@@ -1426,7 +1392,6 @@ router.get('/clasificacion/:competicionId', requireLogin, async (req, res) => {
 
         const tieneEliminatorias = todosLosPartidos.some(p => p.tipo === 'ELIMINATORIA' || p.tipo === 'FINAL');
 
-        // BLOQUE 1: PROCESAR TABLA DE CLASIFICACIÓN
         const tabla = {};
         const mapaEquiposGrupos = {};
 
@@ -1483,7 +1448,6 @@ router.get('/clasificacion/:competicionId', requireLogin, async (req, res) => {
             });
         }
 
-        // BLOQUE 2: PROCESAR CUADRO DE ELIMINATORIAS (SI TIENE)
         const rondas = {};
         if (tieneEliminatorias) {
             const getNombreRonda = (jornada, tipo) => {
@@ -1506,7 +1470,7 @@ router.get('/clasificacion/:competicionId', requireLogin, async (req, res) => {
 
         const partidosPorJornada = {};
         todosLosPartidos.forEach(p => {
-            if (p.tipo === 'LIGA') { // Solo agrupamos jornadas de liga regular
+            if (p.tipo === 'LIGA') {
                 if (!partidosPorJornada[p.jornada]) partidosPorJornada[p.jornada] = [];
                 partidosPorJornada[p.jornada].push(p);
             }
@@ -1515,7 +1479,6 @@ router.get('/clasificacion/:competicionId', requireLogin, async (req, res) => {
         const jornadas = Object.keys(partidosPorJornada).sort((a, b) => a - b);
         const jornadaActual = jornadas.find(j => partidosPorJornada[j].some(p => !p.jugado)) || jornadas[jornadas.length - 1];
 
-        // Renderizamos la vista unificada pasándole todo
         res.render('clasificacion', {
             user: req.session.user,
             partida,
@@ -1563,12 +1526,10 @@ router.get('/copa/:competicionId', requireLogin, async (req, res) => {
             });
         }
 
-        // Detectamos si es una copa con formato ida y vuelta en semis
         const nombreComp = competicion.nombre.toLowerCase();
         const copasConDobleSemi = ['copa del rey', 'coppa italia', 'taça de portugal', 'knvb beker', 'copa do brasil'];
         const esDobleSemi = copasConDobleSemi.includes(nombreComp);
 
-        // 3. Agrupamos los partidos por Rondas
         const rondas = {};
         
         const getNombreRonda = (jornada) => {
@@ -1580,7 +1541,7 @@ router.get('/copa/:competicionId', requireLogin, async (req, res) => {
                 case 4: 
                     return esDobleSemi ? 'Semifinal' : 'Semifinal'; 
                 case 5: 
-                    return esDobleSemi ? 'Semifinal' : 'Semifinal'; // Ambas jornadas caen en la misma bolsa
+                    return esDobleSemi ? 'Semifinal' : 'Semifinal';
                 case 6: return 'Final';
                 default: return `Ronda ${jornada}`;
             }
@@ -1678,6 +1639,7 @@ router.get('/ver-competiciones', requireLogin, async (req, res) => {
         res.status(500).send("Error al abrir el explorador");
     }
 });
+
 module.exports = {
     router: router,
     simularPartidosPendientes: simularPartidosPendientes

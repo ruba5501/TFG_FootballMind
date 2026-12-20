@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 /**
  * Radar de ojeo de un club. Un documento = un informe entregado al club:
- *  - tipo 'mision':        resultado de una misión de un ojeador / ojeadorCantera / jefeOjeadores que vuelve a casa.
+ *  - tipo 'mision':        resultado de una misión de un ojeador / jefeOjeadores que vuelve a casa.
  *  - tipo 'oportunidades': informe mensual automático del jefe de ojeadores (contratos < 6 meses, transferibles, libres).
  *
  * Los atributos del jugador NO se guardan aquí: ya son visibles en su ficha. El informe solo apunta al jugador y explica por qué
@@ -27,7 +27,7 @@ const informeOjeoSchema = new mongoose.Schema({
   partidaId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partida', required: true, index: true },
   clubId: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', required: true },
   tipo: { type: String, enum: ['mision', 'oportunidades'], required: true },
-  ojeadorTipo: { type: String, enum: ['ojeador', 'ojeadorCantera', 'jefeOjeadores'], required: true },
+  ojeadorTipo: { type: String, enum: ['ojeador', 'jefeOjeadores'], required: true },
   empleadoId: { type: mongoose.Schema.Types.ObjectId, ref: 'Empleado', default: null },
   empleadoNombre: { type: String, default: null },                    // por si el empleado es despedido después
   paisDestino: { type: String, default: null },                       // null en 'oportunidades' (alcance global)

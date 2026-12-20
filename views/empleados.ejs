@@ -1,12 +1,35 @@
 <%- include('partials/head', {title: 'Gestión de Empleados'}) %>
 <%- include('partials/navbar') %>
+<%
+  // esFilial: el usuario dirige un FILIAL → no hay apartado de cantera, el staff es de solo lectura (lo gestiona la IA de la matriz)
+  const soloLectura = typeof esFilial !== 'undefined' && esFilial === true;
+  const hayFilial = !soloLectura && typeof filial !== 'undefined' && !!filial;
+  const _staffFilial = typeof staffFilial !== 'undefined' ? staffFilial : [];
+  const _candidatos = typeof candidatosFilial !== 'undefined' ? candidatosFilial : [];
+  const _vacFilial = typeof vacantesFilial !== 'undefined' ? vacantesFilial : [];
+  const _paises = typeof paisesOjeo !== 'undefined' ? paisesOjeo : [];
+%>
 <div class="container-fluid mt-3">
+    <% if (soloLectura) { %>
+    <div class="alert alert-info small py-2">
+        <i class="bi bi-info-circle me-1"></i>Eres el entrenador principal del filial. El resto del staff lo gestiona la IA del club matriz.
+        La matriz puede convocar (1 partido) o ascender a tus jugadores.
+    </div>
+    <% } %>
     <ul class="nav nav-pills justify-content-center mb-3" id="traspasosTabs" role="tablist">
         <li class="nav-item">
             <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-listaEmpleados">
                 <i class="bi bi-geo-alt me-2"></i>Lista de Empleados
             </button>
         </li>
+        <% if (hayFilial) { %>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-staffFilial">
+                <i class="bi bi-people me-2"></i>Staff de la Cantera / Filial
+            </button>
+        </li>
+        <% } %>
+        <% if (!soloLectura) { %>
         <li class="nav-item">
             <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-buscadorEmpleados">
                 <i class="bi bi-search me-2"></i>Buscador de Empleados
@@ -17,6 +40,7 @@
                 <i class="bi bi-list-stars me-2"></i>Lista de Objetivos
             </button>
         </li>
+        <% } %>
     </ul>
     <div class="tab-content">
         <div class="tab-pane fade show active" id="tab-listaEmpleados">
@@ -52,9 +76,11 @@
           <td class="<%= e.dias != null && e.dias <= 365 ? 'text-warning fw-bold' : '' %>"><%= e.finTxt %></td>
           <td>
             <button type="button" class="btn btn-outline-info btn-sm" data-ficha="<%= e.id %>" data-nombre="<%= e.nombre %>" data-nacionalidad="<%= e.nacionalidad %>" data-tipo="<%= e.tipo %>">Ficha</button>
+            <% if (!soloLectura) { %>
             <button type="button" class="btn btn-sm <%= e.negociando ? 'btn-warning' : 'btn-outline-success' %>" data-negociar="<%= e.id %>" data-args="<%= JSON.stringify(e.negociacion) %>"><%= e.negociando ? 'Ver negociación' : 'Renovar' %></button>
             <% if (e.mision) { %><button type="button" class="btn btn-outline-secondary btn-sm" data-cancelar="<%= e.id %>">Cancelar misión</button><% } %>
             <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmarDespido('<%= e.id %>')">Despedir</button>
+            <% } %>
         </td>
         </tr>
       <% }) %>
@@ -63,6 +89,94 @@
     <p id="eVacio" class="text-muted text-center <%= empleados.length ? 'd-none' : '' %>">No hay empleados que mostrar. Ficha personal desde el buscador.</p>
   </div>
 </div>
+<% if (hayFilial) { %>
+<div class="tab-pane fade" id="tab-staffFilial">
+  <p class="small mb-1">
+    <strong><%= filial.nombre %></strong> · <%= _staffFilial.length %> empleados.
+    <% if (_vacFilial.length) { %><span class="text-danger">Puestos sin cubrir: <%= _vacFilial.join(', ') %>.</span><% } %>
+  </p>
+  <p class="small text-muted mb-2">
+    Los ojeadores del filial buscan promesas juveniles (15-17 años) que se incorporan a la cantera. El entrenador principal del filial
+    da experiencia extra y profesionalidad a los sub-20 del filial y del primer equipo. Contratar cuesta
+    <%= Math.round(costes.prima * 100) %>% del salario anual y despedir paga una indemnización; ambos salen de la caja de tu club.
+  </p>
+  <div class="table-responsive">
+    <table class="table table-dark table-hover table-sm align-middle small text-nowrap">
+      <thead><tr><th>Nombre</th><th>Cargo</th><th>Edad</th><th>Calidad</th><th>Reputación</th><th>Salario</th><th>Fin contrato</th><th>Acciones</th></tr></thead>
+      <tbody>
+      <% _staffFilial.forEach(e => { %>
+        <tr>
+          <td><%= e.nombre %><% if (e.mision) { %><div class="text-info"><i class="bi bi-airplane me-1"></i><%= e.mision %></div><% } %></td>
+          <td><%= e.cargo %></td>
+          <td><%= e.edad %></td>
+          <td><% if (e.calidad != null) { %><span class="badge text-bg-<%= e.calidad >= 75 ? 'success' : e.calidad >= 50 ? 'warning' : 'danger' %>"><%= e.calidad %></span><% } else { %>—<% } %></td>
+          <td><%= e.reputacion ?? '—' %></td>
+          <td><%= e.salarioTxt %></td>
+          <td class="<%= e.dias != null && e.dias <= 365 ? 'text-warning fw-bold' : '' %>"><%= e.finTxt %></td>
+          <td>
+            <button type="button" class="btn btn-outline-info btn-sm" onclick="verAtributosEmpleado('<%= e.id %>', this.dataset)" data-nombre="<%= e.nombre %>" data-nacionalidad="<%= e.nacionalidad %>" data-tipo="<%= e.tipo %>">Ficha</button>
+            <% if (e.tipo === 'ojeador') { %>
+              <% if (e.mision) { %>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="filialCancelarMision('<%= e.id %>')">Cancelar misión</button>
+              <% } else { %>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="filialAbrirMision('<%= e.id %>', '<%= e.nombre %>')"><i class="bi bi-airplane me-1"></i>Misión de cantera</button>
+              <% } %>
+              <a class="btn btn-outline-light btn-sm" href="/ojeador/informe/<%= e.id %>">Último informe</a>
+            <% } %>
+            <button type="button" class="btn btn-sm <%= e.negociando ? 'btn-warning' : 'btn-outline-success' %>" data-negociar="<%= e.id %>" data-args="<%= JSON.stringify(e.negociacion) %>"><%= e.negociando ? 'Ver negociación' : 'Renovar' %></button>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="filialDespedir('<%= e.id %>')">Despedir</button>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!_staffFilial.length) { %><tr><td colspan="8" class="text-center text-muted">El filial no tiene staff.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (_candidatos.length) { %>
+  <h6 class="mt-3">Agentes libres para los puestos vacantes</h6>
+  <div class="table-responsive">
+    <table class="table table-dark table-hover table-sm align-middle small text-nowrap">
+      <thead><tr><th>Nombre</th><th>Cargo</th><th>Edad</th><th>Calidad</th><th>Reputación</th><th>Licencia</th><th>Salario</th><th>Años</th><th></th></tr></thead>
+      <tbody>
+      <% _candidatos.forEach(e => { %>
+        <tr>
+          <td><%= e.nombre %></td><td><%= e.cargo %></td><td><%= e.edad %></td>
+          <td><% if (e.calidad != null) { %><span class="badge text-bg-<%= e.calidad >= 75 ? 'success' : e.calidad >= 50 ? 'warning' : 'danger' %>"><%= e.calidad %></span><% } else { %>—<% } %></td>
+          <td><%= e.reputacion ?? '—' %></td><td><%= e.licencia %></td><td><%= e.salarioTxt %></td>
+          <td>
+            <select class="form-select form-select-sm w-auto" id="anios-<%= e.id %>">
+              <% for (let a = costes.aniosContrato[0]; a <= costes.aniosContrato[1]; a++) { %><option value="<%= a %>" <%= a === 2 ? 'selected' : '' %>><%= a %></option><% } %>
+            </select>
+          </td>
+          <td><button type="button" class="btn btn-outline-success btn-sm" onclick="filialContratar('<%= e.id %>')">Contratar</button></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+
+<div class="modal fade" id="modalMisionFilial" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header"><h6 class="modal-title">Misión de cantera · <span id="mfNombre"></span></h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body small">
+        <input type="hidden" id="mfId">
+        <label class="mb-1">País</label>
+        <select id="mfPais" class="form-select form-select-sm mb-2"><% _paises.forEach(p => { %><option><%= p %></option><% }) %></select>
+        <label class="mb-1">Duración (meses)</label>
+        <input id="mfMeses" type="number" class="form-control form-control-sm mb-2" min="<%= costes.mision.MIN_MESES %>" max="<%= costes.mision.MAX_MESES %>" value="<%= costes.mision.MIN_MESES %>">
+        <div class="text-muted">Coste: <%= costes.mision.COSTE_MES.toLocaleString('es-ES') %> € / mes (caja de tu club).</div>
+        <div id="mfError" class="text-danger mt-1"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-primary btn-sm" onclick="filialEnviarMision()">Enviar</button></div>
+    </div>
+  </div>
+</div>
+<% } %>
+<% if (!soloLectura) { %>
 <div class="tab-pane fade" id="tab-buscadorEmpleados">
             <div class="card shadow-sm mb-4">
                 <div class="card-body bg-dark text-white rounded">
@@ -112,10 +226,8 @@
                                 <option value="medico">médico</option>
                                 <option value="fisio">fisio</option>
                                 <option value="ojeador">ojeador</option>
-                                <option value="ojeadorCantera">ojeador Cantera</option>
                                 <option value="entrenadorPrincipal">entrenador</option>
                                 <option value="segundoEntrenador">segundo Entrenador</option>
-                                <option value="entrenadorCantera">entrenador Cantera</option>
                             </select>
                         </div>
 
@@ -329,6 +441,7 @@
                 <% }) %>
             </div>
         </div>
+<% } %>
     </div>
 </div>
 
@@ -339,3 +452,38 @@
 <script src="/js/plantilla.js"></script>
 <script src="/js/buscadorTraspasos.js"></script>
 <script src="/js/empleados-tabla.js"></script>
+<% if (hayFilial) { %>
+<script>
+(function () {
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const recargar = () => { sessionStorage.setItem('tabEmpleados', '#tab-staffFilial'); location.reload(); };
+  window.filialDespedir = async (id) => {
+    if (!confirm('¿Despedir a este empleado del filial? Se pagará la indemnización de la caja de tu club.')) return;
+    const r = await post('/empleados/despedir/' + id);
+    if (r.ok) recargar(); else alert(await r.text());
+  };
+  window.filialContratar = async (id) => {
+    const sel = document.getElementById('anios-' + id);
+    const r = await post('/empleados/filial/contratar/' + id, { anios: sel ? sel.value : 2 });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.success) recargar(); else alert(d.message || 'No se pudo contratar');
+  };
+  window.filialAbrirMision = (id, nombre) => {
+    document.getElementById('mfId').value = id; document.getElementById('mfNombre').textContent = nombre; document.getElementById('mfError').textContent = '';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMisionFilial')).show();
+  };
+  window.filialEnviarMision = async () => {
+    const r = await post('/ojeador/enviar-ojeador', { ojeadorId: document.getElementById('mfId').value, pais: document.getElementById('mfPais').value, meses: Number(document.getElementById('mfMeses').value) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.success) recargar(); else document.getElementById('mfError').textContent = d.message || 'No se pudo enviar';
+  };
+  window.filialCancelarMision = async (id) => {
+    if (!confirm('¿Cancelar la misión? El coste ya pagado no se devuelve.')) return;
+    const r = await post('/ojeador/cancelar', { ojeadorId: id });
+    if (r.ok) recargar(); else alert((await r.json().catch(() => ({}))).message || 'No se pudo cancelar');
+  };
+  const t = sessionStorage.getItem('tabEmpleados');
+  if (t) { sessionStorage.removeItem('tabEmpleados'); const b = document.querySelector('[data-bs-target="' + t + '"]'); if (b) bootstrap.Tab.getOrCreateInstance(b).show(); }
+})();
+</script>
+<% } %>

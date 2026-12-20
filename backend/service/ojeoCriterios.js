@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Criterios PUROS de las misiones de ojeo (sin BD): nivel del ojeador, bonus por idioma/región, visibilidad de los jugadores,
+ * Criterios PUROS de las misiones de ojeo (sin BD; sirven igual al ojeador de un club matriz y al de un filial): nivel del ojeador, bonus por idioma/región, visibilidad de los jugadores,
  * ajuste de un fichaje al club (nivel, necesidad, presupuesto) y selección ponderada por criterio.
  * Todas las perillas están en config/balance.js → MISIONES.
  */
@@ -138,12 +138,15 @@ const claveDia = (f) => `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.get
 /** Año en que empezó la temporada que contiene `f` (la temporada empieza el día B.CICLO). */
 const anioTemporada = (f) => (f.getMonth() + 1 >= B.CICLO.MES ? f.getFullYear() : f.getFullYear() - 1);
 const esDiaInformeMensual = (f) => f.getDate() === M.JEFE.DIA_MES;
-const esDiaCantera = (f) => f.getDay() === M.ENTRENADOR_CANTERA.DIA_SEMANA;
+/** Día semanal de entrenamiento juvenil del entrenador principal del filial. */
+const esDiaCantera = (f) => f.getDay() === M.ENTRENADOR_FILIAL.DIA_SEMANA;
+/** Día semanal en que la matriz IA revisa a los jugadores del filial del usuario (convocar/ascender). */
+const esDiaMatrizFilial = (f) => f.getDay() === M.FILIAL.DIA_SEMANA;
 const sumarMeses = (f, n) => { const d = new Date(f); d.setMonth(d.getMonth() + n); return d; };
 const mesesEntre = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / MS_MES));
 
 module.exports = {
   nivelDeteccion, precisionOjeador, calidadEmpleado, bonusMision, numeroInforme, criterio,
   perfilClub, visibilidad, puntuarCandidato, puntuarPromesa, seleccionar,
-  periodo, claveDia, anioTemporada, esDiaInformeMensual, esDiaCantera, sumarMeses, mesesEntre
+  periodo, claveDia, anioTemporada, esDiaInformeMensual, esDiaCantera, esDiaMatrizFilial, sumarMeses, mesesEntre
 };

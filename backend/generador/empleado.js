@@ -82,8 +82,6 @@ function legacyAtributos(rng, tipo, f, { reputacion, experiencia, estiloClub, me
     case 'fisio': Object.assign(L, { nivelRecuperacion: f.recuperacion, nivelPrevencionLesiones: f.prevencionLesiones }); break;
     case 'ojeador': Object.assign(L, { nivelDeteccion: a(f.deteccion, f.precision), nivelCantera: Math.round(f.deteccion * 0.5) }); break;
     case 'jefeOjeadores': L.nivelDeteccion = a(f.precisionInformes, f.intuicionTalento); break;
-    case 'ojeadorCantera': Object.assign(L, { nivelDeteccion: Math.round(f.deteccion * 0.7), nivelCantera: f.deteccion }); break;
-    case 'entrenadorCantera': Object.assign(L, { desarrolloJovenes: f.desarrolloJovenes, nivelTecnico: f.tecnicaIndividual }); break;
     default: break;
   }
   return L;
@@ -91,7 +89,7 @@ function legacyAtributos(rng, tipo, f, { reputacion, experiencia, estiloClub, me
 
 /**
  * @param ctx {rng, fechaPartida, nombresUsados}
- * @param p {tipo, club:{pais,reputacion}, estiloClub, mentalidadClub, libre?: boolean}
+ * @param p {tipo, club:{pais,reputacion,esFilial?:boolean}, estiloClub, mentalidadClub, libre?: boolean}
  */
 function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidadClub = 'EQUILIBRADA', libre = false, identidad = null }) {
   const { rng } = ctx;
@@ -99,11 +97,12 @@ function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidad
   const [mu, sd, emin, emax] = cfg.edad;
   // `identidad` (opcional, todo parcial): fija datos ya conocidos (p. ej. un exjugador reconvertido). Sin ella, comportamiento idéntico al anterior.
   const id = identidad || {};
-  const edad = id.edad != null ? id.edad : Math.round(clamp(rng.gauss(mu, sd), emin, emax));
+  const esFilial = Boolean(club && club.esFilial);
+  const edad = id.edad != null ? id.edad : Math.round(clamp(rng.gauss(mu - (esFilial ? 2 : 0), sd), emin, emax));
   const z = (edad - mu) / sd;
   const repClub = club.reputacion;
 
-  let reputacionPersonal = id.reputacion != null ? id.reputacion : repClub * 0.88 + 4 + cfg.prestigio + rng.gauss(0, 11) + (z < -0.8 ? -5 : z > 0.8 ? 4 : 0);
+  let reputacionPersonal = id.reputacion != null ? id.reputacion : repClub * 0.88 + 4 + cfg.prestigio + rng.gauss(0, 11) + (z < -0.8 ? -5 : z > 0.8 ? 4 : 0) - (esFilial ? 4 : 0);
   let Q = clamp(reputacionPersonal * 0.8 + 12 + rng.gauss(0, 5) + (z < -0.8 ? 2 : z > 0.8 ? -3 : 0), 15, 96);
 
   const carrera = id.carrera ? { exJugador: !!id.carrera.exJugador, nivel: id.carrera.nivel || 'ninguna', bonusReputacion: 0 } : generarCarrera(rng, cfg, Q);
@@ -128,15 +127,17 @@ function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidad
     ficha.mentalidadPreferida = mentalidadPref;
     ficha.formacionesPreferidas = rng.shuffle(FILTROS_ESTILOS[estiloPref]).slice(0, 2);
     ficha.filosofia = Object.fromEntries(Object.entries(FILOSOFIA_POR_ESTILO[estiloPref]).map(([k, v]) => [k, Math.round(clamp(v + rng.gauss(0, 8), 5, 98))]));
+    const basePedagogia = (ficha.desarrolloJovenes ?? Q) * 0.65 + (ficha.motivacion ?? Q) * 0.35 + (esFilial ? 6 : 0);
+    ficha.pedagogia = Math.round(clamp(basePedagogia + rng.gauss(0, 6), 10, 98));
   }
   let ojeo = {};
-  if (tipo === 'ojeador' || tipo === 'ojeadorCantera' || tipo === 'jefeOjeadores') {
+  if (tipo === 'ojeador' || tipo === 'jefeOjeadores') {
     ojeo = especialidadOjeo(rng, normalizarPais(club.pais));
     ficha.regionEspecialidad = ojeo.regionEspecialidad;
     ficha.paisesConocidos = ojeo.paisesConocidos;
-    ficha.enfoque = tipo === 'ojeadorCantera' ? 'juvenil' : tipo === 'jefeOjeadores' ? 'mixto' : rng.weighted({ adulto: 0.5, mixto: 0.25, juvenil: 0.25 });
+    ficha.enfoque = tipo === 'jefeOjeadores' ? 'mixto' : rng.weighted({ adulto: 0.5, mixto: 0.25, juvenil: 0.25 });
   }
-  if (tipo === 'segundoEntrenador' || tipo === 'entrenadorCantera') { estiloPref = rng.pick(ESTILOS); mentalidadPref = rng.pick(MENTALIDADES); }
+  if (tipo === 'segundoEntrenador') { estiloPref = rng.pick(ESTILOS); mentalidadPref = rng.pick(MENTALIDADES); }
 
   const licencia = cfg.licencia ? (id.licencia || generarLicencia(rng, Q, edad)) : null;
   const anios = eco.aniosContratoStaff(rng);
@@ -148,7 +149,7 @@ function generarEmpleado(ctx, { tipo, club, estiloClub = 'ESTÁNDAR', mentalidad
     personalidad: { ...persona.personalidad, etiqueta: persona.personalidad.etiqueta || etiquetaPersonalidad(persona.personalidad) },
     reputacion: reputacionPersonal, licencia, carrera: { exJugador: carrera.exJugador, nivel: carrera.nivel },
     ficha,
-    atributos: legacyAtributos(rng, tipo, ficha, { reputacion: reputacionPersonal, experiencia, estiloPref, mentalidadPref, regionEspecialidad: ojeo.regionEspecialidad }),
+    atributos: legacyAtributos(rng, tipo, ficha, { reputacion: reputacionPersonal, experiencia, estiloClub, mentalidadClub, estiloPref, mentalidadPref, regionEspecialidad: ojeo.regionEspecialidad }),
     estado: 'libre', paisDestino: null, fechaRegreso: null,
     salario,
     finContrato: libre ? new Date(ctx.fechaPartida) : eco.finContrato(ctx.fechaPartida, anios)
@@ -174,7 +175,7 @@ function calcularSalarioEmpleado(empleado, reputacionClub) {
       entrenadorPrincipal: m(a.nivelTecnico, a.nivelTactico, a.experiencia), segundoEntrenador: m(a.nivelTecnico, a.nivelTactico, a.experiencia),
       preparadorFisico: a.nivelFisico, preparadorTecnico: a.nivelTecnico, preparadorTactico: a.nivelTactico, preparadorPorteros: a.nivelPortero,
       psicologo: a.nivelPsicologico, medico: m(a.nivelMedico, a.nivelPrevencionLesiones), fisio: m(a.nivelRecuperacion, a.nivelPrevencionLesiones),
-      ojeador: a.nivelDeteccion, ojeadorCantera: m(a.nivelDeteccion, a.nivelCantera), entrenadorCantera: m(a.desarrolloJovenes, a.nivelTecnico)
+      ojeador: a.nivelDeteccion
     }[tipo] || 50;
   }
   const reputacionPersonal = empleado.reputacion ?? (empleado.atributos && empleado.atributos.reputacion) ?? 50;

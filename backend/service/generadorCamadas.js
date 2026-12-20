@@ -109,9 +109,9 @@ function generarLoteAgentesLibresInicio(ctx, opciones = {}) {
 }
 
 // ---------- Fase 2: misiones de ojeo ----------
-/** Prob. de que una misión genere un hallazgo nuevo (formado para 'ojeador', juvenil para 'ojeadorCantera'), según el nivel 0..100 del ojeador. */
-function probabilidadHallazgoOjeo(tipoOjeador, nivelOjeador) {
-  const [a, b] = tipoOjeador === 'ojeadorCantera' ? R.OJEO.PROB_JUVENIL_GENERADO : R.OJEO.PROB_FORMADO;
+/** Prob. de que una misión genere un hallazgo nuevo (formado para 'ojeador'), según el nivel 0..100 del ojeador. */
+function probabilidadHallazgoOjeo(_tipoOjeador, nivelOjeador) {
+  const [a, b] = R.OJEO.PROB_FORMADO;
   return lerp(a, b, clamp(nivelOjeador, 0, 100) / 100);
 }
 /** Tope global por temporada: `generadosEstaTemporada` = jugadores con origenGeneracion 'ojeo' creados en la temporada en curso. */
@@ -131,7 +131,7 @@ function generarJugadorOjeado(ctx, pais, nivelOjeador) {
   return marcar(j, { origen: 'ojeo', estadoClub: 'libre', fecha: ctx.fechaPartida, libre: true });
 }
 
-/** Juvenil (15-17) de `pais`, libre / a prueba. Su potencial escala con el nivel de detección del ojeador de cantera. */
+/** Juvenil (15-17) de `pais`, libre / a prueba. Su potencial escala con el nivel de detección del ojeador. */
 function generarJuvenilOjeado(ctx, pais, nivelOjeador) {
   exigirCtx(ctx);
   const { rng } = ctx;

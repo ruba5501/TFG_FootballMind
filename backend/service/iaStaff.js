@@ -5,13 +5,16 @@
 //
 // Se engancha UNA vez por día de juego (como tus otros procesadores) y se autoregula con cadencias propias:
 //   · diario  : resolver ofertas vencidas por el staff del usuario
-//   · semanal : cubrir vacantes de entrenador + posible oferta por el staff del usuario
+//   · semanal : cubrir vacantes de entrenador + staff de los FILIALES (la IA de la matriz contrata/renueva/despide) + posible oferta por el staff del usuario
 //   · mensual : revisión de rendimiento y destituciones (solo clubes con >= 8 jornadas jugadas)
 // Las cadencias se reclaman con findOneAndUpdate atómico, así que avanzar varios días seguidos o repetir una fecha es seguro.
 
 'use strict';
 
 const { StaffIAEstado, NotificacionStaff, OfertaStaff } = require('../models/staffIA');
+const ROLES = require('../config/roles');
+const B = require('../config/balance');
+const { repEfectivaFilial, indemnizacion } = require('./staffFilial');
 
 const DIA = 86400000;
 const JORNADAS_MIN = 8;
@@ -187,7 +190,7 @@ async function despedirEntrenador({ models, partidaId, fecha, club, coach, motiv
     await Club.updateOne({ _id: club._id }, { $pull: { empleados: coach._id } });
     // Indemnización: la mitad del salario restante (se asume salario anual, como el resto de presupuestos)
     const mesesRest = Math.max(0, (+new Date(coach.finContrato) - +fecha) / (30 * DIA));
-    const coste = Math.round((coach.salario || 0) * Math.min(1, mesesRest / 12) * 0.5);
+    const coste = Math.round((coach.salario || 0) * Math.min(1, mesesRest / 12) * B.STAFF_FILIAL.INDEMNIZACION_PCT);
     if (coste > 0) {
         const pagable = Math.min(club.presupuestoTraspasos || 0, coste);
         await Club.updateOne({ _id: club._id }, { $inc: { presupuestoTraspasos: -pagable, deuda: coste - pagable } });
@@ -304,6 +307,92 @@ async function cubrirVacantes({ models, partidaId, fecha, clubUsuarioId, estado 
 }
 
 // =====================================================================================
+//  2b) STAFF DE LOS FILIALES (lo gestiona la IA del club matriz)
+// =====================================================================================
+/**
+ * Mantiene el cuerpo técnico de los filiales con los mismos roles que un club (ROLES[t].cantidad(rep, false, true)):
+ *   · filiales cuya matriz dirige el USUARIO: no se toca (los gestiona él desde Empleados → Staff de la cantera)
+ *   · filial que dirige el USUARIO: la IA gestiona todo su staff salvo el entrenadorPrincipal (ese puesto es el usuario; nunca se despide)
+ *   · resto: la IA renueva a quien expira, despide sobrantes y cubre vacantes con agentes libres
+ * Las indemnizaciones de despido las paga la caja de la matriz (el exceso, a deuda).
+ */
+async function gestionarStaffFilial({ models, partidaId, fecha, clubUsuarioId }) {
+    const out = { fichajes: 0, renovaciones: 0, despidos: 0 };
+    const { Empleado, Club } = models;
+    const SF = B.STAFF_FILIAL;
+    const filiales = await Club.find({ partidaId, esFilial: true }).select('nombre reputacion division clubMatriz').lean();
+    if (!filiales.length) return out;
+
+    const matrices = new Map((await Club.find({ _id: { $in: filiales.map(f => f.clubMatriz).filter(Boolean) } })
+        .select('nombre reputacion presupuestoSalarios presupuestoTraspasos').lean()).map(m => [idStr(m), m]));
+    const gestionados = filiales.filter(f => idStr(f.clubMatriz) !== idStr(clubUsuarioId));   // si la matriz es del usuario, lo gestiona él
+    if (!gestionados.length) return out;
+
+    const staffTodos = await Empleado.find({ partidaId, clubActual: { $in: gestionados.map(f => f._id) }, estado: { $ne: 'jubilado' } }).lean();
+    const porClub = new Map();
+    staffTodos.forEach(e => { const k = idStr(e.clubActual); (porClub.get(k) || porClub.set(k, []).get(k)).push(e); });
+    let libres = await Empleado.find({ partidaId, clubActual: null, estado: 'libre', tipo: { $in: Object.keys(ROLES) } }).lean();
+
+    for (const f of gestionados) {
+        const matriz = matrices.get(idStr(f.clubMatriz)) || null;
+        const rep = repEfectivaFilial(f, matriz);
+        const esDelUsuario = idStr(f) === idStr(clubUsuarioId);
+        const staff = porClub.get(idStr(f)) || [];
+        const clubRef = { reputacion: rep, presupuestoSalarios: (matriz && matriz.presupuestoSalarios) || 0 };
+
+        for (const tipo of Object.keys(ROLES)) {
+            if (esDelUsuario && tipo === 'entrenadorPrincipal') continue;   // el usuario ocupa ese puesto: la IA nunca lo toca
+            const objetivo = ROLES[tipo].cantidad(rep, false, true);
+            let actuales = staff.filter(e => e.tipo === tipo);
+
+            // 1) Renovar los contratos que están a punto de expirar
+            for (const e of actuales) {
+                if (!e.finContrato || (+new Date(e.finContrato) - +fecha) > SF.RENOVAR_ANTES_DIAS * DIA) continue;
+                const anios = SF.ANIOS_CONTRATO[0] + Math.floor(rnd() * (SF.ANIOS_CONTRATO[1] - SF.ANIOS_CONTRATO[0] + 1));
+                await Empleado.updateOne({ _id: e._id }, { $set: { finContrato: addDias(fecha, 365 * anios) } });
+                out.renovaciones++;
+            }
+
+            // 2) Sobrantes (p. ej. tras un cambio de reputación): se despide a los de menor calidad
+            if (actuales.length > objetivo) {
+                const sobran = [...actuales].sort((a, b) => calidadEmpleado(a) - calidadEmpleado(b)).slice(0, actuales.length - objetivo);
+                for (const e of sobran) {
+                    await Empleado.updateOne({ _id: e._id }, { $set: { clubActual: null, estado: 'libre' } });
+                    await Club.updateOne({ _id: f._id }, { $pull: { empleados: e._id } });
+                    if (matriz) {
+                        const coste = indemnizacion(e, fecha), pagable = Math.min(matriz.presupuestoTraspasos || 0, coste);
+                        if (coste > 0) await Club.updateOne({ _id: matriz._id }, { $inc: { presupuestoTraspasos: -pagable, deuda: coste - pagable } });
+                    }
+                    out.despidos++;
+                }
+                actuales = actuales.filter(e => !sobran.includes(e));
+            }
+
+            // 3) Vacantes: el mejor agente libre aceptable (licencia exigida → relajada → cualquiera)
+            for (let n = actuales.length; n < objetivo; n++) {
+                const pool = libres.filter(l => l.tipo === tipo);
+                if (!pool.length) break;
+                const licLista = ROLES[tipo].licencia ? [licenciaRequerida(f), 'C', 'sinLicencia'] : ['sinLicencia'];
+                let elegido = null, mejor = -Infinity;
+                for (const lic of licLista) {
+                    for (const c of pool) { const p = puntuarCandidato(c, clubRef, { licenciaMin: lic }); if (p > mejor) { mejor = p; elegido = c; } }
+                    if (elegido) break;
+                }
+                if (!elegido) elegido = [...pool].sort((a, b) => calidadEmpleado(b) - calidadEmpleado(a))[0];   // el filial no puede quedarse sin staff
+                const anios = SF.ANIOS_CONTRATO[0] + Math.floor(rnd() * (SF.ANIOS_CONTRATO[1] - SF.ANIOS_CONTRATO[0] + 1));
+                await Empleado.updateOne({ _id: elegido._id }, { $set: { clubActual: f._id, estado: 'libre', finContrato: addDias(fecha, 365 * anios) } });
+                await Club.updateOne({ _id: f._id }, { $addToSet: { empleados: elegido._id } });
+                libres = libres.filter(l => idStr(l) !== idStr(elegido));
+                actuales.push(elegido);
+                out.fichajes++;
+                if (tipo === 'entrenadorPrincipal') await noticiar(partidaId, fecha, `${f.nombre} ficha a ${elegido.nombre}`, 'Nuevo entrenador del filial.');
+            }
+        }
+    }
+    return out;
+}
+
+// =====================================================================================
 //  3) FUGA DE CEREBROS (staff del usuario)
 // =====================================================================================
 async function generarOfertasFuga({ models, partidaId, fecha, clubUsuarioId }) {
@@ -377,7 +466,7 @@ async function resolverOfertasVencidas({ models, partidaId, fecha }) {
 //  PUNTO DE ENTRADA DIARIO
 // =====================================================================================
 async function procesarStaffIA({ models, partidaId, fecha, clubUsuarioId }) {
-    const out = { ceses: 0, fichajes: 0, ofertas: 0, vencidas: 0 };
+    const out = { ceses: 0, fichajes: 0, ofertas: 0, vencidas: 0, staffFilial: null };
     try {
         await StaffIAEstado.updateOne({ partidaId }, { $setOnInsert: { partidaId } }, { upsert: true });
         out.vencidas = await resolverOfertasVencidas({ models, partidaId, fecha });
@@ -393,6 +482,7 @@ async function procesarStaffIA({ models, partidaId, fecha, clubUsuarioId }) {
         if (semanal) {
             const estado = await StaffIAEstado.findOne({ partidaId }).lean();   // incluye los ceses de hoy
             out.fichajes = (await cubrirVacantes({ models, partidaId, fecha, clubUsuarioId, estado })).fichajes;
+            out.staffFilial = await gestionarStaffFilial({ models, partidaId, fecha, clubUsuarioId });
             out.ofertas = await generarOfertasFuga({ models, partidaId, fecha, clubUsuarioId });
         }
     } catch (err) {
@@ -402,7 +492,7 @@ async function procesarStaffIA({ models, partidaId, fecha, clubUsuarioId }) {
 }
 
 module.exports = {
-    procesarStaffIA, resolverTacticaIA, ejecutarSalida, salarioMinimoRenovacion,
+    procesarStaffIA, resolverTacticaIA, ejecutarSalida, salarioMinimoRenovacion, gestionarStaffFilial,
     // puras (tests)
     calidadEmpleado, leerIdentidadTactica, licenciaRequerida, posicionEsperada, probabilidadDespido, puntuarCandidato, probabilidadFuga
 };

@@ -85,6 +85,12 @@ const jugadorSchema = new mongoose.Schema({
   potencial: { type: Number, min: 0, max: 100, default: 0 },
 
   clubActual: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null }, // null = agente libre
+  convocatoria: {
+    clubId: { type: mongoose.Schema.Types.ObjectId, ref: 'Club', default: null },
+    desde: { type: Date, default: null },
+    expira: { type: Date, default: null },
+    partidosRestantes: { type: Number, default: 0 }
+  },
   agenteLibreDesde: { type: Date, default: null },
   fechaUltimoFichaje: { type: Date, default: null },
 

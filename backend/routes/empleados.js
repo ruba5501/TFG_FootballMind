@@ -13,6 +13,37 @@ const { prepararEmpleado, CARGOS } = require('../utils/vistaEmpleado');
 const InformeOjeo = require('../models/informeOjeo');
 const B = require('../config/balance');
 const { isValidObjectId } = require('mongoose');
+const ROLES = require('../config/roles');
+const { repEfectivaFilial, huecosFilial, indemnizacion, filialDe } = require('../service/staffFilial');
+
+// Club del usuario (la partida puede traerlo poblado o como id)
+const idClubUsuario = (partida) => (partida.clubSeleccionado && partida.clubSeleccionado._id) || partida.clubSeleccionado;
+
+// IDs de clubes cuyo staff gestiona el usuario: su club y, si dirige una MATRIZ, también su filial/cantera.
+// Si dirige un FILIAL solo ve su staff (lo gestiona la IA del club matriz).
+const clubesGestionables = async (partida) => {
+    const id = idClubUsuario(partida);
+    const club = await Club.findById(id).select('esFilial').lean();
+    const ids = [id];
+    if (club && !club.esFilial) {
+        const fs = await Club.find({ partidaId: partida._id, clubMatriz: id, esFilial: true }).select('_id').lean();
+        ids.push(...fs.map((f) => f._id));
+    }
+    return { ids, esFilial: !!(club && club.esFilial) };
+};
+
+// Contratar, despedir y mandar de misión solo si el usuario dirige un club MATRIZ (en un filial lo hace la IA de la matriz)
+const requireMatriz = async (req, res, next) => {
+    try {
+        const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+        if (!partida) return res.status(404).json({ success: false, message: 'Partida no encontrada' });
+        const { esFilial } = await clubesGestionables(partida);
+        if (esFilial) return res.status(403).json({ success: false, message: 'El staff del filial lo gestiona la IA del club matriz' });
+        next();
+    } catch (err) {
+        res.status(500).json({ success: false, message: 'No se pudo comprobar el club' });
+    }
+};
 
 // El empleado debe ser de la partida en sesión y, con soloMiClub, de tu club
 const comprobarEmpleado = (soloMiClub = false) => async (req, res, next) => {
@@ -21,7 +52,8 @@ const comprobarEmpleado = (soloMiClub = false) => async (req, res, next) => {
         const p = req.params;
         const filtro = { _id: p.id || p.empleadoId || p.ojeadorId || req.body?.ojeadorId, partidaId };
         if (partidaId && soloMiClub) {
-            filtro.clubActual = (await partidasDAO.obtenerPartidaPorId(partidaId)).clubSeleccionado;
+            const partida = await partidasDAO.obtenerPartidaPorId(partidaId);
+            filtro.clubActual = { $in: (await clubesGestionables(partida)).ids };   // tu club y, si es matriz, su filial
         }
         if (!partidaId || !filtro._id || !(await Empleado.exists(filtro))) {
             return res.status(404).json({ success: false, message: 'Empleado no encontrado' });
@@ -36,7 +68,6 @@ const grupos = {
     "Preparadores": ['preparadorFisico', 'preparadorTecnico', 'preparadorTactico', 'preparadorPorteros'],
     "Médicos y Salud": ['psicologo', 'medico', 'fisio'],
     "Ojeadores": ['ojeador'],
-    "Cantera": ['ojeadorCantera', 'entrenadorCantera'],
     "Equipo Técnico": ['entrenadorPrincipal', 'segundoEntrenador'],
     "Dirección": ['directorDeportivo', 'directorFinanciero', 'jefeOjeadores']
 };
@@ -81,7 +112,7 @@ empleadoRouter.get('/empleados', requireLogin, async (req, res) => {
         }).select('nombre').lean();
 
         // Buscar posibles clubes filiales para excluirlos de la lista general
-        const filial = await Club.findOne({ clubMatriz: partida.clubSeleccionado }).select('_id');
+        const filial = await filialDe(Club, partida._id, partida.clubSeleccionado);
 
         // Cargar los clubes rivales de la misma partida
         const clubes = await Club.find({
@@ -144,12 +175,38 @@ empleadoRouter.get('/empleados', requireLogin, async (req, res) => {
             return empleadoObj;
         });
 
+        // ----- Staff de la cantera / filial (solo si el usuario dirige una MATRIZ) -----
+        // Si dirige un FILIAL no hay apartado de cantera: el usuario es su entrenador principal y la IA de la matriz gestiona el resto.
+        const esFilial = clubUsuario.esFilial === true;
+        let staffFilial = [], vacantesFilial = [], candidatosFilial = [], paisesOjeo = [];
+        if (!esFilial && filial) {
+            const rep = repEfectivaFilial(filial, clubUsuario);
+            const staffDocs = await Empleado.find({ partidaId: partida._id, clubActual: filial._id }).lean();
+            // Mismo estado de negociación que en la lista principal: permite "Renovar" desde la pestaña del filial
+            staffFilial = staffDocs.map(e => {
+                e.negociacionActiva = negociacionesActivas.find(n => n.objetivoId.toString() === e._id.toString());
+                return prepararEmpleado(e, partida.fechaActual);
+            });
+            const huecos = huecosFilial(rep, staffDocs);
+            const etiqueta = t => CARGOS[t] || ROLES[t].etiqueta;
+            vacantesFilial = Object.keys(huecos).map(etiqueta);
+            if (Object.keys(huecos).length) {
+                const libres = await Empleado.find({ partidaId: partida._id, clubActual: null, estado: 'libre', tipo: { $in: Object.keys(huecos) } }).limit(300).lean();
+                candidatosFilial = libres.map(e => prepararEmpleado(e, partida.fechaActual))
+                    .sort((a, b) => (b.calidad ?? 0) - (a.calidad ?? 0)).slice(0, 40);
+            }
+            paisesOjeo = (await Club.distinct('pais', { partidaId: partida._id, esFilial: { $ne: true } })).sort();
+        }
+
         res.type('html');
         return res.render('empleados', {
             partida,
             empleados: empleadosConEstado.map(e => prepararEmpleado(e, partida.fechaActual)),
             // El entrenador principal es el propio usuario: nunca es un puesto vacante
-            vacantes: Object.keys(CARGOS).filter(t => t !== 'entrenadorPrincipal' && !clubUsuario.empleados.some(e => e.tipo === t)).map(t => CARGOS[t]),
+            vacantes: Object.keys(CARGOS).filter(t => ROLES[t] && t !== 'entrenadorPrincipal' && !clubUsuario.empleados.some(e => e.tipo === t)
+                && (!esFilial || ROLES[t].cantidad(repEfectivaFilial(clubUsuario, null), true, true) > 0)).map(t => CARGOS[t]),
+            esFilial, filial, staffFilial, vacantesFilial, candidatosFilial, paisesOjeo,
+            costes: { prima: B.STAFF_FILIAL.PRIMA_FICHAJE_PCT, mision: B.MISIONES.DURACION, aniosContrato: B.STAFF_FILIAL.ANIOS_CONTRATO },
             grupos, 
             ligas: ligas,  
             clubes: clubes,
@@ -332,18 +389,77 @@ empleadoRouter.get('/empleado/atributos/:id', requireLogin, comprobarEmpleado(),
     }
 });
 
-empleadoRouter.post('/empleados/despedir/:id', requireLogin, comprobarEmpleado(true), async (req, res) => {
-    await empleadosDAO.eliminarEmpleado(req.params.id);
-    res.status(200).send('Empleado despedido');
+empleadoRouter.post('/empleados/despedir/:id', requireLogin, comprobarEmpleado(true), requireMatriz, async (req, res) => {
+    try {
+        const emp = await Empleado.findById(req.params.id).lean();
+        const clubEmp = emp && emp.clubActual ? await Club.findById(emp.clubActual).select('esFilial').lean() : null;
+        if (clubEmp && clubEmp.esFilial) {
+            // Staff del filial: el despido (indemnización) lo paga la caja del club matriz
+            const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+            const coste = indemnizacion(emp, partida.fechaActual);
+            if (coste > 0) {
+                const r = await Club.updateOne({ _id: idClubUsuario(partida), presupuestoTraspasos: { $gte: coste } }, { $inc: { presupuestoTraspasos: -coste } });
+                if (acertados(r) !== 1) return res.status(400).send('Fondos insuficientes para pagar la indemnización');
+            }
+            await empleadosDAO.eliminarEmpleado(req.params.id);
+            await Club.updateOne({ _id: emp.clubActual }, { $pull: { empleados: emp._id } });
+            if (emp.salario) await Club.updateOne({ _id: idClubUsuario(partida) }, { $inc: { presupuestoSalarios: emp.salario } });   // libera su margen salarial
+            return res.status(200).send(coste > 0 ? `Empleado despedido (indemnización: ${coste.toLocaleString('es-ES')} €)` : 'Empleado despedido');
+        }
+        await empleadosDAO.eliminarEmpleado(req.params.id);
+        res.status(200).send('Empleado despedido');
+    } catch (err) {
+        res.status(500).send('No se pudo despedir al empleado');
+    }
+});
+
+// Contratar un agente libre para el staff del FILIAL (paga la caja del club matriz una prima sobre su salario anual)
+empleadoRouter.post('/empleados/filial/contratar/:id', requireLogin, requireMatriz, async (req, res) => {
+    try {
+        const partida = await partidasDAO.obtenerPartidaPorId(req.session.partidaId);
+        const matriz = await Club.findById(idClubUsuario(partida)).select('reputacion presupuestoSalarios').lean();
+        const filial = matriz && await filialDe(Club, partida._id, matriz._id);
+        if (!filial) return res.status(404).json({ success: false, message: 'Tu club no tiene filial ni cantera' });
+        if (!isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Empleado no encontrado' });
+
+        const emp = await Empleado.findOne({ _id: req.params.id, partidaId: partida._id, clubActual: null, estado: 'libre' }).lean();
+        if (!emp || !ROLES[emp.tipo]) return res.status(404).json({ success: false, message: 'Empleado no disponible' });
+
+        const staff = await Empleado.find({ partidaId: partida._id, clubActual: filial._id }).select('tipo').lean();
+        if (!huecosFilial(repEfectivaFilial(filial, matriz), staff)[emp.tipo]) {
+            return res.status(400).json({ success: false, message: 'El filial no tiene esa vacante' });
+        }
+
+        const [aMin, aMax] = B.STAFF_FILIAL.ANIOS_CONTRATO;
+        const anios = Math.min(aMax, Math.max(aMin, parseInt(req.body.anios, 10) || 2));
+        const prima = Math.round((emp.salario || 0) * B.STAFF_FILIAL.PRIMA_FICHAJE_PCT);
+        // Igual que en la negociación de empleados: la prima sale de la caja y el sueldo consume margen salarial de la matriz
+        const sueldo = emp.salario || 0;
+        const cobro = await Club.updateOne(
+            { _id: matriz._id, presupuestoTraspasos: { $gte: prima }, presupuestoSalarios: { $gte: sueldo } },
+            { $inc: { presupuestoTraspasos: -prima, presupuestoSalarios: -sueldo } });
+        if (acertados(cobro) !== 1) return res.status(400).json({ success: false, message: 'Fondos o margen salarial insuficientes' });
+        const fin = new Date(partida.fechaActual); fin.setFullYear(fin.getFullYear() + anios);
+        // Atómico: solo un clic puede ficharlo
+        const r = await Empleado.updateOne({ _id: emp._id, clubActual: null, estado: 'libre' }, { $set: { clubActual: filial._id, finContrato: fin } });
+        if (acertados(r) !== 1) {
+            await Club.updateOne({ _id: matriz._id }, { $inc: { presupuestoTraspasos: prima, presupuestoSalarios: sueldo } });
+            return res.status(409).json({ success: false, message: 'El empleado ya no está disponible' });
+        }
+        await Club.updateOne({ _id: filial._id }, { $addToSet: { empleados: emp._id } });
+        res.json({ success: true, prima });
+    } catch (err) {
+        res.status(500).json({ success: false, message: 'No se pudo contratar' });
+    }
 });
 
 // ---------- Misiones de ojeo / cantera ----------
 // La resolución (fechaRegreso → informe) la hace service/misionesOjeo.procesarDiaOjeo en el procesador diario.
-const idClubUsuario = (partida) => (partida.clubSeleccionado && partida.clubSeleccionado._id) || partida.clubSeleccionado;
 const acertados = (r) => (r ? (r.matchedCount != null ? r.matchedCount : r.n != null ? r.n : 0) : 0);
 
 // Ruta para mandar a misión
-empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(true), async (req, res) => {
+// Un ojeador cuyo clubActual es el filial busca promesas juveniles (15-17) para la cantera; el coste lo paga la matriz.
+empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(true), requireMatriz, async (req, res) => {
   try {
         const { ojeadorId, pais, meses } = req.body;
         const ojeador = await empleadosDAO.buscarEmpleadoPorId(ojeadorId);
@@ -365,7 +481,9 @@ empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(t
         }
 
         const costeTotal = D.COSTE_MES * duracion;
-        if (club.presupuestoTraspasos < costeTotal) {
+        const pagadorId = club.esFilial && club.clubMatriz ? club.clubMatriz : club._id;   // la caja de la matriz paga las misiones del filial
+        const pagador = await Club.findById(pagadorId).select('presupuestoTraspasos').lean();
+        if (!pagador || pagador.presupuestoTraspasos < costeTotal) {
             return res.status(400).json({ success: false, message: "Fondos insuficientes" });
         }
 
@@ -378,7 +496,7 @@ empleadoRouter.post('/ojeador/enviar-ojeador', requireLogin, comprobarEmpleado(t
         });
         if (acertados(r) !== 1) return res.status(400).json({ success: false, message: 'Misión no válida' });
 
-        await clubesDAO.modificarPresupuesto(club._id, -costeTotal);
+        await clubesDAO.modificarPresupuesto(pagadorId, -costeTotal);
 
         res.json({ success: true });
     } catch (err) {
@@ -404,7 +522,7 @@ empleadoRouter.get('/ojeador/informe/:ojeadorId', requireLogin, comprobarEmplead
 });
 
 // Ruta para cancelar misión (solo si está en misión; el coste ya pagado no se devuelve)
-empleadoRouter.post('/ojeador/cancelar', requireLogin, comprobarEmpleado(true), async (req, res) => {
+empleadoRouter.post('/ojeador/cancelar', requireLogin, comprobarEmpleado(true), requireMatriz, async (req, res) => {
     try {
         const { ojeadorId } = req.body;
         const r = await Empleado.updateOne({ _id: ojeadorId, estado: 'enMision' }, {

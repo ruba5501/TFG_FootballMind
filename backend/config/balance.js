@@ -173,7 +173,7 @@ module.exports = {
       EDAD_INICIO_POR_ROL: {
         entrenadorPrincipal: 62, segundoEntrenador: 62, preparadorFisico: 58, preparadorTecnico: 60, preparadorTactico: 60,
         preparadorPorteros: 62, psicologo: 64, medico: 64, fisio: 58, ojeador: 64, jefeOjeadores: 65,
-        ojeadorCantera: 64, entrenadorCantera: 60, directorDeportivo: 64, directorFinanciero: 62
+        directorDeportivo: 64, directorFinanciero: 62
       },
       // [[añosSobreEdadInicio, prob]]: con años < 0 no hay jubilación
       PROB_POR_ANIOS: [[0, 0.04], [2, 0.12], [4, 0.30], [6, 0.55], [8, 0.85], [10, 1]],
@@ -195,13 +195,14 @@ module.exports = {
       NIVEL_CARRERA: { elite: 80, profesional: 55 },               // >= elite → 'elite'; >= profesional → 'profesional'; si no 'semiprofesional'
       // Peso relativo de cada tipo de empleado al que puede reconvertirse (los no listados valen 0)
       PESOS_ROL: {
-        entrenadorCantera: 3, segundoEntrenador: 2.5, ojeador: 2, ojeadorCantera: 2, preparadorTecnico: 1.5,
-        preparadorTactico: 1, preparadorFisico: 0.5, directorDeportivo: 0.4, entrenadorPrincipal: 0.3, jefeOjeadores: 0.2
+        // (antes: entrenadorCantera 3 + ojeadorCantera 2) → los hereda el entrenador principal del filial y el ojeador
+        segundoEntrenador: 2.5, ojeador: 4, preparadorTecnico: 1.5,
+        preparadorTactico: 1, preparadorFisico: 0.5, directorDeportivo: 0.4, entrenadorPrincipal: 1.5, jefeOjeadores: 0.2
       },
       // Solo si el jugador era portero (posicionPrincipal 'POR'): se SUSTITUYE esta tabla completa
-      PESOS_ROL_PORTERO: { preparadorPorteros: 8, entrenadorCantera: 1, ojeador: 1, ojeadorCantera: 1, segundoEntrenador: 0.5 },
+      PESOS_ROL_PORTERO: { preparadorPorteros: 8, ojeador: 2, entrenadorPrincipal: 1, segundoEntrenador: 0.5 },
       // Multiplicador de peso para exjugadores de nivel 'elite' (los grandes nombres aspiran a los puestos altos)
-      MULT_ELITE_ROL: { entrenadorPrincipal: 6, directorDeportivo: 5, segundoEntrenador: 1.5, jefeOjeadores: 3, entrenadorCantera: 0.7 },
+      MULT_ELITE_ROL: { entrenadorPrincipal: 6, directorDeportivo: 5, segundoEntrenador: 1.5, jefeOjeadores: 3 },
       // Pesos del enum licencia según nivel de carrera (solo relevante si el rol exige licencia, ver roles.js)
       LICENCIA_POR_NIVEL: {
         semiprofesional: { sinLicencia: 0.5, C: 0.4, B: 0.1 },
@@ -255,7 +256,7 @@ module.exports = {
       PROB_FORMADO: [0.08, 0.15],
       EDAD_FORMADO: [19, 30],
       CA_FORMADO: { BASE: 45, POR_NIVEL: 0.30, SIGMA: 6, TALENTO_LOG_K: 1.2 },   // CA = BASE + POR_NIVEL*nivel + talento
-      // ojeadorCantera: prob. de que el hallazgo sea un juvenil generado (el resto se escoge entre juveniles existentes)
+      // ojeador DEL FILIAL (misión de cantera): prob. de que el hallazgo sea un juvenil generado (el resto se escoge entre juveniles existentes)
       PROB_JUVENIL_GENERADO: [0.70, 0.80],
       EDAD_JUVENIL: [15, 17],
       CA_JUVENIL: { BASE: 30, POR_NIVEL: 0.18, SIGMA: 4.5, TALENTO_LOG_K: 1.2 },
@@ -268,10 +269,10 @@ module.exports = {
   // Las probabilidades de hallazgo generado (8-15 % / 70-80 %) y el tope MAX_GENERADOS_OJEO_TEMPORADA viven en REGENS.OJEO.
   // =====================================================================================================
   MISIONES: {
-    TIPOS: ['ojeador', 'ojeadorCantera', 'jefeOjeadores'],          // quién puede ir de misión
+    TIPOS: ['ojeador', 'jefeOjeadores'],                            // quién puede ir de misión (el ojeador de un FILIAL busca promesas 15-17; el de un matriz, primer equipo)
     DURACION: { MIN_MESES: 1, MAX_MESES: 24, COSTE_MES: 35_000 },
     INFORME_ADULTO: [4, 8],                                         // nº de hallazgos de un ojeador / jefe de ojeadores
-    INFORME_CANTERA: [2, 3],                                        // nº de promesas de un ojeador de cantera
+    INFORME_CANTERA: [2, 3],                                        // nº de promesas de un ojeador cuyo clubActual es un filial
     // Bonus por conocer el destino. Suma (con tope) → más recomendaciones (mejor de 2-3 sorteos) y mejor criterio
     BONUS: { IDIOMA: 0.12, REGION: 0.10, PAIS_CONOCIDO: 0.15, MAX: 0.35, EXTRA_SORTEO_UMBRAL: 0.30 },
     // criterio (0..1) = precisión/100 * PRECISION_PESO + bonus + duración. 0 = al azar entre lo visible; 1 = casi siempre lo más acorde
@@ -291,12 +292,32 @@ module.exports = {
     PROMESA: { POT_MIN: 45, POT_RANGO: 40 },                                // puntuación de un juvenil: (potencial - POT_MIN) / POT_RANGO
     // Informe mensual del jefe de ojeadores (oportunidades de mercado) en el club del usuario
     JEFE: { CALIDAD_MIN: 50, INFORMES: [3, 8], CONTRATO_MESES: 6, DIA_MES: 1 },
-    // Entrenador de cantera: XP semanal extra a los sub-20 del club y su filial + subida lenta de profesionalidad
-    ENTRENADOR_CANTERA: {
+    // Entrenador PRINCIPAL DEL FILIAL: XP semanal extra a los sub-20 del filial y de su club matriz + subida lenta de profesionalidad
+    // (nivel = 0.6·desarrolloJovenes + 0.4·pedagogia; disciplina = 0.5·disciplina + 0.5·pedagogia, todo de empleado.ficha)
+    ENTRENADOR_FILIAL: {
       DIA_SEMANA: 1, EDAD_MAX: 19,                                          // 1 = lunes (Date.getDay)
       XP_BASE: 5, XP_POR_NIVEL: 0.10, XP_BONUS_EDAD: 0.10,                  // xp = (BASE + POR_NIVEL * nivel) * (1 + BONUS_EDAD * (19 - edad))
       REPARTO: { campo: { tecnico: 0.45, tactico: 0.25, fisico: 0.30 }, portero: { portero: 0.6, fisico: 0.2, tactico: 0.2 } },
       PROFESIONALIDAD: { PROB_BASE: 0.02, PROB_POR_NIVEL: 0.06, CAP: 90 }   // prob. semanal de +1 = BASE + POR_NIVEL * disciplina/100
+    },
+    // Relación matriz → filial del USUARIO cuando dirige un filial: la IA del club matriz convoca (1 partido) o asciende jugadores.
+    FILIAL: {
+      DIA_SEMANA: 3,                     // miércoles (Date.getDay)
+      PROB_ASCENSO: 0.12, PROB_CONVOCATORIA: 0.35,   // por semana (como mucho 1 de cada)
+      MARGEN_ASCENSO: 0,                 // valoración ≥ la del jugador nº PROFUNDIDAD de su posición en la matriz + margen
+      MARGEN_CONVOCATORIA: -6,
+      EDAD_MAX_ASCENSO: 23,
+      MAX_ASCENSOS_TEMPORADA: 2, MAX_CONVOCADOS: 2, MAX_PLANTILLA_MATRIZ: 27,
+      CONVOCATORIA_DIAS: 10              // caducidad de seguridad si el motor no consume la convocatoria tras 1 partido
     }
+  },
+
+  // Staff del filial (service/staffFilial.js, iaStaff.js y rutas de empleados)
+  STAFF_FILIAL: {
+    REP_FACTOR: 0.7,                     // reputación efectiva del filial = max(propia, 0.7 · reputación de la matriz) → calidad del staff
+    PRIMA_FICHAJE_PCT: 0.25,             // el usuario (matriz) paga de su caja este % del salario anual al contratar para el filial
+    INDEMNIZACION_PCT: 0.5,              // al despedir: % del salario de los meses de contrato restantes (máx. 12), pagado por la matriz
+    ANIOS_CONTRATO: [1, 3],
+    RENOVAR_ANTES_DIAS: 60               // la IA renueva solo al staff del filial que expira en menos de este plazo
   }
 };

@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 
 const TIPOS = [
   'entrenadorPrincipal', 'segundoEntrenador', 'preparadorFisico', 'preparadorTecnico', 'preparadorTactico',
-  'preparadorPorteros', 'psicologo', 'medico', 'fisio', 'ojeador', 'jefeOjeadores', 'ojeadorCantera',
-  'entrenadorCantera', 'directorDeportivo', 'directorFinanciero'
+  'preparadorPorteros', 'psicologo', 'medico', 'fisio', 'ojeador', 'jefeOjeadores',
+  'directorDeportivo', 'directorFinanciero'
 ];
+// La cantera ya no tiene roles propios: el staff del FILIAL (clubActual = filial._id) usa los mismos tipos que el de un club
+// (entrenadorPrincipal, segundoEntrenador, preparadores, médico, fisio, ojeador). Los directivos son exclusivos del club matriz.
 
 const empleadoSchema = new mongoose.Schema({
   partidaId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partida', required: true, index: true },
