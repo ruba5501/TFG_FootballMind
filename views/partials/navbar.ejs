@@ -80,8 +80,14 @@
               <% } %>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/entrenador"><i class="bi bi-person-workspace me-1"></i> Perfil</a>
+
+           <li class="nav-item">
+            <a class="nav-link position-relative" href="/entrenador" title="Perfil de tu entrenador y puntos de mejora">
+              <i class="bi bi-person-vcard me-1"></i> Mi entrenador
+              <% if (typeof entrenadorPuntos !== 'undefined' && entrenadorPuntos > 0) { %>
+                <span class="badge rounded-pill text-bg-success ms-1"><%= entrenadorPuntos %></span>
+              <% } %>
+            </a>
           </li>
 
           <li class="nav-item">

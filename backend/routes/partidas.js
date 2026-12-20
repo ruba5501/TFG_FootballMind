@@ -44,7 +44,9 @@ const {procesarStaffIA} = require('../service/iaStaff')
 const finanzas = require('../service/finanzas')
 const { opcionesStep1, opcionesStep3, validarStep1, validarStep3, construirEntrenadorUsuario } = require('../service/entrenadorUsuario');
 const carreraManager = require('../service/carreraManager');
-
+const { otorgarPuntosTemporada } = require('../service/mejoraEntrenador');
+const { obtenerResultadoTemporada } = require('../service/resultadoTemporada');
+const { clubesControlados, controla } = require('../service/controlEntrenamiento');
 
 const ligasJson = require('../../base_datos/ligas.json');
 
@@ -135,10 +137,11 @@ async function jugadorDelClubUsuario(req, res) {
         res.status(403).json({ ok: false, error: 'Esta partida no te pertenece.' }); return null;
     }
 
+    const controlados = await clubesControlados(Club, partidaId, partida.clubSeleccionado._id);
     const jugador = await Jugador.findOne({
-        _id: req.params.id, partidaId, clubActual: partida.clubSeleccionado._id, estadoClub: { $nin: ['retirado', 'libre'] }
+        _id: req.params.id, partidaId, clubActual: { $in: controlados.map((c) => c._id) }, estadoClub: { $nin: ['retirado', 'libre'] }
     }).select('posicionPrincipal posicionesSecundarias piernaMala familiaridadPosiciones').lean();
-    if (!jugador) { res.status(404).json({ ok: false, error: 'Ese jugador no pertenece a tu club.' }); return null; }
+    if (!jugador) { res.status(404).json({ ok: false, error: 'No controlas el entrenamiento de ese jugador.' }); return null; }
     return jugador;
 }
 // Selección de partidas existentes
@@ -481,6 +484,25 @@ async function avanzarMotor(partidaId, fecha) {
   return avanzarCompeticiones({ store, fecha, anio, semilla, alCoronar: premiarCampeon });
 }
 
+async function valorarTemporadaEntrenador(partidaId, clubUsuarioId) {
+  try {
+    const resultado = await obtenerResultadoTemporada({
+      models: { Club, Competicion, Partido }, partidaId, clubId: clubUsuarioId,
+      // evita repetir el cálculo completo cada día una vez valorada la temporada
+      yaValorada: async (anio) => !!(await Empleado.exists({
+        partidaId, clubActual: clubUsuarioId, tipo: 'entrenadorPrincipal', 'historialMejoras.anio': anio
+      }))
+    });
+    if (!resultado) return;
+    const r = await otorgarPuntosTemporada({
+      models: { Empleado }, partidaId, clubId: clubUsuarioId, anio: resultado.anio, resultado
+    });
+    if (r.puntos != null) console.log(`Entrenador ${resultado.anio}: +${r.puntos} pt (${r.motivo})`);
+  } catch (e) {
+    console.error('Valoración de temporada del entrenador:', e); // nunca debe bloquear el avance de días
+  }
+}
+
 function obtenerPosicionesFormacion(formacion) {
   const entry = FORMACIONES[formacion] || FORMACIONES['4-4-2'];
   return entry?.posiciones || ['POR', 'LI', 'DFC', 'DFC', 'LD', 'MI', 'MC', 'MC', 'MD', 'DC', 'DC'];
@@ -523,6 +545,8 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         if (resumen && !resumen.omitido) {
             console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
         }
+
+        await valorarTemporadaEntrenador(partidaId, clubUsuarioId);
 
         const ojeo = await procesarDiaOjeo({
             models: { Jugador, Empleado, Club, Partida, InformeOjeo },
@@ -606,6 +630,8 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                     console.log('Ciclo de plantillas', resumen.anio, resumen.error || 'ok');
                 }
 
+                await valorarTemporadaEntrenador(partidaId, clubUsuarioId);
+
                 const ojeo = await procesarDiaOjeo({
                     models: { Jugador, Empleado, Club, Partida, InformeOjeo },
                     partidaId,
@@ -654,13 +680,17 @@ partidaRouter.get('/entrenamiento', requireLogin, async (req, res) => {
         const partidaId = req.session.partidaId;
         const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
         if (!partida) return res.redirect('/listarPartidas');
-        const clubId = partida.clubSeleccionado._id;
+
+        const controlados = await clubesControlados(Club, partidaId, partida.clubSeleccionado._id);
+        if (!controlados.length) return res.redirect('/listarPartidas');
+        const clubTrabajo = controlados.find((c) => String(c._id) === String(req.query.club)) || controlados[0];
+        const clubId = clubTrabajo._id;
         const hoy = soloDia(new Date(partida.fechaActual));
 
         const plan = await PlanEntrenamiento.findOne({ partidaId, clubId }).lean() || { intensidad: 'media' };
         const partidos = await Partido.find({
             partidaId,
-            $or: [{ equipoLocal: clubId }, { equipoVisitante: clubId }],
+            $or: [{ equipoLocal: clubId }, { equipoVisitante: clubId }],   // una cantera virtual no tiene partidos: usa la semana tipo
             fecha: { $gte: new Date(hoy.getTime() - 3 * DIA), $lt: new Date(hoy.getTime() + 17 * DIA) }
         }).lean();
         const fechas = partidos.map((p) => soloDia(new Date(p.fecha)));
@@ -670,19 +700,20 @@ partidaRouter.get('/entrenamiento', requireLogin, async (req, res) => {
             return { fecha, clave: clave(fecha), elegida: plan.dias?.[clave(fecha)] || '', ...sugerir(fecha, fechas) };
         });
 
+        // Plantilla del club elegido (primer equipo o cantera) para los planes individuales
         const plantilla = await Jugador.find({
             partidaId, clubActual: clubId, estadoClub: { $nin: ['retirado', 'libre'] }
         }).select('nombre dorsal posicionPrincipal posicionesSecundarias atributos valoracion potencial piernaMala familiaridadPosiciones ' +
-              'entrenamiento.enfoqueRol entrenamiento.posicionObjetivo entrenamiento.trabajarPiernaMala').sort({ posicionPrincipal: 1, dorsal: 1 }).lean();
+                  'entrenamiento.enfoqueRol entrenamiento.posicionObjetivo entrenamiento.trabajarPiernaMala')
+          .sort({ posicionPrincipal: 1, dorsal: 1 }).lean();
 
         res.render('entrenamiento', {
             partida, user: req.session.user, plan, dias, SESIONES,
+            controlados, clubTrabajo, plantilla,
+            planes: PLANES.catalogoPublico(), etiquetas: PLANES.ETIQUETAS, ajustesPlanes: PLANES.AJUSTES,
             estilos: Empleado.schema.path('atributos.estiloJuego').enumValues,
             mentalidades: Empleado.schema.path('atributos.mentalidad').enumValues,
-            guardado: req.query.guardado === '1',
-            plantilla, planes: PLANES.catalogoPublico(),
-            etiquetas: PLANES.ETIQUETAS,
-            ajustesPlanes: PLANES.AJUSTES
+            guardado: req.query.guardado === '1'
         });
     } catch (error) {
         console.error('Error al leer el entrenamiento:', error);
@@ -690,15 +721,17 @@ partidaRouter.get('/entrenamiento', requireLogin, async (req, res) => {
     }
 });
 
-// Requiere express.urlencoded({ extended: true })
 partidaRouter.post('/entrenamiento', requireLogin, async (req, res) => {
     try {
         const partidaId = req.session.partidaId;
         const partida = await partidaDAO.obtenerPartidaPorId(partidaId);
         if (!partida) return res.redirect('/listarPartidas');
-        const clubId = partida.clubSeleccionado._id;
-        const { intensidad, estiloJuego, mentalidad, dias = {} } = req.body;
 
+        const controlados = await clubesControlados(Club, partidaId, partida.clubSeleccionado._id);
+        const clubId = req.query.club || partida.clubSeleccionado._id;
+        if (!controla(controlados, clubId)) return res.status(403).send('No controlas el entrenamiento de ese club.');
+
+        const { intensidad, estiloJuego, mentalidad, dias = {} } = req.body;
         const $set = { intensidad, estiloJuego: estiloJuego || null, mentalidad: mentalidad || null };
         const $unset = {};
         for (const [fecha, sesion] of Object.entries(dias)) {
@@ -715,7 +748,7 @@ partidaRouter.post('/entrenamiento', requireLogin, async (req, res) => {
         if (estiloJuego && anterior?.estiloJuego && anterior.estiloJuego !== estiloJuego) {
             await Jugador.updateMany({ partidaId, clubActual: clubId }, { $mul: { 'estado.familiaridadTactica': 0.6 } });
         }
-        res.redirect('/entrenamiento?guardado=1');
+        res.redirect(`/entrenamiento?club=${clubId}&guardado=1`);
     } catch (error) {
         console.error('Error al guardar el entrenamiento:', error);
         res.status(400).send('Plan de entrenamiento no válido.');

@@ -52,10 +52,10 @@
           <td class="<%= e.dias != null && e.dias <= 365 ? 'text-warning fw-bold' : '' %>"><%= e.finTxt %></td>
           <td>
             <button type="button" class="btn btn-outline-info btn-sm" data-ficha="<%= e.id %>" data-nombre="<%= e.nombre %>" data-nacionalidad="<%= e.nacionalidad %>" data-tipo="<%= e.tipo %>">Ficha</button>
-            <button type="button" class="btn btn-sm <%= e.negociando ? 'btn-warning' : 'btn-outline-light' %>" data-negociar="<%= e.id %>" data-args="<%= JSON.stringify(e.negociacion) %>"><%= e.negociando ? 'Ver negociación' : 'Renovar' %></button>
+            <button type="button" class="btn btn-sm <%= e.negociando ? 'btn-warning' : 'btn-outline-success' %>" data-negociar="<%= e.id %>" data-args="<%= JSON.stringify(e.negociacion) %>"><%= e.negociando ? 'Ver negociación' : 'Renovar' %></button>
             <% if (e.mision) { %><button type="button" class="btn btn-outline-secondary btn-sm" data-cancelar="<%= e.id %>">Cancelar misión</button><% } %>
             <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmarDespido('<%= e.id %>')">Despedir</button>
-          </td>
+        </td>
         </tr>
       <% }) %>
       </tbody>

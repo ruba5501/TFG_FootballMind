@@ -1,0 +1,12 @@
+<% if (controlados.length > 1) { %>
+  <ul class="nav nav-tabs mb-3">
+    <% controlados.forEach(function (c) { %>
+      <li class="nav-item">
+        <a class="nav-link <%= String(c._id) === String(clubTrabajo._id) ? 'active' : '' %>" href="/entrenamiento?club=<%= c._id %>">
+          <%= c.rol === 'primerEquipo' ? 'Primer equipo' : 'Cantera' %> · <%= c.nombre %>
+          <% if (c.esCanteraVirtual) { %><span class="badge bg-secondary ms-1">sin liga</span><% } %>
+        </a>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>

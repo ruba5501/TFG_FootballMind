@@ -5,15 +5,16 @@
  * El calendario semanal + el staff deciden CUÁNTA XP gana el jugador y cuánta energía gasta.
  * El plan individual solo decide QUÉ atributos suben cuando esa XP se convierte en +1.
  *
- * Para añadir o balancear un plan basta con editar DEFINICION:
- *   - linea:       clave de LINEAS (agrupa en la UI y define las posiciones por defecto)
- *   - posiciones:  (opcional) sobrescribe las posiciones de la línea
- *   - atributos:   4-6 rutas 'grupo.atributo' del modelo Jugador, de cualquier categoría
+ * Para añadir o balancear un plan basta con editar DEFINICION con la ayuda P(grupo, nombre, descripción, atributos):
+ *   - grupo:     clave de GRUPOS (posiciones a las que va dirigido; LD/LI, CAD/CAI, MD/MI y ED/EI comparten planes)
+ *   - atributos: 4-6 nombres de atributo SIN grupo, separados por espacios (son únicos; mismo estilo que arquetipos.js)
  *
  * Un atributo solo puede subir en la sesión de UN área (ver AREAS en entrenamientoService).
  * Los que ya figuran en AREAS usan su área; los que no (entradas, despejes...) se declaran
  * en AREAS_EXTRA, de modo que solo son entrenables mediante un plan y el modo EQUILIBRADO
- * conserva exactamente el comportamiento anterior.
+ * conserva exactamente el comportamiento anterior. Los atributos técnicos de un portero
+ * (pase, control) se entrenan con el área "portero", igual que su XP técnica.
+ * Los atributos mentales ligados a la personalidad (liderazgo, motivación) no se entrenan con planes.
  */
 
 const ENFOQUE_DEFECTO = 'EQUILIBRADO';
@@ -39,11 +40,27 @@ const AJUSTES = {
   }
 };
 
+// Agrupación visual
 const LINEAS = {
-  porteros:     { nombre: 'Porteros',              posiciones: ['POR'] },
-  defensas:     { nombre: 'Defensas y laterales',  posiciones: ['DFC', 'LD', 'LI', 'CAD', 'CAI'] },
-  mediocentros: { nombre: 'Mediocentros',          posiciones: ['MCD', 'MC', 'MCO', 'MD', 'MI'] },
-  ataque:       { nombre: 'Extremos y delanteros', posiciones: ['ED', 'EI', 'DC', 'SD'] }
+  porteros:     { nombre: 'Porteros' },
+  defensas:     { nombre: 'Defensas y laterales' },
+  mediocentros: { nombre: 'Mediocentros' },
+  ataque:       { nombre: 'Extremos y delanteros' }
+};
+
+// Grupos de posición: cada plan va dirigido a un grupo (los dos lados comparten catálogo)
+const GRUPOS = {
+  POR: { nombre: 'Portero',                  linea: 'porteros',     posiciones: ['POR'] },
+  DFC: { nombre: 'Central',                  linea: 'defensas',     posiciones: ['DFC'] },
+  LAT: { nombre: 'Lateral (LD/LI)',          linea: 'defensas',     posiciones: ['LD', 'LI'] },
+  CAR: { nombre: 'Carrilero (CAD/CAI)',      linea: 'defensas',     posiciones: ['CAD', 'CAI'] },
+  MCD: { nombre: 'Pivote (MCD)',             linea: 'mediocentros', posiciones: ['MCD'] },
+  MC:  { nombre: 'Mediocentro (MC)',         linea: 'mediocentros', posiciones: ['MC'] },
+  MCO: { nombre: 'Mediapunta (MCO)',         linea: 'mediocentros', posiciones: ['MCO'] },
+  BAN: { nombre: 'Banda (MD/MI)',            linea: 'mediocentros', posiciones: ['MD', 'MI'] },
+  EXT: { nombre: 'Extremo (ED/EI)',          linea: 'ataque',       posiciones: ['ED', 'EI'] },
+  SD:  { nombre: 'Segundo delantero (SD)',   linea: 'ataque',       posiciones: ['SD'] },
+  DC:  { nombre: 'Delantero centro (DC)',    linea: 'ataque',       posiciones: ['DC'] }
 };
 
 // Atributos que no están en las AREAS base: ruta -> área de sesión que los entrena
@@ -53,91 +70,6 @@ const AREAS_EXTRA = {
   'defensa.duelosAereos': 'fisico',
   'mental.agresividad': 'fisico',
   'mental.composturaBajoPresion': 'tactico'
-};
-
-const DEFINICION = {
-  // ---------- Porteros ----------
-  POR_PARADOR: {
-    nombre: 'Parador', linea: 'porteros',
-    descripcion: 'Reflejos y seguridad bajo palos: el especialista en detener lo imposible.',
-    atributos: ['portero.reflejos', 'portero.paradas', 'portero.estirada', 'portero.blocaje', 'fisico.agilidad']
-  },
-  POR_LIBERO: {
-    nombre: 'Portero líbero', linea: 'porteros',
-    descripcion: 'Sale del área, dirige a la defensa y participa en la salida de balón.',
-    atributos: ['portero.saque', 'portero.comunicacion', 'portero.unoContraUno', 'pase.vision', 'defensa.colocacion', 'mental.composturaBajoPresion']
-  },
-  POR_DOMINADOR: {
-    nombre: 'Dominador del área', linea: 'porteros',
-    descripcion: 'Manda en los balones aéreos y en los centros: grande, fuerte y vocal.',
-    atributos: ['portero.juegoAereo', 'portero.blocaje', 'portero.comunicacion', 'fisico.salto', 'fisico.fuerza', 'defensa.colocacion']
-  },
-
-  // ---------- Defensas ----------
-  DEF_STOPPER: {
-    nombre: 'Central stopper', linea: 'defensas', posiciones: ['DFC'],
-    descripcion: 'Duro, agresivo y dominante en el juego aéreo. Corta el ataque rival de raíz.',
-    atributos: ['defensa.marcaje', 'defensa.entradas', 'defensa.despejes', 'defensa.duelosAereos', 'fisico.fuerza', 'mental.agresividad']
-  },
-  DEF_CENTRAL_SALIDA: {
-    nombre: 'Central con salida de balón', linea: 'defensas', posiciones: ['DFC'],
-    descripcion: 'Inicia el juego desde atrás con pase y serenidad bajo presión.',
-    atributos: ['pase.paseCorto', 'pase.paseLargo', 'habilidad.controlBalon', 'pase.vision', 'defensa.colocacion', 'mental.composturaBajoPresion']
-  },
-  DEF_LATERAL_DEFENSIVO: {
-    nombre: 'Lateral defensivo', linea: 'defensas', posiciones: ['LD', 'LI', 'CAD', 'CAI'],
-    descripcion: 'Prioriza cerrar su banda: marca, roba y recupera posición.',
-    atributos: ['defensa.marcaje', 'defensa.entradas', 'defensa.intercepciones', 'defensa.colocacion', 'fisico.velocidad', 'fisico.resistencia']
-  },
-  DEF_CARRILERO_OFENSIVO: {
-    nombre: 'Carrilero ofensivo', linea: 'defensas', posiciones: ['LD', 'LI', 'CAD', 'CAI', 'MD', 'MI'],
-    descripcion: 'Recorre toda la banda: desborda, centra y llega al fondo una y otra vez.',
-    atributos: ['pase.centros', 'habilidad.regate', 'fisico.velocidad', 'fisico.resistencia', 'fisico.aceleracion']
-  },
-
-  // ---------- Mediocentros ----------
-  MED_PIVOTE: {
-    nombre: 'Pivote destructor', linea: 'mediocentros', posiciones: ['MCD', 'MC'],
-    descripcion: 'Escudo de la defensa: roba, intercepta y gana los duelos físicos.',
-    atributos: ['defensa.entradas', 'defensa.intercepciones', 'defensa.marcaje', 'fisico.resistencia', 'fisico.fuerza']
-  },
-  MED_REGISTA: {
-    nombre: 'Regista', linea: 'mediocentros', posiciones: ['MCD', 'MC'],
-    descripcion: 'Cerebro del equipo: distribuye con pase largo y visión sin perder la calma.',
-    atributos: ['pase.paseLargo', 'pase.paseCorto', 'pase.vision', 'mental.composturaBajoPresion', 'habilidad.controlBalon', 'mental.concentracion']
-  },
-  MED_BOX_TO_BOX: {
-    nombre: 'Box to box', linea: 'mediocentros', posiciones: ['MC', 'MCD', 'MD', 'MI'],
-    descripcion: 'Presente en las dos áreas: pulmones, llegada y recuperación.',
-    atributos: ['fisico.resistencia', 'fisico.fuerza', 'pase.paseCorto', 'tiro.tiroLejano', 'defensa.intercepciones', 'habilidad.desmarques']
-  },
-  MED_ENGANCHE: {
-    nombre: 'Enganche creativo', linea: 'mediocentros', posiciones: ['MCO', 'MC', 'MD', 'MI'],
-    descripcion: 'Entre líneas: último pase, regate corto y llegada desde segunda línea.',
-    atributos: ['pase.vision', 'pase.paseCorto', 'habilidad.regate', 'habilidad.controlBalon', 'habilidad.desmarques', 'tiro.tiroLejano']
-  },
-
-  // ---------- Extremos y delanteros ----------
-  ATQ_FALSO_9: {
-    nombre: 'Falso 9', linea: 'ataque', posiciones: ['DC', 'SD'],
-    descripcion: 'Delantero que baja a asociarse: pase, visión y movimiento entre líneas.',
-    atributos: ['pase.paseCorto', 'pase.vision', 'habilidad.controlBalon', 'habilidad.desmarques', 'habilidad.regate']
-  },
-  ATQ_REMATADOR: {
-    nombre: 'Rematador', linea: 'ataque', posiciones: ['DC', 'SD'],
-    descripcion: 'Depredador del área: se desmarca, remata de todas las formas y no falla ante el gol.',
-    atributos: ['tiro.definicion', 'tiro.potenciaTiro', 'tiro.remateCabeza', 'habilidad.desmarques', 'mental.composturaBajoPresion']
-  },
-  ATQ_DELANTERO_REFERENCIA: {
-    nombre: 'Delantero de referencia', linea: 'ataque', posiciones: ['DC', 'SD'],
-    descripcion: 'Punto de apoyo: fuerte, bueno de espaldas y rematador de cabeza.',
-    atributos: ['fisico.fuerza', 'fisico.salto', 'fisico.equilibrio', 'tiro.remateCabeza', 'pase.paseCorto', 'habilidad.controlBalon']
-  },
-  ATQ_EXTREMO_REGATEADOR: {
-    nombre: 'Extremo regateador', linea: 'ataque', posiciones: ['ED', 'EI', 'MD', 'MI'],
-    descripcion: 'Uno contra uno puro: explosivo, ágil y con el balón pegado al pie.',
-    atributos: ['habilidad.regate', 'fisico.velocidad', 'fisico.aceleracion', 'fisico.agilidad', 'habilidad.controlBalon']
-  }
 };
 
 const ETIQUETAS = {
@@ -157,13 +89,108 @@ const ETIQUETAS = {
   'mental.composturaBajoPresion': 'Compostura bajo presión'
 };
 
-// Planes resueltos: id incluido y posiciones heredadas de la línea si no se indican
-const PLANES = Object.freeze(Object.fromEntries(Object.entries(DEFINICION).map(([id, p]) => [id, Object.freeze({
-  id,
-  ...p,
-  posiciones: Object.freeze(p.posiciones || LINEAS[p.linea].posiciones),
-  atributos: Object.freeze([...p.atributos])
-})])));
+// nombre de atributo sin grupo -> ruta 'grupo.atributo' (los nombres son únicos)
+const RUTA = Object.fromEntries(Object.keys(ETIQUETAS).map((r) => [r.split('.')[1], r]));
+
+/** P(grupo, nombre, descripcion, 'atributo atributo ...') */
+const P = (grupo, nombre, descripcion, atributos) => ({
+  grupo, nombre, descripcion,
+  atributos: atributos.split(/\s+/).filter(Boolean).map((n) => {
+    if (!RUTA[n]) throw new Error(`Plan "${nombre}": atributo desconocido "${n}"`);
+    return RUTA[n];
+  })
+});
+
+const DEFINICION = {
+  // ---------- Portero ----------
+  POR_PARADOR:        P('POR', 'Parador', 'Reflejos y seguridad bajo palos: detiene lo imposible.', 'reflejos paradas estirada blocaje agilidad'),
+  POR_DOMINADOR:      P('POR', 'Dominador del área', 'Manda en los balones aéreos y en los centros: grande, fuerte y vocal.', 'juegoAereo blocaje comunicacion salto fuerza colocacion'),
+  POR_LIBERO:         P('POR', 'Portero líbero', 'Juega con los pies: saca desde atrás y se asocia con la defensa.', 'saque paseCorto paseLargo controlBalon composturaBajoPresion'),
+  POR_UNO_CONTRA_UNO: P('POR', 'Especialista en el uno contra uno', 'Sale rápido, se hace grande y gana los mano a mano.', 'unoContraUno aceleracion agilidad estirada reflejos'),
+  POR_SEGURO:         P('POR', 'Portero seguro', 'Fiable y sin riesgos: buena colocación, concentración y manos firmes.', 'paradas blocaje colocacion concentracion comunicacion'),
+
+  // ---------- Central ----------
+  DFC_STOPPER:     P('DFC', 'Central stopper', 'Duro y agresivo: sale al corte y no deja respirar al delantero.', 'marcaje entradas despejes duelosAereos fuerza agresividad'),
+  DFC_SALIDA:      P('DFC', 'Central con salida de balón', 'Inicia el juego desde atrás con pase y serenidad bajo presión.', 'paseCorto paseLargo controlBalon vision colocacion composturaBajoPresion'),
+  DFC_AEREO:       P('DFC', 'Central dominante', 'Torre en ambas áreas: gana todo lo que vuela y despeja con autoridad.', 'remateCabeza duelosAereos despejes salto fuerza'),
+  DFC_RAPIDO:      P('DFC', 'Central rápido', 'Cubre mucho campo a su espalda y gana las carreras al delantero.', 'velocidad aceleracion entradas marcaje intercepciones'),
+  DFC_ANTICIPADOR: P('DFC', 'Central anticipador', 'Lee el juego y corta el pase antes de que llegue.', 'intercepciones vision colocacion aceleracion concentracion'),
+
+  // ---------- Lateral (LD / LI) ----------
+  LAT_OFENSIVO:  P('LAT', 'Lateral ofensivo', 'Se suma al ataque en cada jugada: desborda y centra.', 'centros regate desmarques velocidad resistencia'),
+  LAT_DEFENSIVO: P('LAT', 'Lateral defensivo', 'Prioriza cerrar su banda: marca, roba y despeja.', 'marcaje entradas intercepciones colocacion despejes fuerza'),
+  LAT_CENTRADOR: P('LAT', 'Lateral centrador', 'Especialista en el servicio desde la banda con visión de juego.', 'centros paseLargo vision paseCorto resistencia'),
+  LAT_INVERTIDO: P('LAT', 'Lateral interior', 'Se mete al centro para ayudar a construir con pase y control.', 'paseCorto vision controlBalon intercepciones colocacion'),
+  LAT_VELOCISTA: P('LAT', 'Lateral explosivo', 'Velocidad pura por la banda: gana carreras y desmarca a la espalda.', 'velocidad aceleracion desmarques regate centros'),
+
+  // ---------- Carrilero (CAD / CAI) ----------
+  CAR_ATACANTE:    P('CAR', 'Carrilero ofensivo', 'Recorre toda la banda: desborda, centra y arriesga el disparo.', 'centros regate desmarques tiroLejano velocidad resistencia'),
+  CAR_EQUILIBRADO: P('CAR', 'Carrilero equilibrado', 'Cumple en defensa y ataque: roba, pasa y no para de correr.', 'entradas paseCorto intercepciones resistencia marcaje'),
+  CAR_CENTRADOR:   P('CAR', 'Carrilero centrador', 'Servicio constante al área sin descuidar su zona.', 'centros paseLargo vision resistencia colocacion'),
+  CAR_INCANSABLE:  P('CAR', 'Carrilero incansable', 'Pulmones de acero: ida y vuelta durante los noventa minutos.', 'resistencia entradas desmarques intercepciones velocidad'),
+  CAR_DEFENSIVO:   P('CAR', 'Carrilero defensivo', 'Se queda atrás: marca, protege su costado y gana duelos.', 'marcaje entradas colocacion fuerza intercepciones'),
+
+  // ---------- Pivote (MCD) ----------
+  MCD_RECUPERADOR: P('MCD', 'Pivote recuperador', 'Presiona y roba: el primer filtro del equipo.', 'intercepciones entradas marcaje aceleracion resistencia agresividad'),
+  MCD_ORGANIZADOR: P('MCD', 'Pivote organizador', 'Inicia el juego con pase corto, control y visión.', 'paseCorto controlBalon vision paseLargo colocacion'),
+  MCD_ESCUDO:      P('MCD', 'Escudo defensivo', 'Protege la zaga: posicionamiento, despeje y concentración.', 'colocacion despejes marcaje concentracion intercepciones'),
+  MCD_REGISTA:     P('MCD', 'Regista profundo', 'Dirige desde atrás con pase largo, visión y balón parado.', 'paseLargo vision lanzamientoFaltas composturaBajoPresion paseCorto controlBalon'),
+  MCD_DESTRUCTOR:  P('MCD', 'Destructor físico', 'Duelos, entradas y mucha presencia: nada pasa por su zona.', 'entradas marcaje duelosAereos agresividad fuerza resistencia'),
+
+  // ---------- Mediocentro (MC) ----------
+  MC_BOX_TO_BOX:   P('MC', 'Box to box', 'Presente en las dos áreas: pulmones, llegada y recuperación.', 'resistencia entradas tiroLejano desmarques fuerza'),
+  MC_CREADOR:      P('MC', 'Centrocampista creador', 'Cerebro del medio: asociación, visión y último pase.', 'vision paseCorto controlBalon regate centros paseLargo'),
+  MC_LLEGADOR:     P('MC', 'Llegador desde segunda línea', 'Aparece en el área rival con desmarques y disparo.', 'desmarques definicion tiroLejano potenciaTiro resistencia'),
+  MC_REGISTA:      P('MC', 'Regista', 'Distribuye con pase largo y visión sin perder la calma.', 'paseLargo vision colocacion composturaBajoPresion paseCorto'),
+  MC_EQUILIBRADOR: P('MC', 'Equilibrador', 'Mantiene la estructura: posición, cortes y concentración.', 'colocacion intercepciones marcaje concentracion entradas'),
+
+  // ---------- Mediapunta (MCO) ----------
+  MCO_CREADOR:     P('MCO', 'Enganche creador', 'Entre líneas: visión, pase corto y regate para abrir defensas.', 'vision paseCorto regate paseLargo desmarques'),
+  MCO_ANOTADOR:    P('MCO', 'Mediapunta anotador', 'Llega al área y define: casi un segundo delantero.', 'definicion desmarques tiroLejano potenciaTiro controlBalon'),
+  MCO_REGATEADOR:  P('MCO', 'Mediapunta técnico', 'Controla y gambetea en espacios cortos.', 'regate controlBalon desmarques equilibrio vision'),
+  MCO_ASISTENTE:   P('MCO', 'Enganche clásico', 'Último pase y balón parado: surte de ocasiones al ataque.', 'centros paseLargo vision paseCorto lanzamientoFaltas'),
+  MCO_PRESIONANTE: P('MCO', 'Mediapunta presionante', 'Primer defensor: presiona alto y no deja jugar al rival.', 'entradas intercepciones paseCorto resistencia agresividad'),
+
+  // ---------- Banda (MD / MI) ----------
+  BAN_CENTRADOR:  P('BAN', 'Banda centrador', 'Sirve balones al área con pase y visión.', 'centros paseCorto vision regate resistencia'),
+  BAN_INTERIOR:   P('BAN', 'Interior llegador', 'Se mete hacia dentro para disparar y desmarcarse.', 'tiroLejano definicion desmarques potenciaTiro regate'),
+  BAN_TECNICO:    P('BAN', 'Banda técnico', 'Regate, control y pase en el uno contra uno.', 'regate controlBalon paseCorto agilidad centros'),
+  BAN_TRABAJADOR: P('BAN', 'Banda trabajador', 'Ayuda en defensa y recorre toda la banda.', 'resistencia entradas intercepciones colocacion marcaje'),
+  BAN_VELOCISTA:  P('BAN', 'Banda velocista', 'Carreras largas y profundidad por el costado.', 'velocidad aceleracion centros resistencia regate'),
+
+  // ---------- Extremo (ED / EI) ----------
+  EXT_REGATEADOR: P('EXT', 'Extremo regateador', 'Uno contra uno puro: control, equilibrio y desmarque.', 'regate controlBalon desmarques agilidad equilibrio'),
+  EXT_VELOCISTA:  P('EXT', 'Extremo velocista', 'Explosivo: gana la espalda y define a la carrera.', 'velocidad aceleracion desmarques regate definicion'),
+  EXT_GOLEADOR:   P('EXT', 'Extremo goleador', 'Más delantero que extremo: ataca el área y remata.', 'definicion desmarques potenciaTiro remateCabeza tiroLejano'),
+  EXT_CENTRADOR:  P('EXT', 'Extremo centrador', 'Llega a línea de fondo y sirve centros con precisión.', 'centros paseCorto vision paseLargo velocidad'),
+  EXT_INVERTIDO:  P('EXT', 'Extremo invertido', 'Recorta hacia dentro y dispara con potencia o a balón parado.', 'tiroLejano potenciaTiro regate lanzamientoFaltas definicion'),
+
+  // ---------- Segundo delantero (SD) ----------
+  SD_CREADOR:     P('SD', 'Segundo delantero creador', 'Conecta el medio con el ataque: visión, pase y movimiento.', 'vision paseCorto controlBalon paseLargo desmarques'),
+  SD_GOLEADOR:    P('SD', 'Segundo delantero goleador', 'Define cerca del área tras desmarcarse.', 'definicion desmarques potenciaTiro composturaBajoPresion controlBalon'),
+  SD_REGATEADOR:  P('SD', 'Segundo delantero regateador', 'Desequilibra con regate y agilidad en espacios cortos.', 'regate controlBalon desmarques agilidad definicion'),
+  SD_PRESIONANTE: P('SD', 'Segundo delantero presionante', 'Inicia la presión alta y recupera arriba.', 'entradas intercepciones desmarques aceleracion agresividad'),
+  SD_COMBINATIVO: P('SD', 'Segundo delantero combinativo', 'Asociaciones rápidas de primeras con el delantero.', 'paseCorto controlBalon regate desmarques vision'),
+
+  // ---------- Delantero centro (DC) ----------
+  DC_REMATADOR:    P('DC', 'Rematador', 'Depredador del área: se desmarca y no falla ante el gol.', 'definicion desmarques lanzamientoPenaltis composturaBajoPresion remateCabeza'),
+  DC_REFERENTE:    P('DC', 'Delantero de referencia', 'Punto de apoyo: fuerte, bueno de espaldas y de cabeza.', 'controlBalon fuerza paseCorto equilibrio duelosAereos remateCabeza'),
+  DC_MOVIL:        P('DC', 'Delantero móvil', 'Se mueve por todo el frente: regate, desmarque y agilidad.', 'regate desmarques controlBalon aceleracion agilidad'),
+  DC_FALSO_9:      P('DC', 'Falso 9', 'Baja a asociarse: pase, visión y regate entre líneas.', 'vision paseCorto regate paseLargo controlBalon'),
+  DC_PROFUNDIDAD:  P('DC', 'Delantero de profundidad', 'Ataca el espacio a la espalda con velocidad y definición.', 'velocidad aceleracion desmarques definicion potenciaTiro')
+};
+
+// Planes resueltos: id incluido; línea y posiciones heredadas del grupo
+const PLANES = Object.freeze(Object.fromEntries(Object.entries(DEFINICION).map(([id, p]) => {
+  const g = GRUPOS[p.grupo];
+  if (!g) throw new Error(`Plan ${id}: grupo desconocido "${p.grupo}"`);
+  return [id, Object.freeze({
+    id, ...p,
+    linea: g.linea,
+    posiciones: Object.freeze([...g.posiciones]),
+    atributos: Object.freeze([...p.atributos])
+  })];
+})));
 
 const getPlan = (id) => (id && id !== ENFOQUE_DEFECTO ? PLANES[id] || null : null);
 
@@ -205,6 +232,7 @@ const posicionObjetivoPorDefecto = (plan, jugador) => (esPlanCompatible(plan.id,
 
 const planPublico = (p) => ({
   id: p.id, nombre: p.nombre, linea: p.linea, lineaNombre: LINEAS[p.linea].nombre,
+  grupo: p.grupo, grupoNombre: GRUPOS[p.grupo].nombre,
   descripcion: p.descripcion, posiciones: [...p.posiciones],
   atributos: p.atributos.map((ruta) => ({ ruta, etiqueta: ETIQUETAS[ruta] || ruta }))
 });
@@ -222,7 +250,7 @@ const planesParaJugador = (jugador) => Object.keys(PLANES).filter((id) => esPlan
  */
 function validarCatalogo(areaDe) {
   const problemas = [];
-  const posicionesValidas = new Set(Object.values(LINEAS).flatMap((l) => l.posiciones));
+  const posicionesValidas = new Set(Object.values(GRUPOS).flatMap((g) => g.posiciones));
   for (const p of Object.values(PLANES)) {
     if (!LINEAS[p.linea]) problemas.push(`${p.id}: línea desconocida "${p.linea}"`);
     if (p.atributos.length < 4 || p.atributos.length > 6) problemas.push(`${p.id}: debe tener 4-6 atributos (tiene ${p.atributos.length})`);
@@ -237,6 +265,6 @@ function validarCatalogo(areaDe) {
 }
 
 module.exports = {
-  ENFOQUE_DEFECTO, AJUSTES, LINEAS, AREAS_EXTRA, ETIQUETAS, PLANES,
+  ENFOQUE_DEFECTO, AJUSTES, LINEAS, GRUPOS, AREAS_EXTRA, ETIQUETAS, PLANES,
   getPlan, posicionDominada, factorPosicion, esPlanCompatible, esPlanAsignable, posicionObjetivoPorDefecto, planesParaJugador, catalogoPublico, planPublico, validarCatalogo
 };

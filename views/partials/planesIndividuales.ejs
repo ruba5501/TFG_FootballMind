@@ -7,6 +7,16 @@
   const CATEGORIAS = { habilidad: 'Habilidad', tiro: 'Tiro', pase: 'Pase', defensa: 'Defensa', fisico: 'Físico', mental: 'Mental', portero: 'Portero' };
   const POSICIONES = ['POR', 'LD', 'LI', 'DFC', 'CAD', 'CAI', 'MCD', 'MC', 'MCO', 'MD', 'MI', 'ED', 'EI', 'DC', 'SD'];
   const FAM = ajustesPlanes.familiaridad;
+  // Agrupa una lista de planes por posición (grupoNombre) conservando el orden del catálogo
+  const agrupar = function (lista) {
+    const grupos = [];
+    lista.forEach(function (p) {
+      let g = grupos.find(function (x) { return x.clave === p.grupo; });
+      if (!g) { g = { clave: p.grupo, nombre: p.grupoNombre, planes: [] }; grupos.push(g); }
+      g.planes.push(p);
+    });
+    return grupos;
+  };
   const color = function (v) { return v > 80 ? 'text-success' : (v > 60 ? 'text-warning' : 'text-danger'); };
 %>
 <style>
@@ -81,20 +91,20 @@
                           data-id="<%= j._id %>" data-actual="<%= idActual %>"
                           aria-label="Plan de desarrollo de <%= j.nombre %>">
                     <option value="EQUILIBRADO" <%= idActual === 'EQUILIBRADO' ? 'selected' : '' %>>Equilibrado (sin enfoque)</option>
-                    <% if (enPosicion.length) { %>
-                      <optgroup label="Tu posición">
-                        <% enPosicion.forEach(function (p) { %>
+                    <% agrupar(enPosicion).forEach(function (g) { %>
+                      <optgroup label="Tu posición · <%= g.nombre %>">
+                        <% g.planes.forEach(function (p) { %>
                           <option value="<%= p.id %>" <%= idActual === p.id ? 'selected' : '' %>><%= p.nombre %></option>
                         <% }) %>
                       </optgroup>
-                    <% } %>
-                    <% if (otras.length) { %>
-                      <optgroup label="Otras posiciones (progreso más lento)">
-                        <% otras.forEach(function (p) { %>
+                    <% }) %>
+                    <% agrupar(otras).forEach(function (g) { %>
+                      <optgroup label="Otra posición · <%= g.nombre %> (más lento)">
+                        <% g.planes.forEach(function (p) { %>
                           <option value="<%= p.id %>" data-fuera="1" <%= idActual === p.id ? 'selected' : '' %>><%= p.nombre %></option>
                         <% }) %>
                       </optgroup>
-                    <% } %>
+                    <% }) %>
                   </select>
                   <span class="js-estado small" role="status" aria-live="polite"></span>
                 </div>

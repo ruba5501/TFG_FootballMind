@@ -115,7 +115,7 @@ function diaJugador(j, ctx) {
       : sesion.cansancio * fx.recuperacionEnergia;
     const base = B.lesiones.probEntreno * sesion.riesgo * B.lesiones.intensidad[plan.intensidad];
     if (rng() < lesiones.probabilidad(j, base, fx)) lesiones.registrarLesion(j, fx, rng, fecha);
-    entrenarJugador(j, sesion, plan.intensidad, fx, rng, { conStaff: j.estadoClub !== 'cantera' });
+    entrenarJugador(j, sesion, plan.intensidad, fx, rng, { conStaff: ctx.esFilial || j.estadoClub !== 'cantera' });
   }
   e.energia = clamp(energia);
 }
@@ -146,10 +146,8 @@ function operacion(j) {
   for (const c of CAMPOS_ESTADO) if (j.estado[c] !== undefined) $set[`estado.${c}`] = j.estado[c];
   $set.idiomas = j.idiomas || [];
   if (j.entrenamiento?.xp) $set['entrenamiento.xp'] = j.entrenamiento.xp;
-  for (const ruta of new Set(j.mejoras || [])) {
-    const [, g, a] = ruta.split('.');
-    $set[ruta] = j.atributos[g][a];
-  }
+  // `mejoras` = rutas que el entrenamiento ha tocado: atributos.x.y, piernaMala, familiaridadPosiciones, posicionesSecundarias...
+  for (const ruta of new Set(j.mejoras || [])) $set[ruta] = ruta.split('.').reduce((o, k) => o?.[k], j);
   const update = { $set };
   if (j.nuevaLesion) update.$push = { 'lesiones.historial': j.nuevaLesion };
   return { updateOne: { filter: { _id: j._id }, update } };
@@ -194,8 +192,10 @@ async function procesarDia(partidaId, fecha, { rng = Math.random } = {}) {
 
   let nuevasLesiones = 0;
   for (const [clubId, todos] of plantillas) {
-    const plantilla = todos.filter((j) => j.estadoClub !== 'cantera');
-    const cantera = todos.filter((j) => j.estadoClub === 'cantera');
+    // En un filial (real o virtual) todos son canteranos pero ES su plantilla: juega, se cansa, se lesiona y entrena con el staff del filial
+    const esFilial = Boolean(clubPorId.get(clubId)?.esFilial);
+    const plantilla = esFilial ? todos : todos.filter((j) => j.estadoClub !== 'cantera');
+    const cantera = esFilial ? [] : todos.filter((j) => j.estadoClub === 'cantera');
     const plan = { ...PLAN_BASE, ...planPorId.get(clubId) };
     const fx = calcularEfectos(staff.get(clubId), plantilla, plan);
     const libre = clubId === 'libre';
@@ -204,7 +204,7 @@ async function procesarDia(partidaId, fecha, { rng = Math.random } = {}) {
       .map((p) => soloDia(new Date(p.fecha)));
     const ctx = {
       sesion: sesionDelDia(dia, fechasClub, plan),
-      fx, plan, rng, fecha: dia, plantilla, cantera,
+      fx, plan, rng, fecha: dia, plantilla, cantera, esFilial,
       idioma: libre ? null : idiomaDelClub(clubPorId.get(clubId), plantilla),
       jugaron: new Set(), lesionadosHoy: new Set()
     };

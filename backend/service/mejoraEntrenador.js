@@ -9,6 +9,9 @@
  * Un entrenador de 490 puntos iniciales necesita decenas de temporadas para acercarse al máximo en todo.
  */
 const { ATRIBUTOS, ATTR_MAX, TRASFONDOS, PERSONALIDADES, ETIQUETAS_PERSONALIDAD, calidadDeFicha, derivarPerfil } = require('./entrenadorUsuario');
+if (!ETIQUETAS_PERSONALIDAD || !calidadDeFicha || !derivarPerfil) {
+  throw new Error('service/entrenadorUsuario.js está desactualizado: debe exportar ETIQUETAS_PERSONALIDAD, calidadDeFicha y derivarPerfil. Sustitúyelo por la última versión.');
+}
 
 const REGLAS = {
   maxPuntosTemporada: 5,

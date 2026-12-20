@@ -286,6 +286,7 @@ function construirEntrenadorUsuario(datos, { club, fechaReferencia }) {
 }
 
 module.exports = {
-  TRASFONDOS, PERSONALIDADES, ATRIBUTOS, ATTR_MIN, ATTR_MAX,
+  TRASFONDOS, PERSONALIDADES, ETIQUETAS_PERSONALIDAD, ATRIBUTOS, ATTR_MIN, ATTR_MAX,
+  calidadDeFicha, derivarPerfil,
   opcionesStep1, opcionesStep3, validarStep1, validarStep3, construirEntrenadorUsuario
 };

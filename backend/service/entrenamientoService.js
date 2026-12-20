@@ -17,6 +17,12 @@ const AREAS = {
 const AREA_DE = { ...PI.AREAS_EXTRA };
 for (const [area, rutas] of Object.entries(AREAS)) for (const r of rutas) AREA_DE[r] = area;
 
+// Un portero entrena lo "técnico" con el área portero (igual que su XP en entrenarJugador): sus atributos de pase y control cuelgan de ahí
+const areaDe = (j, ruta) => {
+  const a = AREA_DE[ruta];
+  return a === 'tecnico' && j.posicionPrincipal === 'POR' ? 'portero' : a;
+};
+
 const problemasCatalogo = PI.validarCatalogo(AREA_DE);
 if (problemasCatalogo.length) console.warn('[planesIndividuales] Catálogo con problemas:\n - ' + problemasCatalogo.join('\n - '));
 
@@ -62,7 +68,7 @@ function subirAtributo(j, area, rng, plan = null, factor = 1) {
   const tope = topeAtributo(j);
   const delPlan = plan ? new Set(plan.atributos) : null;
 
-  const enfocados = plan ? plan.atributos.filter((r) => AREA_DE[r] === area && subible(j, r, tope)) : [];
+  const enfocados = plan ? plan.atributos.filter((r) => areaDe(j, r) === area && subible(j, r, tope)) : [];
   const generales = AREAS[area].filter((r) => !delPlan?.has(r) && subible(j, r, tope));
 
   const pesoEnfoque = PI.AJUSTES.pesoEnfoque * factor;
@@ -81,7 +87,7 @@ function coberturaPlan(j, plan) {
   const tope = topeAtributo(j);
   const cuenta = {};
   for (const r of plan.atributos) {
-    const area = AREA_DE[r];
+    const area = areaDe(j, r);
     if (area && subible(j, r, tope)) cuenta[area] = (cuenta[area] || 0) + 1;
   }
   return cuenta;
@@ -126,12 +132,17 @@ function entrenarPosicion(j, plan, sesion, intensidad) {
   const nuevo = Math.min(F.max, actual + F.porSesion * pesoSesion * B.xp.intensidad[intensidad] * adaptabilidad);
   // Se reasigna el objeto entero: en un campo Mixed Mongoose no detecta cambios internos
   j.familiaridadPosiciones = { ...mapa, [pos]: Math.round(nuevo * 100) / 100 };
+  (j.mejoras ||= []).push('familiaridadPosiciones'); // procesarDia persiste las rutas listadas en `mejoras`
 
   // Posición aprendida del todo: pasa a secundaria y deja de ser objetivo de entrenamiento
   if (nuevo >= F.max && F.promocionaASecundaria) {
     const secundarias = j.posicionesSecundarias || [];
-    if (pos !== 'POR' && pos !== j.posicionPrincipal && !secundarias.includes(pos)) j.posicionesSecundarias = [...secundarias, pos];
+    if (pos !== 'POR' && pos !== j.posicionPrincipal && !secundarias.includes(pos)) {
+      j.posicionesSecundarias = [...secundarias, pos];
+      j.mejoras.push('posicionesSecundarias');
+    }
     j.entrenamiento.posicionObjetivo = null;
+    j.mejoras.push('entrenamiento.posicionObjetivo');
   }
 }
 

@@ -15,7 +15,9 @@
       verde suave, amarillo media, rojo alta.</p>
     <% if (guardado) { %><div class="alert alert-success">Plan guardado.</div><% } %>
 
-    <form method="POST" action="/entrenamiento">
+    <%- include('partials/selectorClubEntrenamiento') %>
+    
+    <form method="post" action="/entrenamiento?club=<%= clubTrabajo._id %>">
       <div class="row g-3 mb-4">
         <% [['intensidad', 'Intensidad', ['baja', 'media', 'alta']], ['estiloJuego', 'Estilo de juego', estilos], ['mentalidad', 'Mentalidad', mentalidades]].forEach(([campo, texto, opciones]) => { %>
           <div class="col-md-4">
