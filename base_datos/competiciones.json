@@ -1460,5 +1460,17 @@
       "FC Thun",
       "FC Winterthur"
     ]
-  }
+  },
+  { "id": "turkiye-kupasi", "nombre": "Türkiye Kupası", "pais": "Turquía", "tipo": "copa", "faseActual": "eliminatorias", "logo": "Turkiye_Kupasi.png",
+    "clubes": ["Galatasaray", "Fenerbahce", "Beşiktaş JK", "Trabzonspor", "İstanbul Başakşehir FK", "Samsunspor", "Göztepe SK", "Konyaspor", "Antalyaspor", "Kasımpaşa SK", "Alanyaspor", "Çaykur Rizespor", "Kayserispor", "Gaziantep FK", "Eyüpspor", "Kocaelispor", "Gençlerbirliği SK", "Fatih Karagümrük SK"] },
+  { "id": "beker-van-belgie", "nombre": "Beker van België", "pais": "Bélgica", "tipo": "copa", "faseActual": "eliminatorias", "logo": "Beker_van_Belgie.png",
+    "clubes": ["Club Brujas KV", "RSC Anderlecht", "KRC Genk", "Royale Union Saint-Gilloise", "Royal Antwerp FC", "KAA Gante", "Standard de Lieja", "Cercle Brugge KSV", "KV Malinas", "KVC Westerlo", "OH Lovaina", "Sporting de Charleroi", "Sint-Truidense VV", "SV Zulte Waregem", "FCV Dender EH", "RAAL La Louvière"] },
+  { "id": "scottish-cup", "nombre": "Scottish Cup", "pais": "Escocia", "tipo": "copa", "faseActual": "eliminatorias", "logo": "Scottish_Cup.png",
+    "clubes": ["Celtic FC", "Rangers FC", "Aberdeen FC", "Heart of Midlothian FC", "Hibernian FC", "Dundee United FC", "Motherwell FC", "Kilmarnock FC", "Dundee FC", "St Mirren FC", "Falkirk FC", "Livingston FC"] },
+  { "id": "schweizer-cup", "nombre": "Schweizer Cup", "pais": "Suiza", "tipo": "copa", "faseActual": "eliminatorias", "logo": "Schweizer_Cup.png",
+    "clubes": ["BSC Young Boys", "Servette FC", "FC Basilea", "FC Lugano", "FC Zúrich", "FC St. Gallen", "FC Lucerna", "FC Lausanne-Sport", "Grasshopper Club Zúrich", "FC Sion", "FC Thun", "FC Winterthur"] },
+  { "id": "supercopa-de-turquia", "nombre": "Supercopa de Turquía", "pais": "Turquía", "tipo": "supercopa", "faseActual": "eliminatorias", "logo": "Supercopa_Turquia.png", "clubes": ["Galatasaray", "Fenerbahce"] },
+  { "id": "supercopa-de-belgica", "nombre": "Supercopa de Bélgica", "pais": "Bélgica", "tipo": "supercopa", "faseActual": "eliminatorias", "logo": "Supercopa_Belgica.png", "clubes": ["Club Brujas KV", "Royale Union Saint-Gilloise"] },
+  { "id": "supercopa-de-escocia", "nombre": "Supercopa de Escocia", "pais": "Escocia", "tipo": "supercopa", "faseActual": "eliminatorias", "logo": "Supercopa_Escocia.png", "clubes": ["Celtic FC", "Rangers FC"] },
+  { "id": "supercopa-de-suiza", "nombre": "Supercopa de Suiza", "pais": "Suiza", "tipo": "supercopa", "faseActual": "eliminatorias", "logo": "Supercopa_Suiza.png", "clubes": ["FC Basilea", "BSC Young Boys"] }
 ]

@@ -81,6 +81,17 @@ function programarFechaFija(partidos, fecha, { tl, gestor, ventana, limiteDe = n
  */
 function programarPartidos(partidos, vr, { tl, gestor, ventana, semilla = 1, prioridad = () => 0, limiteDe = null }) {
     if (vr && vr.fecha != null) return programarFechaFija(partidos, vr.fecha, { tl, gestor, ventana, limiteDe });
+
+    if (vr && Array.isArray(vr.fechas)) {                       // un instante exacto por partido (semifinales en días distintos)
+        if (vr.fechas.length !== partidos.length) throw err('FECHAS_DESCUADRADAS', `${vr.fechas.length} fechas para ${partidos.length} partidos`);
+        const tot = { insertados: 0, movidos: 0, reducidos: 0, sinHueco: [], conflictosFijos: [], movidosIds: [] };
+        partidos.forEach((p, i) => {
+            const r = programarFechaFija([p], vr.fechas[i], { tl, gestor, ventana, limiteDe });
+            for (const k of ['insertados', 'movidos', 'reducidos']) tot[k] += r[k] || 0;
+            for (const k of ['sinHueco', 'conflictosFijos', 'movidosIds']) tot[k].push(...(r[k] || []));
+        });
+        return tot;
+    }
     const { lunes, dia } = vr;
     const prng = crearPRNG(semilla);
     let slots = slotsSemana(lunes, dia, ventana, tl);

@@ -58,7 +58,9 @@ function fechaFinalDe(formato, anioInicio) {
 const COPA_DEFECTO = { cabezas: true, cabezasDesde: 16, localia: 'menor_categoria', finalNeutral: true, legsPorTamano: {} };
 const COPAS_POR_PAIS = {
     'España': { legsPorTamano: { 4: 2 } }, 'Italia': { legsPorTamano: { 4: 2 } }, 'Portugal': { legsPorTamano: { 4: 2 } },
-    'Brasil': { legsPorTamano: { 16: 2, 8: 2, 4: 2 } }, 'Argentina': {}, 'Inglaterra': {}, 'Alemania': {}, 'Francia': {}
+    'Brasil': { legsPorTamano: { 16: 2, 8: 2, 4: 2 } }, 'Argentina': {}, 'Inglaterra': {}, 'Alemania': {}, 'Francia': {},
+    'Turquía': { legsPorTamano: { 4: 2 } }, 'Bélgica': { legsPorTamano: { 4: 2 } },
+    'Escocia': {}, 'Suiza': {}
 };
 function specCopaDe(comp) {
     return { ...COPA_DEFECTO, ...(COPAS_POR_PAIS[comp.pais] || {}), ...((comp.config && comp.config.spec) || {}) };

@@ -25,11 +25,13 @@ const { crearCopa, generarRonda } = require('./faseEngine');
 const { hashString } = require('../core/prng');
 const { aligerar } = require('../persistence/mapeo');
 const F = require('../config/formatos');
+const { especDe } = require('../config/supercopas');
+const { crearSupercopa, ventanaSupercopas } = require('../scheduler/supercopaScheduler');
 
 const anioTemporada = (f) => { const d = new Date(f); return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; };
 const rangosSemanas = (ventana, idxs) => { const l = semanasDe(ventana); return idxs.filter(i => l[i] !== undefined).map(i => ({ desde: new Date(l[i]), hasta: new Date(l[i] + 6 * DIA + 23 * H) })); };
 
-function auditarTimeline(tl, ventana, ventanasLiga = new Map()) {
+function auditarTimeline(tl, ventana, ventanasLiga = new Map(), ventanasPropias = new Map()) {
     const r = { violaciones72NoMarcadas: 0, violaciones72Marcadas: 0, enFIFA: 0, enNavidad: 0, enFinalesIntl: 0, fueraDeVentana: 0, fueraDeVentanaLiga: 0, partidos: tl.partidos.size };
     for (const arr of tl.eventos.values()) for (let i = 1; i < arr.length; i++) if (arr[i].t - arr[i - 1].t < 72 * H) {
         const p = tl.partidos.get(arr[i].id), q = tl.partidos.get(arr[i - 1].id);
@@ -39,7 +41,8 @@ function auditarTimeline(tl, ventana, ventanasLiga = new Map()) {
     for (const p of tl.partidos.values()) {
         const t = +p.fecha, bl = tl.bloqueos.find(b => t >= +b.desde && t <= +b.hasta);
         if (bl && p.estado !== 'conflicto_sin_resolver') { if (bl.tipo === 'NAVIDAD') r.enNavidad++; else if (bl.tipo === 'FINAL_INTL') r.enFinalesIntl++; else r.enFIFA++; }
-        if (+p.fecha < +ventana.inicio || +p.fecha > +ventana.fin) r.fueraDeVentana++;
+        const vp = ventanasPropias.get(String(p.competicionId)) || ventana;
+        if (+p.fecha < +vp.inicio || +p.fecha > +vp.fin) r.fueraDeVentana++;
         const vl = ventanasLiga.get(String(p.competicionId));
         if (vl && (t < +vl.inicio || t > +vl.fin)) r.fueraDeVentanaLiga++;
     }
@@ -76,6 +79,7 @@ function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligas
     const bloqueosNavidad = ventanasNavidad(anio), bloqueosFinales = bloqueosFinalesIntl(anio);
     [...ventanasFIFA(anio), ...bloqueosNavidad, ...bloqueosFinales].forEach(b => tl.agregarBloqueo(b));
     const ventanasLiga = new Map(), limitesLiga = new Map();      // ligas con ventana propia: id -> ventana / fin (ms)
+    const ventanasPropias = new Map();  
     const gestor = new GestorAplazamientos(tl, { ventanaFin: ventana.fin, maxPorSlot: 12, limitePorCompeticion: limitesLiga });
     const ligasIdx = F.indexarLigas(ligasJson);
     const clubPorId = new Map(clubes.map(c => [String(c._id), c]));
@@ -87,8 +91,9 @@ function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligas
     const intentar = (c, fn) => { try { fn(); } catch (e) { informe.errores.push({ competicion: c.nombre, id: id(c), codigo: e.code || 'ERROR', mensaje: e.message }); } };
 
     // Clasificar
-    const grupos = { liga: [], copa: [], suizo: [], grupos: [] };
+    const grupos = { liga: [], copa: [], suizo: [], grupos: [], supercopa: [] };
     for (const c of competiciones) {
+        if (c.tipo === 'supercopa') { c._formato = 'supercopa'; grupos.supercopa.push(c); continue; } 
         let fmt;
         try { fmt = F.detectarFormato(c); } catch (e) { informe.errores.push({ competicion: c.nombre, id: id(c), codigo: e.code, mensaje: e.message }); continue; }
         c._formato = fmt;
@@ -131,6 +136,27 @@ function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligas
         informe.competiciones[id(c)] = { nombre: c.nombre, formato: c._formato, partidos: ms.length, fechaFinal: estado.fechaFinal };
     });
 
+    // ---- 2b. Supercopas
+    const ventanaSuper = ventanaSupercopas(anio, ventana);
+    const superRangos = new Map();                                 // pais -> semanas ocupadas (sin intersemanales de liga)
+    const supers = grupos.supercopa.map(c => ({ c, ...especDe(c) }))
+        .sort((a, b) => a.spec.prioridad - b.spec.prioridad || id(a.c).localeCompare(id(b.c)));
+    for (const { c, spec, advertencia } of supers) intentar(c, () => {
+        if (advertencia) informe.advertencias.push(advertencia);
+        const eq = participantes(c).map(e => ({ id: e.id, fuerza: e.fuerza }));
+        if (eq.length < 2) { informe.omitidas.push({ competicion: c.nombre, id: id(c), motivo: 'supercopa sin participantes (¿campeones aún sin definir?)' }); return; }
+        const { ko, formato, fechas } = crearSupercopa({ id: id(c), nombre: c.nombre, pais: c.pais, eq, spec, anio, tl, ventana: ventanaSuper, semilla: s(id(c)) });
+        ventanasPropias.set(id(c), ventanaSuper);
+        generarRonda(ko, { programar: (ps, r, leg, vl) => programarPartidos(ps, vl, { tl, gestor, ventana: ventanaSuper, semilla: s(`${id(c)}:${r.clave}:${leg}`) }) });
+        estados[id(c)] = { tipo: 'supercopa', formato: `supercopa_${formato}`, ambito: spec.ambito, fase: 'eliminatorias', ko: aligerar(ko) };
+        const semanas = [...(fechas.semis || []), fechas.final].map(t => { const l = lunesDe(t); return { desde: new Date(l), hasta: new Date(l + 6 * DIA + 23 * H) }; });
+        //evitarCopas.push(...semanas);                              // las copas no usan esas semanas (planificarVentanasCopa las recibe después)
+        const rango = (t) => { const l = lunesDe(t); return { desde: new Date(l), hasta: new Date(l + 6 * DIA + 23 * H) }; };
+        if (formato === 'semis_final') evitarCopas.push(rango(fechas.final));        // la final aún no está en la línea temporal
+        if (spec.ambito !== 'internacional')
+            superRangos.set(c.pais, [...(superRangos.get(c.pais) || []), ...[...(fechas.semis || []), fechas.final].map(rango)]);
+    });
+
     // ---- 3. Copas nacionales: ventanas + 1ª ronda ----
     const cupRangos = new Map();
     for (const c of grupos.copa) intentar(c, () => {
@@ -157,14 +183,14 @@ function generarTemporada({ partidaId, fechaActual, competiciones, clubes, ligas
         if (corta) { ventanasLiga.set(id(c), ventanaLiga); limitesLiga.set(id(c), +ventanaLiga.fin); }
         const plan = planificarLiga({ equipos: eq, anioInicio: anio, ventana: ventanaLiga, timeline: tl, vueltas, semilla: s(id(c)), idPrefijo: id(c), competicionId: id(c),
             // intersemanal (mar-jue) solo en semanas sin copa de su país ni jornadas/eliminatorias/finales continentales (de CUALQUIER competición)
-            semanasSinMid: [...(cupRangos.get(c.pais) || []), ...koEvitar, ...rangosContinentales], intentos: opt.intentosLiga[sim] || 3 });
+            semanasSinMid: [...(cupRangos.get(c.pais) || []), ...(superRangos.get(c.pais) || []), ...koEvitar, ...rangosContinentales], intentos: opt.intentosLiga[sim] || 3 });
         const inf = plan.informe;
         if (vueltas === 'auto' && inf.vueltas === 1) informe.advertencias.push(`${c.nombre}: no cabe la doble vuelta en la ventana; se juega a vuelta única (${inf.jornadas} jornadas).`);
         if (inf.sinResolver || inf.reducidos) informe.advertencias.push(`${c.nombre}: ${inf.reducidos} partidos con descanso reducido, ${inf.sinResolver} sin resolver.`);
         informe.competiciones[id(c)] = { nombre: c.nombre, formato: 'liga', equipos: eq.length, vueltas: inf.vueltas, jornadas: inf.jornadas, intersemanales: inf.mid, semanasLibres: inf.semanasLibres, reducidos: inf.reducidos, sinResolver: inf.sinResolver, ventana: { inicio: ventanaLiga.inicio, fin: ventanaLiga.fin } };
     });
 
-    informe.auditoria = auditarTimeline(tl, ventana, ventanasLiga);
+    informe.auditoria = auditarTimeline(tl, ventana, ventanasLiga, ventanasPropias);
     const au = informe.auditoria;
     if (au.violaciones72NoMarcadas || au.enFIFA || au.enNavidad || au.enFinalesIntl || au.fueraDeVentana || au.fueraDeVentanaLiga)
         informe.errores.push({ competicion: '*', codigo: 'AUDITORIA_FALLIDA', mensaje: JSON.stringify(informe.auditoria) });

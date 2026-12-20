@@ -80,7 +80,7 @@ class GestorAplazamientos {
      * @param {string} o.motivo
      */
     reconciliar(nuevosFijos, { limiteDe = null, motivo = 'solape_con_fijo' } = {}) {
-        const informe = { insertados: 0, movidos: 0, reducidos: 0, sinHueco: [], conflictosFijos: [] };
+        const informe = { insertados: 0, movidos: 0, reducidos: 0, sinHueco: [], conflictosFijos: [], movidosIds: [] };
         const afectados = new Map();
         for (const f of nuevosFijos) { f.fijo = true; this.tl.agregar(f); informe.insertados++; }
         for (const f of nuevosFijos) {
@@ -99,7 +99,7 @@ class GestorAplazamientos {
     /** Parón/bloqueo (FIFA…): reubica los partidos móviles que caen dentro. */
     aplicarBloqueo(bloqueo, { limiteDe = null } = {}) {
         this.tl.agregarBloqueo(bloqueo);
-        const informe = { insertados: 0, movidos: 0, reducidos: 0, sinHueco: [], conflictosFijos: [] };
+        const informe = { insertados: 0, movidos: 0, reducidos: 0, sinHueco: [], conflictosFijos: [], movidosIds: [] };
         const afectados = new Map();
         for (const p of this.tl.partidosEnRango(bloqueo.desde, bloqueo.hasta)) {
             if (!p.fijo) afectados.set(p.id, p);
@@ -116,7 +116,7 @@ class GestorAplazamientos {
             const limite = Math.min(limiteDe ? +limiteDe(p) : Infinity, lc === undefined ? Infinity : +lc, this.ventanaFin);
             const r = this._reubicar(p, motivo, limite);
             if (r === 'sin_hueco') informe.sinHueco.push(p.id);
-            else { informe.movidos++; if (r === 'reducido') informe.reducidos++; }
+            else { informe.movidos++; informe.movidosIds.push(p.id); if (r === 'reducido') informe.reducidos++; }
         }
     }
 }

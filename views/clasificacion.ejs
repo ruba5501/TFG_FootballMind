@@ -14,19 +14,27 @@
         </a>
     </div>
 
-    <% if (tieneEliminatorias) { %>
+    <%
+        const esSoloEliminatorias =
+            competicion.tipo === 'copa' ||
+            competicion.tipo === 'supercopa' ||
+            (!competicion.tipo?.startsWith('internacional') && (!jornadas || jornadas.length === 0));
+        const mostrarTablaFase = !esSoloEliminatorias;
+    %>
+
+    <% if (tieneEliminatorias && mostrarTablaFase) { %>
         <div class="d-flex gap-2 mb-4 p-1 bg-dark rounded border border-secondary align-self-start" id="tabsCompeticion" role="tablist">
-            <button class="btn btn-info fw-bold text-dark px-4 py-2" 
-                    id="fase-liga-tab" 
-                    data-bs-target="#tab-fase-liga" 
-                    type="button" 
+            <button class="btn btn-info fw-bold text-dark px-4 py-2"
+                    id="fase-liga-tab"
+                    data-bs-target="#tab-fase-liga"
+                    type="button"
                     role="tab">
                 <i class="bi bi-list-ol me-2"></i>Fase de Liga / Grupos
             </button>
-            <button class="btn btn-outline-secondary border-0 text-white px-4 py-2" 
-                    id="eliminatorias-tab" 
-                    data-bs-target="#tab-eliminatorias" 
-                    type="button" 
+            <button class="btn btn-outline-secondary border-0 text-white px-4 py-2"
+                    id="eliminatorias-tab"
+                    data-bs-target="#tab-eliminatorias"
+                    type="button"
                     role="tab">
                 <i class="bi bi-diagram-3 me-2 text-danger"></i>Cuadro Eliminatorio
             </button>
@@ -34,24 +42,25 @@
     <% } %>
 
     <div class="tab-content" id="contenidoTabsCompeticion">
-        
-        <div class="tab-pane fade show active" id="tab-fase-liga" role="tabpanel">
-            <div id="contenedorResultados">
-                <% if (competicion.tipo === 'internacional_america') { %>
-                    <%- include('partials/tablaGrupos') %>
-                <% } else { %>
-                    <%- include('partials/tablaLiga') %>
-                <% } %>
-            </div>
-        </div>
-
-        <% if (tieneEliminatorias) { %>
-            <div class="tab-pane fade" id="tab-eliminatorias" role="tabpanel">
-                <%- include('partials/cuadroCopa', { rondas: rondas }) %>
+        <% if (mostrarTablaFase) { %>
+            <div class="tab-pane fade show active" id="tab-fase-liga" role="tabpanel">
+                <div id="contenedorResultados">
+                    <% if (competicion.tipo === 'internacional_america') { %>
+                        <%- include('partials/tablaGrupos') %>
+                    <% } else { %>
+                        <%- include('partials/tablaLiga') %>
+                    <% } %>
+                </div>
             </div>
         <% } %>
 
+        <% if (tieneEliminatorias) { %>
+            <div class="tab-pane fade <%= !mostrarTablaFase ? 'show active' : '' %>" id="tab-eliminatorias" role="tabpanel">
+                <%- include('partials/cuadroCopa', { rondas: rondas }) %>
+            </div>
+        <% } %>
     </div>
+
 </div>
 
 <script>

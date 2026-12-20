@@ -24,7 +24,7 @@ const F = require('../config/formatos');
 
 const err = (code, msg) => Object.assign(new Error(msg), { code });
 const esContinental = (c) => c.estadoFases && (c.estadoFases.tipo === 'suizo' || c.estadoFases.tipo === 'grupos');
-const pendiente = (c) => c.estadoFases && !c.estadoFases.campeon && c.estadoFases.fase !== 'finalizada' && (c.tipo === 'copa' || esContinental(c));
+const pendiente = (c) => c.estadoFases && !c.estadoFases.campeon && c.estadoFases.fase !== 'finalizada' && (c.tipo === 'copa' || c.tipo === 'supercopa' || esContinental(c));
 
 async function avanzarCompeticiones({ store, fecha, anio, semilla = 1, autoPenaltis = false, alCoronar = null }) {
     const ventana = ventanaTemporada(anio);
