@@ -38,7 +38,6 @@ const { sugerir, soloDia, clave, DIA } = require('../service/calendarioEntreno')
 const cicloPlantillas = require('../service/cicloTemporadaPlantillas');
 const { procesarDiaOjeo } = require('../service/misionesOjeo');
 const { FORMACIONES } = require('../service/cargarFormaciones');
-const { gestionarSalidas } = require('../service/operacionSalida');
 const { premiarCampeon } = require('../service/finanzas');
 const {procesarStaffIA} = require('../service/iaStaff')
 const finanzas = require('../service/finanzas')
@@ -571,7 +570,6 @@ partidaRouter.get('/avanzar-fecha', requireLogin, async (req, res) => {
         await IAFichajesCPU.procesarAccionesCPU(partidaId, nuevaFecha, partida.clubSeleccionado);
 
         await finanzas.procesarMes(partidaId, fechaDia);
-        await gestionarSalidas(partidaId, clubUsuarioId, fechaDia);
 
         const carrera = await carreraManager.procesarCarreraDia({
           models: modelosCarrera, partidaId, fecha: fechaDia, clubUsuarioId, deps: { anioTemporada }
@@ -649,7 +647,6 @@ partidaRouter.get('/avanzar-hasta-partido', requireLogin, async (req, res) => {
                 await IAFichajesCPU.procesarAccionesCPU(partidaId, fechaSimulada, partida.clubSeleccionado);
 
                 await finanzas.procesarMes(partidaId, fechaSimulada);
-                await gestionarSalidas(partidaId, clubUsuarioId, fechaSimulada);
 
                 const carrera = await carreraManager.procesarCarreraDia({
                   models: modelosCarrera, partidaId, fecha: fechaSimulada, clubUsuarioId, deps: { anioTemporada }
